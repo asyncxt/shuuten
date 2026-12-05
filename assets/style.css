@@ -47,3 +47,13 @@ h1 { font-size: 22px; margin: 0 0 6px; font-weight: 600; letter-spacing: .5px; }
 .soon .go { font-size: 12px; }
 .empty { color: var(--muted); font-size: 14px; padding: 26px 0; }
 .foot { color: var(--muted); font-size: 12px; margin-top: 34px; line-height: 1.8; }
+
+/* 窄屏：首页与合集页在手机上用的规则（2026-12-05 补） */
+@media (max-width: 560px) {
+  body { padding: 20px 16px 40px; }
+  h1 { font-size: 26px; line-height: 1.25; }
+  .grid { grid-template-columns: 1fr; }
+  .row { padding: 12px 13px; gap: 10px; }
+  .row .name { font-size: 14.5px; }
+  .foot { margin-top: 24px; }
+}

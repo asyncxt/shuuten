@@ -181,15 +181,17 @@
     <table>
       <thead><tr><th>字段</th><th>内容</th><th>用来干什么</th><th>能认出你吗</th></tr></thead>
       <tbody>
-        <tr><td><code>id</code></td><td>随机字符串</td><td>当作记录的编号</td><td><span class="yes">不能</span></td></tr>
-        <tr><td><code>submitted_at</code></td><td>提交时间（精确到秒）</td><td>统计收集进度</td><td><span class="part">有一定可能</span></td></tr>
+        <tr><td><code>id</code></td><td>随机 UUID</td><td>当作记录的编号</td><td><span class="yes">不能</span></td></tr>
+        <tr><td><code>created_at</code></td><td>提交时间（精确到秒）</td><td>统计收集进度</td><td><span class="part">有一定可能</span></td></tr>
+        <tr><td><code>questionnaire_key</code> / <code>questionnaire_version</code></td><td>填的是哪一份、哪个版本</td><td>分开统计，互不相加</td><td><span class="yes">不能</span></td></tr>
         <tr><td><code>source</code></td><td>渠道标签，如 <code>link</code>、<code>wechat</code></td><td>分析样本偏差</td><td><span class="yes">不能</span></td></tr>
-        <tr><td><code>client_hash</code></td><td>IP 与浏览器信息的哈希值</td><td><strong>只用于限流</strong>（防止同一设备刷量）</td><td><span class="part">理论上可以</span></td></tr>
-        <tr><td><code>total_duration_ms</code></td><td>填答总耗时</td><td>识别秒答整卷的无效问卷</td><td><span class="yes">不能</span></td></tr>
+        <tr><td><code>device_hash</code></td><td>浏览器里一个随机 ID 的哈希，<strong>不含 IP、不含设备指纹</strong></td><td>粗略看出是不是同一台设备重复提交</td><td><span class="part">理论上可以</span></td></tr>
+        <tr><td><code>total_duration_ms</code></td><td>填答总耗时</td><td>看填答节奏</td><td><span class="yes">不能</span></td></tr>
         <tr><td><code>tz_offset_minutes</code></td><td>时区偏移</td><td>校准时间分布</td><td><span class="yes">不能</span></td></tr>
-        <tr><td><code>consent_json</code></td><td>你勾选的同意项</td><td>留档，证明当时同意了什么</td><td><span class="yes">不能</span></td></tr>
-        <tr><td><code>quality_score</code></td><td>0–1 的质量分</td><td>低质量样本不进统计</td><td><span class="yes">不能</span></td></tr>
-        <tr><td><code>withdrawn_at</code></td><td>撤回时间（目前通常为空）</td><td>若你申请删除，用它把记录从公开展示中排除</td><td><span class="yes">不能</span></td></tr>
+        <tr><td><code>consent</code></td><td>你勾选的同意项</td><td>留档，证明当时同意了什么</td><td><span class="yes">不能</span></td></tr>
+        <tr><td><code>quality_score</code></td><td>质量分。<strong>现在没有服务端评分，写进来的是恒定占位值</strong></td><td>保留字段，暂不参与筛选</td><td><span class="yes">不能</span></td></tr>
+        <tr><td><code>legacy_id</code></td><td>早年存在本机数据库时的旧编号</td><td>追溯迁移前的原始记录</td><td><span class="yes">不能</span></td></tr>
+        <tr><td><code>withdrawn_at</code></td><td>撤回时间（目前通常为空）</td><td>若你申请删除，用它把记录标记作废</td><td><span class="yes">不能</span></td></tr>
       </tbody>
     </table>
 
@@ -197,8 +199,9 @@
     <p>题目编号、作答内容（选项 / 分值 / 文字）、该题耗时。这当然是你主动提供的内容。</p>
 
     <div class="note">
-      <code>client_hash</code> 是 <code>sha256(IP + 浏览器信息)</code> 取前 32 位，<strong>不是 IP 原文</strong>，
-      并且<strong>不会出现在任何公开页面或统计接口里</strong>。它只被用来数「这台设备提交了几次」。
+      <code>device_hash</code> 是浏览器里一个随机 ID（存在你自己的 localStorage 里）的哈希，
+      <strong>不是 IP，也不是设备指纹</strong>，并且<strong>不会出现在任何公开页面或统计看板里</strong>。
+      换浏览器、清缓存，它就是另一个值。
     </div>
   </section>
 
@@ -210,9 +213,9 @@
         <tr><td>学号 / 姓名 / 手机号 / 邮箱</td><td>问卷里根本没有这些输入框</td></tr>
         <tr><td>精确生日 / 身份证号</td><td>只问粗粒度年级</td></tr>
         <tr><td>精确院系</td><td>只用 5 个大类，避免小样本被反推出个人</td></tr>
-        <tr><td><strong>IP 原文</strong></td><td>不记录 IP 原文。只存哈希，且不参与任何公开统计</td></tr>
+        <tr><td><strong>IP 原文</strong></td><td>压根不收。页面直接向数据库提交，不经过本站服务器，服务端日志里也没有你的 IP</td></tr>
         <tr><td>Cookie / 登录状态</td><td>服务端不设置任何 Cookie</td></tr>
-        <tr><td>第三方统计脚本</td><td>不引任何外部 JS，页面零外部依赖</td></tr>
+        <tr><td>第三方统计脚本</td><td>没有。页面不引 Google Analytics / 百度统计这类脚本；唯一的外部请求是向数据库提交答案</td></tr>
         <tr><td>浏览历史 / 地理位置</td><td>不做</td></tr>
       </tbody>
     </table>
@@ -224,7 +227,7 @@
       <li><strong>只做聚合统计。</strong>例如「女性填写者在这一题平均 3.85 分」——不会展示某个人的作答。</li>
       <li><strong>分组样本太少就不展示。</strong>避免「某个小群体只有 1 个人」被反推。</li>
       <li><strong>开放题默认不公开。</strong>需要你显式勾选同意、并经过人工审核与脱敏之后，才可能出现在观点墙。</li>
-      <li><strong>不发往任何第三方。</strong>数据只存在本地一个数据库文件里，没有云同步、没有分析平台、没有邮件推送。</li>
+      <li><strong>托管在 Supabase。</strong>数据放在 Supabase 的云数据库里（境外节点），除了它之外不发往任何其他第三方：没有分析平台、没有邮件推送、没有广告 SDK。</li>
       <li><strong>不用于评价任何人。</strong>不做个人排名、不做匹配推荐。</li>
     </ul>
   </section>
@@ -245,7 +248,7 @@
       <ul>
         <li><strong>这不是密码学意义上的匿名。</strong>只是普通问卷，没有做差分隐私之类的高级保护。</li>
         <li><strong>小样本 + 特殊经历可能被反推。</strong>如果开放题写了非常具体的事件，即使没有姓名，熟人仍可能猜到是谁。我们靠人工审核来减少这种情况，但这依赖人的判断。</li>
-        <li><strong>同一设备会留下同一个 <code>client_hash</code>。</strong>它不公开，但它存在。</li>
+        <li><strong>同一浏览器会留下同一个 <code>device_hash</code>。</strong>它不公开，但它存在；换浏览器就没了。</li>
         <li><strong>提交时间精确到秒。</strong>理论上可以和其他日志做时序关联。</li>
       </ul>
     </div>
@@ -257,14 +260,14 @@
   <section>
     <h2><span class="n">05</span>数据流向</h2>
     <div class="flow">你的浏览器
-   │  POST /api/survey/submissions
+   │  页面上没有后端，答案由浏览器直接提交
    ▼
-本地服务（默认只监听 127.0.0.1，不对外开放）
-   │  结构校验 → 限流 → 业务校验 → 质量评分 → 写入
+Supabase（境外云数据库，托管方）
+   │  只开「写入」权限，不开放「读取」
    ▼
-SQLite 单文件（不进代码仓库、不外发）
+survey_submissions 表
    │
-   ├─ 聚合统计接口 → 统计看板（不含 client_hash、不含单条作答）
+   ├─ 人工导出 → 重算统计 → 统计看板（只有聚合数字，没有单条作答）
    └─ 观点墙（尚未开放；开放前需人工审核）</div>
   </section>
 
@@ -285,7 +288,7 @@ SQLite 单文件（不进代码仓库、不外发）
     <p>因为不收集身份，我们<strong>无法在系统里定位「你的那一份」</strong>。请发邮件到
       <a href="mailto:3205277184@qq.com">3205277184@qq.com</a>，并提供：</p>
     <ul>
-      <li>提交编号（结果页显示过的 <code>sub_…</code>，<strong>有它最好</strong>）</li>
+      <li>提交编号（结果页显示的 UUID，<strong>有它最好</strong>）</li>
       <li>或提交的大致时间范围</li>
     </ul>
     <div class="warnbox" style="margin-top:14px">
@@ -310,23 +313,13 @@ SQLite 单文件（不进代码仓库、不外发）
     <p style="margin:0">妮可问卷 NekoQuestions · 本说明面向填写者，与项目内 <code>docs/ethics-privacy.md</code> 事实一致。</p>
     <p id="buildinfo"></p>
   </div>
-  <div class="inner" style="margin-top:10px"><p style="margin:0;font-size:13px"><a href="./admin.html">管理面板</a></p></div>
+  
 </footer>
 
 <script>
-  // 品牌名从接口取（改站名只需改根目录 site.config.json + 重启服务），
-  // 拿不到就用静态兜底 —— 隐私页不能因为服务没开就变成一片空白。
-  (function () {
-    var el = document.querySelector('[data-brand]');
-    if (!el) return;
-    var port = 8787;
-    fetch('http://127.0.0.1:' + port + '/api/site')
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (b) { if (b && b.ok && b.data.site.fullName) el.textContent = b.data.site.fullName; })
-      .catch(function () { /* 保持静态兜底文本 */ });
-  })();
+  // 静态站：站名直接写死在页面里，不再请求任何接口。
   document.getElementById('buildinfo').textContent =
-    '本页无外部依赖，可离线查看 · 事实依据：数据库字段清单（apps/server/drizzle/0000_init.sql）';
+    '字段清单来自线上数据库 survey_submissions 表 · 本页不加载任何统计脚本';
 </script>
 </body>
 </html>
