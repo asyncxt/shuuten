@@ -48,7 +48,13 @@
     /** 是否处于「本地文件」模式，页面据此把提示文案写得更具体 */
     isLocalFile: location.protocol === 'file:',
     /** 服务端 URL 前缀，用于在错误提示里给出「换这个地址打开」 */
-    servedBase: LOCAL_SERVER,
+    servedBase: (function () {
+      // 静态托管（github.io 之类）时，页面自己和「服务端」在同一个目录里
+      if (/^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+        return location.origin + location.pathname.replace(/\/[^/]*$/, '');
+      }
+      return LOCAL_SERVER;
+    })(),
     /** 接口请求超时（毫秒）。测试脚本会调小它，所以做成可配置 */
     requestTimeoutMs: 6000,
   };

@@ -367,8 +367,8 @@ body[data-mode="gal"] section.sec { margin-bottom: 44px; }
 
 <!-- 配置必须用「传统脚本」加载：file:// 下浏览器不允许加载 ES 模块，
      module 脚本 + import 会直接被 CORS 拦掉（实测报错见 survey-config.js 顶部）。 -->
-<script src="./survey-config.js"></script>
-<script src="./static-mode.js?v=3"></script>
+<script src="./survey-config.js?v=4"></script>
+<script src="./static-mode.js?v=4"></script>
 <script>
 'use strict';
 // 传统脚本没有模块作用域，这里用 IIFE 圈住，避免污染全局
@@ -397,7 +397,7 @@ const IS_AI = SURVEY_KEY === 'aigal';
 /** 当前这一份问卷的页面地址（切换后「再填一份」要回当前这份，不是永远回 AI 版） */
 const PAGE_URL = './ai.html' + (IS_AI ? '' : '?survey=' + SURVEY_KEY);
 /** 服务端地址版的同一页：fatal / 只读横幅 / 结果页里的备用链接都用它 */
-const SERVED_URL = CONFIG.servedBase + '/ai' + (IS_AI ? '' : '?survey=' + SURVEY_KEY);
+const SERVED_URL = CONFIG.servedBase + '/ai.html' + (IS_AI ? '' : '?survey=' + SURVEY_KEY);
 
 const STORAGE_KEY = 'ustc-love-' + SURVEY_KEY + '-draft-v1';
 const API_PATH = '/api/questionnaire/' + SURVEY_KEY;
@@ -1516,9 +1516,9 @@ function showResult(r) {
       : '') +
     '</div>' +
     '<div class="card"><b>接下来</b><ul class="plain">' +
-    '<li><a href="' + CONFIG.servedBase + '/stats">看真实数据看板</a>（当前样本量还很小，图表会随提交增长而变化）</li>' +
+    '<li><a href="' + CONFIG.servedBase + '/stats.html">看真实数据看板</a>（当前样本量还很小，图表会随提交增长而变化）</li>' +
     '<li><a href="' + SERVED_URL + '">再填一份</a>（同一设备一小时内最多几份，防止灌水）</li>' +
-    '<li><a href="' + CONFIG.servedBase + '/surveys">看看其它问卷</a>（本站一共收三份，互不相同）</li>' +
+    '<li><a href="' + CONFIG.servedBase + '/surveys.html">看看其它问卷</a>（本站一共收三份，互不相同）</li>' +
     '</ul></div>' +
     '<div class="note">' + esc(r.sampleNote || '') + '</div>' +
     '</section>';

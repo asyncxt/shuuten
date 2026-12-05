@@ -391,7 +391,7 @@
     if (CONFIG.isLocalFile) {
       app.innerHTML = '<div class="panel"><h2>请用 http 打开本页</h2>' +
         '<p class="sub">管理面靠 cookie 认身份，file:// 页面发不出同源 cookie，登录会一直失败。</p>' +
-        '<div class="hintbox">用这个地址打开：<a href="' + esc((CONFIG.servedBase || 'http://127.0.0.1:8787')) + '/admin">' +
+        '<div class="hintbox">用这个地址打开：<a href="' + esc((CONFIG.servedBase || 'http://127.0.0.1:8787')) + '/admin.html">' +
         esc((CONFIG.servedBase || 'http://127.0.0.1:8787')) + '/admin</a>（需要本地服务在跑）</div></div>';
       return;
     }
@@ -406,7 +406,7 @@
             '<p class="sub">' + esc(err.message) + '</p>' +
             '<div class="hintbox">你现在多半是通过隧道 / 反代域名打开的这个页面。<br>' +
             '要远程管理：在跑服务的机器上设 <code>SURVEY_ADMIN_PUBLIC=1</code> 再重启服务（这会真的把管理入口暴露到公网，务必先改掉初始密码）。<br>' +
-            '平时就用 <a href="http://127.0.0.1:8787/admin">http://127.0.0.1:8787/admin</a> 打开。</div></div>';
+            '平时就用 <a href="http://127.0.0.1:8787/admin.html">http://127.0.0.1:8787/admin</a> 打开。</div></div>';
           return;
         }
         renderLogin('无法连接管理接口：' + err.message, true);

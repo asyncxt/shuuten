@@ -364,7 +364,7 @@ async function ensureStartToken() {
 /** 页面级错误展示。任何异常都应该走到这里，绝不留下「永远加载中」的界面。 */
 function fatal(title, detail) {
   const where = CONFIG.apiBase || '同源';
-  const served = CONFIG.servedBase + '/survey';
+  const served = CONFIG.servedBase + '/survey.html';
   app.innerHTML =
     '<div class="err-box">' +
     '<b>' + esc(title) + '</b><br>' +
@@ -792,8 +792,8 @@ function showResult(r) {
       : '') +
     '</div>' +
     '<div class="card"><b>接下来</b><ul class="plain">' +
-    '<li><a href="' + CONFIG.servedBase + '/stats">看真实数据看板</a>（当前样本量还很小，图表会随提交增长而变化）</li>' +
-    '<li><a href="' + CONFIG.servedBase + '/survey">再填一份</a>（同一设备一小时内最多几份，防止灌水）</li>' +
+    '<li><a href="' + CONFIG.servedBase + '/stats.html">看真实数据看板</a>（当前样本量还很小，图表会随提交增长而变化）</li>' +
+    '<li><a href="' + CONFIG.servedBase + '/survey.html">再填一份</a>（同一设备一小时内最多几份，防止灌水）</li>' +
     '</ul></div>' +
     '<div class="note">' + esc(r.sampleNote || '') + '</div>' +
     '</section>';

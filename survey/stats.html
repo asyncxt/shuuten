@@ -184,8 +184,8 @@
 <!-- 配置必须用「传统脚本」加载：file:// 下浏览器不允许加载 ES 模块（实测被 CORS 拦掉）。
      2026-11-26：按问卷分开统计提到看板前面之后，它是最先读 CONFIG 的脚本，
      所以配置也得跟着提前到它前面加载 —— 放在页尾会读到 undefined。 -->
-<script src="./survey-config.js"></script>
-<script src="./static-mode.js?v=3"></script>
+<script src="./survey-config.js?v=4"></script>
+<script src="./static-mode.js?v=4"></script>
 
 <!-- 2026-11-29：改成「三份问卷各自的数据」三张等权卡片。
      原来的做法是把三份问卷的提交加在一起显示一个总数（49），看起来像一个大研究，
@@ -501,7 +501,7 @@ main().catch((err) => {
     统计看板要读数据库，所以需要本地服务在跑。<br><br>
     启动服务：<code>node apps/server/src/index.mjs</code><br>
     然后改用这个地址打开本页（推荐）：<br>
-    <a href="${CONFIG.servedBase}/stats">${CONFIG.servedBase}/stats</a><br><br>
+    <a href="${CONFIG.servedBase}/stats.html">${CONFIG.servedBase}/stats</a><br><br>
     当前是「本地文件」模式${CONFIG.isLocalFile ? '（file:// 打开）' : ''}，接口地址指向
     <code>${CONFIG.apiBase || '同源'}</code>。浏览器对本地文件的跨域请求限制很严，
     即使服务已启动也可能被拦 —— 那就直接用上面那个 http 地址。</div>`;
