@@ -1,4 +1,4 @@
-/* 站点数据：加网站只改这里，不用动页面。
+﻿/* 站点数据：加网站只改这里，不用动页面。
    id       合集地址用，英文小写，改完旧链接就失效
    name     显示名
    desc     一句话说明
@@ -11,7 +11,7 @@ window.SITES = [
     color: '#4c8dff',
     desc: '归档与整理相关的东西',
     entries: [
-      { title: '问卷', desc: '填一下问卷（临时地址，可能会变）', href: 'https://legacy-difference-installed-fighter.trycloudflare.com/ai' }
+      { title: '问卷', desc: '填一下问卷（临时地址，可能会变）', href: 'survey/ai.html?api=https%3A%2F%2Flegacy-difference-installed-fighter.trycloudflare.com' }
     ]
   },
   {

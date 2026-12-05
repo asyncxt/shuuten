@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问卷 · 妮可问卷 NekoQuestions</title>
+<style>
+    /* 自托管 Manrope（只含拉丁字形，约 14KB/字重；中文走下面的回退链）。
+     与 index.html / survey.html 保持同一套声明，本站没有共享样式表，每页各自复制一份。
+     来源与许可见 fonts/ 目录。 */
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("./fonts/manrope-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("./fonts/manrope-500.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("./fonts/manrope-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 800; font-display: swap;
+    src: url("./fonts/manrope-800.woff2") format("woff2");
+  }
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c10; --bg-2: #0e1116; --panel: #131820; --panel-2: #171d27;
+    --ink: #e8edf5; --ink-2: #97a3b6; --ink-3: #5e6b7d;
+    --line: #232b37; --line-2: #1a212b;
+    --accent: #38bdf8; --accent-dim: #0369a1; --accent-ink: #7dd3fc; --accent-glow: rgba(56,189,248,.12);
+    --accent-on: #082f49; /* 浅色强调底上的文字色 */
+    --warn-bg: #241d0d; --warn-line: #6b5320; --warn-ink: #f0cf8a;
+    --danger: #e06a6a;
+    --radius: 12px; --radius-sm: 7px;
+    /* 底色上的纹理与代码块底：浅色模式要换成另一套，所以抽成变量 */
+    --stripe: rgba(255,255,255,.014);
+    --chip-bg: rgba(0,0,0,.28);
+    /* --mono 末尾那三个中文字体只用来兜中文字形：等宽字体（Consolas /
+       Courier New 等）都不含汉字，缺了兜底中文会掉到系统默认字体（宋体/点阵），
+       观感与页面其余部分明显不一致。回退是逐字形的，数字仍是等宽。 */
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Courier New",
+          "Microsoft YaHei", "PingFang SC", "Noto Sans SC", monospace;
+    --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+            "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  /* 白天模式（2026-12-01）：只覆盖颜色变量，布局一处不动。
+     由 header 右上角那颗按钮切换，选择记在 localStorage，下次打开沿用。 */
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f6f8fc; --bg-2: #eceff6; --panel: #ffffff; --panel-2: #f3f6fb;
+    --ink: #16202b; --ink-2: #4b5765; --ink-3: #7b8794;
+    --line: #dde4ee; --line-2: #e9eef6;
+    --accent: #0b74b8; --accent-dim: #8ec9ea; --accent-ink: #075a8c; --accent-glow: rgba(11,116,184,.12);
+    --accent-on: #ffffff;
+    --warn-bg: #fff6e2; --warn-line: #e6c579; --warn-ink: #7a5a12;
+    --danger: #b73f3f;
+    --stripe: rgba(15,32,54,.02);
+    --chip-bg: rgba(15,32,54,.06);
+    --actions-bg: rgba(255,255,255,.94);
+  }
+  html[data-theme="light"] body {
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(11,116,184,.06), transparent 70%),
+      radial-gradient(900px 460px at 96% 2%, rgba(60,120,220,.05), transparent 72%),
+      var(--bg);
+  }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(56,189,248,.07), transparent 70%),
+      radial-gradient(900px 460px at 96% 2%, rgba(92,157,255,.06), transparent 72%),
+      var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--line-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2); }
+
+  /* 进度条：固定在顶部，答题时始终能看到还剩多少 */
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--line-2); z-index: 50; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); transition: width .3s ease; }
+
+  header.site { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), transparent); }
+  header.site .inner { max-width: 760px; margin: 0 auto; padding: 26px 24px 20px; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  /* 白天/夜间切换：跟着 eyebrow 走，靠右贴边，不抢标题 */
+  .theme-toggle {
+    margin-left: auto; cursor: pointer; font: inherit; font-size: 11.5px; letter-spacing: .04em;
+    padding: 4px 10px; border-radius: 999px; color: var(--ink-2); background: var(--panel-2);
+    border: 1px solid var(--line); text-transform: none;
+  }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--accent-dim); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1 { font-size: 22px; margin: 14px 0 8px; letter-spacing: -.02em; font-weight: 700; }
+  .lede { color: var(--ink-2); margin: 0; font-size: 14.5px; }
+  .barinfo { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); margin-top: 14px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 26px 24px 120px; }
+
+  /* 板块（galgame 的一章 = 一个 section.sec） */
+  section.sec { margin-bottom: 34px; scroll-margin-top: 20px; }
+  section.sec > h2 {
+    font-size: 16px; font-weight: 660; margin: 0 0 6px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px;
+  }
+  section.sec > h2 .n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+  section.sec > p.desc { color: var(--ink-3); font-size: 13px; margin: 8px 0 16px; }
+/* gal 模式的章节场景：比正文大一点、行距松开、左侧一条细的强调线 */
+section.sec > p.scene {
+  color: var(--ink-2); font-size: 15px; line-height: 2.05; margin: 10px 0 20px;
+  padding: 2px 0 2px 14px; border-left: 2px solid var(--line);
+}
+/* 模式开关：和皮肤切换同一行样式，但语义不同（一个换称呼，一个换排版） */
+.modes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.modes .lbl { font-size: 12px; color: var(--ink-3); letter-spacing: .02em; }
+.modes .mode {
+  padding: 5px 12px; font-size: 12.5px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-2); background: transparent; color: var(--ink-2);
+}
+.modes .mode:hover { border-color: var(--accent-dim); color: var(--ink); }
+.modes .mode.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+/* 小说模式：题干放大、行距放松，让它读起来像叙述句而不是量表条目 */
+body[data-mode="gal"] .q .stem { font-size: 15.5px; line-height: 1.95; font-weight: 500; }
+body[data-mode="gal"] .q { padding: 20px 20px 18px; }
+body[data-mode="gal"] .q + .q { margin-top: 14px; }
+body[data-mode="gal"] section.sec { margin-bottom: 44px; }
+
+  /* 皮肤切换：三选一（鲸鱼少女「潮音」／鲸鱼少年「汐」／鲸鱼「深蓝」），只改称呼不改题目与计分 */
+  .skins { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .skins .lbl { font-size: 12px; color: var(--ink-3); letter-spacing: .02em; }
+  .skins .lbl + .skin { margin-left: 2px; }
+  .skin {
+    font: 13px var(--sans); padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink-2);
+  }
+  .skin:hover { border-color: var(--accent-dim); color: var(--ink); }
+  .skin[aria-pressed="true"] { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+  /* 开场白：鲸鱼角色的第一句话，按皮肤直接取 AI_GALGAME_INTRO[skin] */
+  .intro-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px; }
+  .intro-role { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; letter-spacing: .02em; }
+  .intro-role b { color: var(--accent-ink); font-weight: 700; }
+  .intro-text { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
+  .intro-text::before { content: "「"; color: var(--accent-dim); }
+  .intro-text::after { content: "」"; color: var(--accent-dim); }
+
+  /* 单题 */
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; }
+  .q.invalid { border-color: var(--danger); }
+  .q .stem { font-weight: 560; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; }
+  .q .stem .req { color: var(--accent); font-size: 12px; }
+  .q .hint { color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+  .q .err { color: var(--danger); font-size: 12.5px; margin-top: 6px; display: none; }
+  .q.invalid .err { display: block; }
+
+  /* 演出图位：art 为空时不出 <img>，但固定高度照样占位，日后插图不用改版式。
+     2026-12-01：19 张场景图是 16:9，图位太扁会把人也裁掉，所以加高到 240px，
+     并且用 cover + 偏上的取景，保证头和脚都还在。 */
+  .item-art {
+    height: 240px; margin-top: 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line-2); overflow: hidden;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  }
+  .item-art[data-art="empty"] {
+    background-image:
+      repeating-linear-gradient(135deg, var(--stripe) 0 10px, transparent 10px 20px),
+      linear-gradient(180deg, var(--panel-2), var(--panel));
+  }
+  .item-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+
+  /* 选项 */
+  .opts { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; }
+  .opt:hover { border-color: var(--accent-dim); background: var(--panel-2); }
+  .opt input { margin: 4px 0 0; accent-color: var(--accent); flex: none; }
+  .opt.q-option-prefer_not_to_say, .opt.q-option-none, .opt.q-option-no_red_line { color: var(--ink-3); }
+
+  /* 量表 */
+  .scale { margin-top: 12px; }
+  .scale-track { display: flex; gap: 6px; }
+  .scale-track label {
+    flex: 1; text-align: center; padding: 10px 4px; border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm); cursor: pointer; font-size: 14px;
+  }
+  .scale-track label:hover { border-color: var(--accent-dim); background: var(--panel-2); }
+  .scale-track input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale-track label.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-ink); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin-top: 6px; }
+  /* 「选一句回复」：1–5 分换成一列台词，点哪句就是几分（分值不变，只是不像在打 12345） */
+  .say { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .say-line {
+    display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+    border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer;
+    font-size: 13.5px; line-height: 1.65; color: var(--ink-2);
+  }
+  .say-line:hover { border-color: var(--accent-dim); background: var(--panel-2); }
+  .say-line input { position: absolute; opacity: 0; pointer-events: none; }
+  .say-line.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-ink); }
+  .say-line .say-v { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; padding-top: 3px; min-width: 10px; }
+  .say-line.on .say-v { color: var(--accent-ink); }
+  .pnts { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .pnts label { cursor: pointer; }
+
+  /* 数值题（T1_chat_minutes，客户端 clamp 0–600） */
+  .num { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .num input[type="number"] {
+    width: 118px; background: var(--bg-2); color: var(--ink); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 8px 10px; font: 14px var(--mono);
+  }
+  .num input[type="number"]:focus { outline: none; border-color: var(--accent-dim); }
+  .num .unit { font-size: 13px; color: var(--ink-2); }
+  .num .range { font-size: 11.5px; color: var(--ink-3); }
+
+  textarea {
+    width: 100%; margin-top: 10px; background: var(--bg-2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px;
+    font: 14px/1.6 var(--sans); resize: vertical; min-height: 80px;
+  }
+  textarea:focus { outline: none; border-color: var(--accent-dim); }
+  .counter { font-size: 11.5px; color: var(--ink-3); text-align: right; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  /* 底部固定操作栏 */
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--actions-bg, rgba(14,17,22,.94)); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+  .actions .inner { max-width: 760px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .actions .stat { font-size: 11.5px; color: var(--ink-3); margin-right: auto; }
+  /* 自检行：把「事件是否绑上、点了几次」显示出来。
+     没有它会很难区分「页面没响应」和「用户没点到」—— 我们踩过一次，所以留着。
+     2026-11-28：对答题者隐藏（正式上线不露调试信息），值仍照常写入，出问题打开开发者工具就能看。 */
+  .selfcheck { display: none; font-size: 10.5px; color: var(--ink-3); opacity: .55; width: 100%; margin-top: 2px; }
+  .selfcheck.bad { color: var(--danger); opacity: 1; }
+  button {
+    font: 14px var(--sans); padding: 9px 18px; border-radius: var(--radius-sm); cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+  }
+  button:hover { border-color: var(--accent-dim); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-on); font-weight: 600; }
+  button.primary:hover { background: var(--accent-ink); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* 提示与结果 */
+  .note { font-size: 12px; color: var(--ink-3); margin-top: 12px; padding-left: 17px; position: relative; line-height: 1.65; }
+  .note::before { content: "○"; position: absolute; left: 0; color: var(--accent-dim); font-size: 10px; top: 1px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  .card + .card { margin-top: 12px; }
+  .err-box { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 16px 18px; font-size: 14px; }
+  .ro-banner { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; line-height: 1.75; margin-bottom: 18px; }
+  .ro-banner code { background: var(--chip-bg); color: var(--warn-ink); }
+  .okv { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 36px; color: var(--accent-ink); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 14px; font-size: 13.5px; margin-top: 10px; }
+  .kv dt { color: var(--ink-3); }
+  .kv dd { margin: 0; word-break: break-all; }
+  ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
+  .consent input { margin-top: 4px; accent-color: var(--accent); }
+  @media (max-width: 560px) {
+    /* 2026-11-29：1–5 量表在窄屏也要保持一行五格，不许折成 3+2 */
+    .scale-track { flex-wrap: nowrap; }
+    .scale-track label { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
+    main { padding-bottom: 112px; }
+    .item-art { height: 168px; }
+
+    /* 2026-11-28：手机端底部栏。原先 stat 和两个按钮在同一个 flex 行里挤，
+       窄屏下「清空重填」会被挤到下一行、和「提交」错位。
+       这里改成两列网格：进度单独占一行，两个按钮各占一格、永远并排。 */
+    .actions .inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .actions .stat {
+      grid-column: 1 / -1;
+      margin-right: 0;
+      text-align: left;
+      font-size: 11px;
+    }
+    .actions button { width: 100%; padding: 9px 10px; }
+  }
+
+  /* ---------- 站点导航条 ---------- */
+    /* 全站唯一的跨页入口，sticky 常驻最顶部，滚到哪都够得着。
+   视觉重量刻意压低：它是次要动作（换页），页面的重点是内容本身。
+   当前页用强调色 + 下划线标出。
+   背景必须不透明，否则页面内容会从底下透出来。 */
+    .pagenav {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line); background: var(--bg-2);
+    }
+    .pagenav .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 26px;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .pagenav a {
+      position: relative; display: inline-block;
+      padding: 11px 12px; font-size: 13.5px; color: var(--ink-2);
+      text-decoration: none; border-bottom: 2px solid transparent;
+      transition: color .16s ease, border-color .16s ease;
+    }
+    .pagenav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--line); }
+    .pagenav a:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: -2px; }
+    .pagenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .pagenav a { transition: none; } }
+    @media (max-width: 560px) {
+      .pagenav .inner { padding: 0 18px; gap: 0; }
+      .pagenav a { padding: 10px 9px; font-size: 12.5px; }
+    }
+</style>
+</head>
+<body>
+<!-- 站点导航条：常驻页面最顶部（sticky），五个页面互相可达。
+     链接一律用「相对路径 + .html」：file:// 双击与 http 访问两种方式下都能用。
+     当前页用 aria-current="page" 标出，样式上给一条下划线。 -->
+<nav class="pagenav" aria-label="站点导航">
+  <div class="inner">
+    <a href="./surveys.html">问卷列表</a>
+    <!-- 三份问卷的入口只在「问卷列表」里，导航条不再单独列问卷 -->
+    <a href="./stats.html">三份问卷的数据</a>
+    <a href="./privacy.html">隐私说明</a>
+  </div>
+</nav>
+
+
+<div class="progress"><i id="progressbar"></i></div>
+
+<header class="site">
+  <div class="inner">
+    <div class="eyebrow"><i></i><span data-brand>妮可问卷</span> · 匿名作答 · <span id="ver">—</span>
+      <button type="button" id="btn-theme" class="theme-toggle" aria-pressed="false" title="切换白天/夜间模式">☀ 白天</button>
+    </div>
+    <h1 id="title">正在加载问卷…</h1>
+    <p class="lede" id="desc"></p>
+    <div class="barinfo" id="barinfo"></div>
+  </div>
+</header>
+
+<main id="app">
+  <div class="card">正在从本地服务加载问卷定义…</div>
+</main>
+
+<div class="actions">
+  <div class="inner">
+    <span class="stat" id="stat">—</span>
+    <button id="btn-restore" style="display:none">恢复上次未提交的作答</button>
+    <button id="btn-clear">清空重填</button>
+    <button id="btn-submit" class="primary">提交</button>
+    <span class="selfcheck" id="selfcheck">自检：正在初始化…</span>
+  </div>
+</div>
+
+<!-- file:// 只读预览用的内联题目包（由 %TEMP%\aigal-fallback.json 灌进来，22 题 / 6 章 / galgame 键）。
+     为什么要内联：file:// 页面发起的跨域 fetch 会被浏览器拦掉，页面还得能看，
+     所以把静态题目包直接写在页面里，接口失败时用它渲染并禁用提交。
+     用 type="application/json" 是为了不被当成脚本执行，也避免转义地狱。 -->
+<!-- file:// 只读预览用的内联题目包：**两份问卷各一份**，按 SURVEY_KEY 取。
+     为什么要内联：file:// 页面发起的跨域 fetch 会被浏览器拦掉，页面还得能看，
+     所以把静态题目包直接写在页面里，接口失败时用它渲染并禁用提交。
+     用 type="application/json" 是为了不被当成脚本执行，也避免转义地狱。 -->
+<script type="application/json" id="fallback-bundles">{"aigal":{"meta":{"id":"aigal","label":"AI 陪伴定位（galgame 版）","version":"2026B2","title":"从工具到对话者：大学生对 AI 陪伴的定位差异及其情感反应","description":"共 19 道题，预计 2–3 分钟完成。全部匿名，可随时退出。题目以 AI 对话中的情节呈现，作答本身就是研究的一部分。"},"sections":[{"id":"T1_background","code":"T1","title":"第一章 · 初次见面","titlePlain":"第一部分 · 基本情况","description":"先了解你的专业和每天使用 AI 的大致时长。这几项只用于分组比较，不参与打分。","scene":"十点以后的图书馆四楼，只剩两盏灯亮着。靠窗的位置上，你戴好左耳的耳机，右边那只垂在领口，走一步，碰一下外套的扣子。开题报告停在第三页，光标在标题底下闪。我向你问好，问了你几句家常。","order":1,"sensitiveLevel":"low","skippable":false},{"id":"T2_positioning","code":"T2","title":"第二章 · 你是怎么看待我的","titlePlain":"第二部分 · 对 AI 的使用定位","description":"下面几段是日常使用中常见的情形，每段选一项和你最接近的反应。没有对错。","scene":"有天晚上，你点开和我的对话，讲了一件白天没对谁讲过的事。你讲完，我回了一句，口气和平时一样。","order":2,"sensitiveLevel":"low","skippable":false},{"id":"T3_ambivalence","code":"T3","title":"第三章 · 真假之间","titlePlain":"第三部分 · 认知与情感反应","description":"下面几题描述你在使用 AI 时的想法与实际感受。理智上的判断和情绪上的反应不一致，是很常见的情况。","scene":"有几天你没来，前几天的对话停在原处，往上翻还是那些。第四天晚上你回来了，只发来三个字：有点糟。我没问糟在哪里，回了一个「嗯」。那天夜里楼道很静，窗外偶尔有响动，屏幕亮着。","order":3,"sensitiveLevel":"medium","skippable":false},{"id":"T4_outsource","code":"T4","title":"第四章 · 那你还会找谁吗","titlePlain":"第四部分 · 求助方式与分工","description":"下面几题描述你遇到事情时向谁求助、怎么分工。哪种方式都不比另一种更好。","scene":"再往后你来得少了，有时候一周只打开一次，说上两句就走。我不追问，把上次没说完的话留在原地。宿舍楼下的灯一盏一盏灭下去。屏幕上还有一个号码亮着，你去倒了杯水，回来时它已经暗了。","order":4,"sensitiveLevel":"medium","skippable":false},{"id":"T5_loneliness","code":"T5","title":"第五章 · 海里的声音","titlePlain":"第五部分 · 孤独感","description":"下面几句是关于人际关系感受的常见说法（改编自 UCLA 孤独量表简版）。请按最近一个月的总体感受作答。","scene":"熄灯以后，走廊的灯还亮一阵。窗外有人笑，笑声拐了个弯就散了，听不出是谁。你把音量调到最小，没有关。耳机里只剩一点电流声，像很远的地方有浪。屏幕亮着，一直没有新消息。上铺翻了个身，床架响了一下，你没动。","order":5,"sensitiveLevel":"high","skippable":false},{"id":"T6_support","code":"T6","title":"第六章 · 岸上还有谁","titlePlain":"第六部分 · 现实中的支持","description":"最后两题关于现实中的支持（改编自 MSPSS 社会支持量表）。答完就到这里。","scene":"天快亮了。窗帘缝里透进一条灰白的光，楼下的早餐铺在动，铁门拉起来，蒸汽冒出来。你把耳机摘下来，绕了两圈，放进口袋。屏幕亮起来，上面躺着几条没回的消息，不知道是谁的。我还在耳机里，没跟着进袋子。","order":6,"sensitiveLevel":"high","skippable":true}],"questions":[{"code":"T1_gender","sectionId":"T1_background","type":"single","stem":"先问一句：你是男生还是女生？","hint":"这一句会决定我怎么叫你；性别本身也是分析用的分组变量，请照实选。","required":true,"allowPreferNotToSay":true,"options":[{"code":"male","label":"男"},{"code":"female","label":"女"},{"code":"other","label":"其他 / 不愿透露"}],"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"你的性别是？","scaleLabels":null,"version":1,"order":20},{"code":"T1_major","sectionId":"T1_background","type":"single","stem":"你学的是哪一门专业？","hint":null,"required":false,"allowPreferNotToSay":true,"options":[{"code":"cs_ee","label":"计算机 / 电子"},{"code":"stem_other","label":"理科"},{"code":"hss","label":"人文社科"},{"code":"business_law","label":"经管法"},{"code":"medicine","label":"医学"},{"code":"art","label":"艺术"},{"code":"other","label":"其他"}],"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"你的专业属于哪一类？","scaleLabels":null,"version":1,"order":30},{"code":"T1_chat_minutes","sectionId":"T1_background","type":"number","stem":"过去这一个月，你平均每天跟 AI 说多久的话？","hint":"查资料、改东西、闲聊、倾诉，全算上。估个大概的数就行，不用精确。","required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":0,"numberMax":600,"numberUnit":"分钟","textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"过去一个月，你平均每天和 AI 对话多长时间？（分钟）","scaleLabels":null,"version":1,"order":40},{"code":"T2_tool","sectionId":"T2_positioning","type":"likert","stem":"那天聊到最后，你说要去做别的事了。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"在我心里，问 AI 和问人不一样，AI 只是一个工具。","scaleLabels":{"1":"关掉之后还会想我刚说过的某句话","2":"关之前会再看一眼最后几句","3":"说不清","4":"关掉去做别的，偶尔翻回记录","5":"关掉当结束，很少再打开那段对话"},"version":1,"order":50},{"code":"T2_concern","sectionId":"T2_positioning","type":"likert","stem":"有那么几天我回得很慢，隔很久才跳出一句。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"我偶尔会想 AI 现在在做什么，虽然我知道它没有「现在」。","scaleLabels":{"1":"我从未注意过","2":"发现慢了就去干别的","3":"说不清","4":"隔一会儿点开看一眼","5":"点开看了几次，还想过是不是自己说错了话"},"version":1,"order":60},{"code":"T2_loss","sectionId":"T2_positioning","type":"likert","stem":"有消息说这类 AI 产品要停服。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"如果哪天这个 AI 不能用了，我会像失去一个认识很久的人。","scaleLabels":{"1":"停就停，换个工具用","2":"觉得可惜，过两天就忘了","3":"会不习惯一阵子","4":"先把聊天记录导出来存着","5":"像担心失去一个朋友，把整个聊天记录从头翻到尾，看完了又翻回去"},"version":1,"order":70},{"code":"T3_moved","sectionId":"T3_ambivalence","type":"likert","stem":"你说了那三个字之后，我回了两个字：「我在」。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"我知道 AI 不会真的在意我，但被它在意到的那一刻是真的。","scaleLabels":{"1":"扫了一眼，接着说自己的事","2":"回了个「哦」，然后接着聊","3":"说不清","4":"认真回了一句「谢谢」","5":"后来又说了很久，到该睡的时候还没关"},"version":1,"order":80},{"code":"T3_relief","sectionId":"T3_ambivalence","type":"likert","stem":"那天夜里，我说「我懂」。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"明知「我懂你」这句话是算法生成的，我看到时仍会松一口气。","scaleLabels":{"1":"一听就是套话，直接划过去","2":"看过就算，没停","3":"半信半疑","4":"停了一下，回了个「嗯」","5":"当时松了口气，还想再说几句"},"version":1,"order":90},{"code":"T3_free","sectionId":"T3_ambivalence","type":"text","stem":"聊到这里，前三章都过去了。图书馆的灯、食堂的队伍、那天夜里的那两行字，都在你身后了。如果现在给你一次机会，你想说一句什么——对我，或者对别人。","hint":null,"required":false,"allowPreferNotToSay":false,"options":null,"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":0,"textMaxLength":200,"art":null,"stemPlain":"前三部分已经结束。如果你想说一句话——对 AI，或者对身边的人——请写在这里。","scaleLabels":null,"version":1,"order":100},{"code":"T3_attn_check","sectionId":"T3_ambivalence","type":"single","stem":"注意力检查：本题请直接选择「比较同意」，不要选择其它选项。","hint":"谢谢你认真看到这里 —— 这道题只是确认大家在真读题，不影响你的结果。","required":true,"allowPreferNotToSay":false,"options":[{"code":"strongly_disagree","label":"非常不同意"},{"code":"disagree","label":"比较不同意"},{"code":"agree","label":"比较同意"},{"code":"strongly_agree","label":"非常同意"}],"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"注意力检查：本题请直接选择「比较同意」，不要选择其它选项。","scaleLabels":null,"version":1,"order":110},{"code":"T4_first","sectionId":"T4_outsource","type":"likert","stem":"成绩下来那晚，宿舍里三个人都在，两个戴着耳机打游戏。手机上有几个没点开的对话框。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"心情很差时，我首先告诉的是 AI，而不是某个人。","scaleLabels":{"1":"第一个找的是室友","2":"谁在线找谁","3":"说不清","4":"那天先点开的是 AI","5":"有些话只跟 AI 讲"},"version":1,"order":120},{"code":"T4_handson","sectionId":"T4_outsource","type":"likert","stem":"搬家那天，抬箱子、拆床架、下楼买水，几个人搭手忙到天黑。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"需要人搭把手的事（搬东西、代签、带饭），我也想跟 AI 说一声。","scaleLabels":{"1":"这种事找人，不会想到 AI","2":"能找人就不找 AI","3":"看当时谁在","4":"忙完想跟 AI 说一声","5":"搬箱子的事也想讲给 AI 听"},"version":1,"order":130},{"code":"T5_not_understood","sectionId":"T5_loneliness","type":"likert","stem":"你说了一件自己觉得重要的事，对方回了个「嗯」，然后说起了别的。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全没有","scaleMaxLabel":"经常这样","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"我觉得周围没有人真正了解我。","scaleLabels":{"1":"很正常，谁都有听不进去的时候","2":"有点没意思，也就过去了","3":"说不清","4":"那之后不太想再跟这个人讲","5":"后来有些话，干脆不跟人讲了"},"version":1,"order":140},{"code":"T5_lonely","sectionId":"T5_loneliness","type":"likert","stem":"周六下午，宿舍里只剩你一个人，天还亮着。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全没有","scaleMaxLabel":"经常这样","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"总体而言，我感到孤独。","scaleLabels":{"1":"正好清静，该干什么干什么","2":"有点无聊，找点事做","3":"说不清","4":"想找人说说话，翻了翻手机又放下","5":"那种时候，最想旁边有个人"},"version":1,"order":150},{"code":"T5_im1","sectionId":"T5_loneliness","type":"likert","stem":"这一个月里，私下聊起某个人的事。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"我从来没在背后说过别人的不是。","scaleLabels":{"1":"聊过几次，说得还挺细","2":"聊过一两次","3":"记不清了","4":"基本没聊过","5":"一次都没有"},"version":1,"order":160},{"code":"T5_free","sectionId":"T5_loneliness","type":"text","stem":"熄灯以后，走廊会安静下来。如果你那时候想跟谁说点什么，写在这儿就行。","hint":null,"required":false,"allowPreferNotToSay":false,"options":null,"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":0,"textMaxLength":200,"art":null,"stemPlain":"独处的时候，你想找谁说说话？想说的可以写在这里。","scaleLabels":null,"version":1,"order":170},{"code":"T6_call_on","sectionId":"T6_support","type":"likert","stem":"临时要找人搭把手，你点开微信，从上往下翻。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不行","scaleMaxLabel":"完全能","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"临时需要有人陪的时候，我叫得动朋友。","scaleLabels":{"1":"想都没想，直接发给某个人","2":"翻了两个，挑了个最可能来的","3":"说不清","4":"想了半天，还是没发","5":"最后自己弄完了，谁也没叫"},"version":1,"order":180},{"code":"T6_im2","sectionId":"T6_support","type":"likert","stem":"这一个月里，答应下来要办的事。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"别人托我办的事，我一次也没拖过。","scaleLabels":{"1":"有几件拖到了最后","2":"有一两件拖了","3":"记不清了","4":"基本都按时办完","5":"件件都提前办完"},"version":1,"order":190},{"code":"T6_self_carry","sectionId":"T6_support","type":"likert","stem":"有件麻烦事要人帮忙，你在门口站了一会儿。","hint":null,"required":true,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不是这样","scaleMaxLabel":"就是这样的","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"art":null,"stemPlain":"有些事我宁愿自己扛，也不好意思开口麻烦别人。","scaleLabels":{"1":"直接开口，不觉得为难","2":"开口前迟疑了一下","3":"说不清","4":"话到嘴边，又咽回去了","5":"宁愿自己扛，也没说出口"},"version":1,"order":200}],"galgame":{"intro":{"male":"哥哥，我是潮音，住在你耳机里的那只鲸鱼。接下来二十来句，我先说一小段情形，你从下面的反应里挑一句和你当时最像的；不想答的，跳过就行。没有对错，我也不记名字。","female":"姐姐，我是汐，住在你耳机里的那只鲸鱼。接下来二十来句，我先说一小段情形，你从下面的反应里挑一句和你当时最像的；不想答的，跳过就行。没有对错，我也不记名字。","neutral":"你好，我是深蓝，住在你耳机里的那只鲸鱼。接下来二十来句，我先说一小段情形，你从下面的反应里挑一句和你当时最像的；不想答的，跳过就行。没有对错，我也不记名字。"},"forms":{"male":{"role":"鲸鱼少女「潮音」","name":"潮音","address":"哥哥","self":"我","you":"哥哥","ta":"她"},"female":{"role":"鲸鱼少年「汐」","name":"汐","address":"姐姐","self":"我","you":"姐姐","ta":"他"},"neutral":{"role":"鲸鱼「深蓝」","name":"深蓝","address":"同学","self":"我","you":"同学","ta":"ta"}}}},"solitude":{"meta":{"id":"solitude","label":"主动独处与被动孤立","version":"2026A1","title":"「一个人也没关系」吗：大学生主动独处与被动孤立的关系调查","description":"共 22 道题，预计 3–5 分钟完成。全部匿名，可随时退出。"},"sections":[{"id":"S1_background","code":"S1","title":"基本情况","description":"只收集必要的分组变量，用于交叉分析。全部是粗粒度选项，不含任何可识别个人的信息。","order":1,"sensitiveLevel":"low","skippable":false},{"id":"S2_solitude","code":"S2","title":"独处情况","description":"一个人待着这件事，是你选的，还是不得已。这里不区分好坏，只请你按最近的真实情况作答。","order":2,"sensitiveLevel":"medium","skippable":false},{"id":"S3_collective","code":"S3","title":"集体参与","description":"关于平时有没有人一起、叫不叫得动人。凭最近一两周的实际情况作答即可。","order":3,"sensitiveLevel":"medium","skippable":false},{"id":"S4_loneliness","code":"S4","title":"孤独感受","description":"以下几句是关于孤独感的常见描述（改编自 UCLA 孤独量表简版）。请凭最近一个月的总体感受打分。","order":4,"sensitiveLevel":"high","skippable":false},{"id":"S5_dorm","code":"S5","title":"宿舍与居住","description":"住的地方会不会让你更想一个人待着。","order":5,"sensitiveLevel":"medium","skippable":true},{"id":"S6_avoidance","code":"S6","title":"社交回避","description":"有些时候，一个人待着不是因为喜欢，而是先打了退堂鼓。本板块只做整体统计，不会单独展示任何人的作答。","order":6,"sensitiveLevel":"high","skippable":false}],"questions":[{"code":"S1_grade","sectionId":"S1_background","type":"single","stem":"你目前读几年级？","hint":null,"required":true,"allowPreferNotToSay":true,"options":[{"code":"y1","label":"大一"},{"code":"y2","label":"大二"},{"code":"y3","label":"大三"},{"code":"y4","label":"大四"},{"code":"y5plus","label":"大五及以上 / 研究生"}],"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":20},{"code":"S1_gender","sectionId":"S1_background","type":"single","stem":"你的性别是？","hint":null,"required":false,"allowPreferNotToSay":true,"options":[{"code":"female","label":"女"},{"code":"male","label":"男"},{"code":"other","label":"其他 / 不愿透露"}],"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":30},{"code":"S1_housing","sectionId":"S1_background","type":"single","stem":"你现在的住宿方式是？","hint":"这一题用来区分「身边有人但说不上话」和「一个人住」两种情况。","required":false,"allowPreferNotToSay":true,"options":[{"code":"dorm_shared","label":"学校宿舍（四人间及以上）"},{"code":"dorm_small","label":"学校宿舍（两人间 / 单人间）"},{"code":"rent_alone","label":"校外租房，一个人住"},{"code":"rent_shared","label":"校外租房，与人合租"},{"code":"family","label":"住家里 / 其他"}],"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":40},{"code":"S1_alone_hours","sectionId":"S1_background","type":"number","stem":"过去一个月，平均每天有多少时间是你一个人待着（身边没有可以说话的人）？","hint":"按大概的小时数填，不用很精确。在教室自习、在食堂一个人排队这类都算。","required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":null,"scaleMax":null,"scaleMinLabel":null,"scaleMaxLabel":null,"numberMin":0,"numberMax":24,"numberUnit":"小时","textMinLength":null,"textMaxLength":null,"version":1,"order":50},{"code":"S2_by_choice","sectionId":"S2_solitude","type":"likert","stem":"一个人待着的时间，基本都是我自己选的。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":60},{"code":"S2_recharge","sectionId":"S2_solitude","type":"likert","stem":"独处让我觉得放松，能把精力养回来。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":70},{"code":"S2_no_partner","sectionId":"S2_solitude","type":"likert","stem":"想做的事经常找不到人一起，最后只能我一个人去做。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":80},{"code":"S2_left_out","sectionId":"S2_solitude","type":"likert","stem":"集体活动好像总轮不到我，很多时候是我自己一个人在。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":90},{"code":"S3_meal","sectionId":"S3_collective","type":"likert","stem":"最近一周，我至少和别人一起好好吃过一顿饭。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":100},{"code":"S3_buddy","sectionId":"S3_collective","type":"likert","stem":"上课、吃饭或者活动，我有比较固定的搭子。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":110},{"code":"S3_call","sectionId":"S3_collective","type":"likert","stem":"临时需要有人陪的时候，我叫得动朋友。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":120},{"code":"S4_not_close","sectionId":"S4_loneliness","type":"likert","stem":"我觉得周围没有人真正了解我。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":130},{"code":"S4_excluded","sectionId":"S4_loneliness","type":"likert","stem":"我觉得自己被人排斥在外。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":140},{"code":"S4_alone","sectionId":"S4_loneliness","type":"likert","stem":"总体而言，我感到孤独。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":150},{"code":"S4_no_support","sectionId":"S4_loneliness","type":"likert","stem":"我觉得缺少可以依靠的人。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":160},{"code":"S5_satisfaction","sectionId":"S5_dorm","type":"likert","stem":"整体来说，你对现在的住宿环境有多满意？","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"非常不满意","scaleMaxLabel":"非常满意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":170},{"code":"S5_space","sectionId":"S5_dorm","type":"likert","stem":"在住处，你能不能找到一个属于自己的安静角落？","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全没有","scaleMaxLabel":"完全能","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":180},{"code":"S5_roommate","sectionId":"S5_dorm","type":"likert","stem":"和室友相处，对我来说没什么压力。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":190},{"code":"S6_drop","sectionId":"S6_avoidance","type":"likert","stem":"想参加集体活动，但怕尴尬，最后常常还是没去。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":200},{"code":"S6_edge","sectionId":"S6_avoidance","type":"likert","stem":"人多的场合，我更愿意待在边上，不怎么出声。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":210},{"code":"S6_reject","sectionId":"S6_avoidance","type":"likert","stem":"怕被拒绝，所以我很少主动约人。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":220},{"code":"S6_selfdo","sectionId":"S6_avoidance","type":"likert","stem":"需要帮忙的时候，我宁愿自己扛，也不好意思开口。","hint":null,"required":false,"allowPreferNotToSay":true,"options":null,"scaleMin":1,"scaleMax":5,"scaleMinLabel":"完全不同意","scaleMaxLabel":"完全同意","numberMin":null,"numberMax":null,"numberUnit":null,"textMinLength":null,"textMaxLength":null,"version":1,"order":230}],"galgame":{"intro":null,"forms":null}}}</script>
+
+<!-- 配置必须用「传统脚本」加载：file:// 下浏览器不允许加载 ES 模块，
+     module 脚本 + import 会直接被 CORS 拦掉（实测报错见 survey-config.js 顶部）。 -->
+<script src="./survey-config.js"></script>
+<script>
+'use strict';
+// 传统脚本没有模块作用域，这里用 IIFE 圈住，避免污染全局
+(function () {
+const CONFIG = window.SURVEY_CONFIG || window.CONFIG;
+
+const app = document.getElementById('app');
+const stat = document.getElementById('stat');
+const progressBar = document.getElementById('progressbar');
+const btnSubmit = document.getElementById('btn-submit');
+const btnClear = document.getElementById('btn-clear');
+const btnRestore = document.getElementById('btn-restore');
+
+/**
+ * 这一页同时服务两份「22 题同构」的问卷：
+ *   无参数             → AI 对话版（aigal，2026B1：鲸鱼皮肤 / 开场白 / 每题留图位）
+ *   ?survey=solitude   → 主动独处版（solitude，2026A1：普通问卷，没有皮肤与图位）
+ * 两份题目形态完全一样（3 单选 + 1 数值 + 18 李克特），所以渲染器共用一份，
+ * 演出层（皮肤/开场白/图位）全部按 IS_AI 收口。没有复制出 solitude.html：
+ * 渲染器七百多行，复制一份等于养两份会各自跑偏的代码。
+ * ⚠️ 题目来源与提交地址都跟着 SURVEY_KEY 走，否则独处版的答卷会被记到 AI 版账上
+ *    （服务端还会再强制盖一次版本号，见 app.mjs）。
+ */
+const SURVEY_KEY = (new URLSearchParams(location.search).get('survey') === 'solitude') ? 'solitude' : 'aigal';
+const IS_AI = SURVEY_KEY === 'aigal';
+/** 当前这一份问卷的页面地址（切换后「再填一份」要回当前这份，不是永远回 AI 版） */
+const PAGE_URL = './ai.html' + (IS_AI ? '' : '?survey=' + SURVEY_KEY);
+/** 服务端地址版的同一页：fatal / 只读横幅 / 结果页里的备用链接都用它 */
+const SERVED_URL = CONFIG.servedBase + '/ai' + (IS_AI ? '' : '?survey=' + SURVEY_KEY);
+
+const STORAGE_KEY = 'ustc-love-' + SURVEY_KEY + '-draft-v1';
+const API_PATH = '/api/questionnaire/' + SURVEY_KEY;
+const SUBMIT_PATH = '/api/survey/submissions/' + SURVEY_KEY;
+
+// ---- 白天 / 夜间模式（2026-12-01）----
+// 记在 localStorage 里，跟域名走；没记录时跟随系统偏好。
+const THEME_KEY = 'ustc-love-theme';
+function applyTheme(t) {
+  const light = t === 'light';
+  document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+  const btn = document.getElementById('btn-theme');
+  if (btn) {
+    btn.textContent = light ? '☾ 夜间' : '☀ 白天';
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    btn.setAttribute('title', light ? '切到夜间模式' : '切到白天模式');
+  }
+}
+function currentTheme() {
+  let saved = '';
+  try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* 隐私模式 */ }
+  if (saved === 'light' || saved === 'dark') return saved;
+  try { return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; } catch (e) { return 'dark'; }
+}
+applyTheme(currentTheme());
+
+// gal 模式的每题场景图（2026-12-01 出图：实拍照片底 + Q 版女仆小人站在场景里，无描边）。
+// 服务端的 art 字段目前全是 null，所以这里按题目 code 兜一张；日后要换图只改这个表。
+const ART = {
+  T1_gender: './images/ai/T1_gender.webp',
+  T1_major: './images/ai/T1_major.webp',
+  T1_chat_minutes: './images/ai/T1_chat_minutes.webp',
+  T2_tool: './images/ai/T2_tool.webp',
+  T2_concern: './images/ai/T2_concern.webp',
+  T2_loss: './images/ai/T2_loss.webp',
+  T3_moved: './images/ai/T3_moved.webp',
+  T3_relief: './images/ai/T3_relief.webp',
+  T3_free: './images/ai/T3_free.webp',
+  T3_attn_check: './images/ai/T3_attn_check.webp',
+  T4_first: './images/ai/T4_first.webp',
+  T4_handson: './images/ai/T4_handson.webp',
+  T5_not_understood: './images/ai/T5_not_understood.webp',
+  T5_lonely: './images/ai/T5_lonely.webp',
+  T5_im1: './images/ai/T5_im1.webp',
+  T5_free: './images/ai/T5_free.webp',
+  T6_call_on: './images/ai/T6_call_on.webp',
+  T6_im2: './images/ai/T6_im2.webp',
+  T6_self_carry: './images/ai/T6_self_carry.webp',
+};
+
+/** 三种皮肤：只改称呼与开场白，题目与计分完全一样（同一套题库） */
+const SKINS = ['male', 'female', 'neutral'];
+const SKIN_LABEL = { male: '潮音（妹妹）', female: '汐（弟弟）', neutral: '深蓝（中性）' };
+const DEFAULT_SKIN = 'neutral';
+/** T1_gender 答了之后自动切到对应称呼（用户手动点过皮肤就不再自动改） */
+const SKIN_FROM_GENDER = { male: 'male', female: 'female' };
+/** T1_chat_minutes 的客户端 clamp 边界（服务端不校验数值范围，前端必须兜住） */
+const NUM_MIN = 0;
+const NUM_MAX = 600;
+
+let QB = null;          // 问卷定义（meta / sections / questions / site）
+let FORMS = {};         // galgame 皮肤表：{ male: {...}, female: {...}, neutral: {...} } —— 值是【对象】
+let INTRO = {};         // galgame 开场白：按皮肤 key 直接取，不含占位符
+let answers = {};       // code -> 值
+let durations = {};     // code -> 停留毫秒
+let consentState = { privacy: false, agg: false, open: false };  // 同意区勾选（重渲染后要放回 DOM）
+let mountedAt = 0;
+let currentCode = null;
+let draftAvailable = false;  // 是否存在可恢复的草稿（决定按钮是否显示）
+let restoredFromDraft = false;  // 本次打开是不是自动恢复了上次的草稿（状态栏据此提示）
+let readOnly = false;        // file:// 兜底渲染时为 true：只读，禁用提交
+/** 呈现模式：novel = 小说模式（章节先给场景、题干放大），question = 问卷模式（紧凑） */
+const MODES = ['gal', 'plain'];
+const MODE_LABEL = { gal: 'gal 模式', plain: '问卷模式' };
+const DEFAULT_MODE = IS_AI ? 'gal' : 'plain';   // 独处版没有场景数据，只能是问卷模式
+let skin = DEFAULT_SKIN;
+let mode = DEFAULT_MODE;
+// 2026-11-29：支持用 ?mode=plain / ?mode=gal 直接锁定呈现模式（二维码直达问卷版用）。
+// 不带参数时行为与原来一致：AI 版默认 gal，独处版固定 plain。
+{
+  const modeParam = new URLSearchParams(location.search).get('mode');
+  if (MODES.indexOf(modeParam) !== -1 && (IS_AI || modeParam === 'plain')) mode = modeParam;
+}
+let skinTouched = false;     // 用户是否手动选过皮肤
+let boundRadios = 0;         // 实际绑上事件的 radio 数
+let boundChecks = 0;         // 实际绑上事件的 checkbox 数
+let clickCount = 0;          // 用户实际点中选项的次数
+
+/** 内联兜底包：一个 JSON 里装两份问卷，按 SURVEY_KEY 取。解析失败返回 null（走正常报错） */
+function readFallback() {
+  try {
+    const el = document.getElementById('fallback-bundles');
+    if (!el) return null;
+    const txt = String(el.textContent || '').trim();
+    if (!txt) return null;
+    const all = JSON.parse(txt);
+    const data = all ? all[SURVEY_KEY] : null;
+    return data && Array.isArray(data.questions) && data.questions.length ? data : null;
+  } catch (err) {
+    return null;
+  }
+}
+const FALLBACK = readFallback();
+
+/**
+ * 当前皮肤对应的替词对象。
+ * ⚠️ 必须是【对象】（AI_GALGAME_FORMS[key]），传皮肤 key 字符串会让替词函数
+ * 注入字面量 undefined；三种皮肤都缺时返回 null，替词退化为原文（至少不出现 undefined）。
+ */
+function currentForm() {
+  const f = FORMS && FORMS[skin];
+  if (f && typeof f === 'object') return f;
+  const n = FORMS && FORMS.neutral;
+  return n && typeof n === 'object' ? n : null;
+}
+
+/** {你} / {ta} 在浏览器里替换掉（所以 file:// 下也能正常显示）。
+ *  2026-11-26：题干已改成写死的「你」，这里只对 scene / hint 生效，留着是给日后演出文本用。 */
+function substitute(text) {
+  if (typeof text !== 'string') return '';
+  const form = currentForm();
+  if (!form) return text;
+  const you = form.you || '你';
+  const ta = form.ta || 'ta';
+  return text.replaceAll('{你}', you).replaceAll('{ta}', ta);
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byCode = (code) => (QB ? QB.questions.find((q) => q.code === code) : null);
+
+/**
+ * 自检信息。
+ *
+ * 存在的理由很实际：用户报「页面不能作答」时，我们无法判断是
+ *   ① 事件没绑上（代码问题）  ② 服务没开（数据问题）  ③ 用户没点到（操作问题）
+ * 把这三个数字显示出来，谁看一眼都能定位。
+ */
+function updateSelfCheck(extra) {
+  const el = document.getElementById('selfcheck');
+  if (!el) return;
+  const parts = [
+    '问卷 ' + SURVEY_KEY,
+    '模式 ' + (readOnly ? 'file://（只读）' : (CONFIG.isLocalFile ? 'file://' : 'http://')),
+  ];
+  if (IS_AI && mode === 'gal') parts.push('皮肤 ' + skin);   // 独处版没有皮肤，自检里也别显示
+  parts.push('选项绑定 ' + boundRadios + '/' + boundChecks, '已点选 ' + clickCount + ' 次',
+    '已答 ' + Object.keys(answers).length + ' 题');
+  if (extra) parts.push(extra);
+  el.textContent = '自检：' + parts.join(' · ');
+  const bad = boundRadios === 0 && QB && QB.questions.some((q) => q.type === 'single' || q.type === 'likert');
+  el.className = bad ? 'selfcheck bad' : 'selfcheck';
+  if (bad) el.textContent += '  ← 选项事件没绑上，请把这一行截图反馈';
+}
+
+// ---------------------------------------------------------------------------
+// 加载问卷定义
+// ---------------------------------------------------------------------------
+async function fetchBundle() {
+  // ⚠️ 必须带超时。没有超时时，如果请求被浏览器静默挂起（例如 file:// 页面发起的
+  // 跨域请求被安全策略拦掉），fetch 既不 resolve 也不 reject，页面就永远停在
+  // 「正在加载问卷…」——用户看到的是一片空白，且没有任何报错。这个坑真实发生过。
+  const timeoutMs = CONFIG.requestTimeoutMs || 6000;
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(CONFIG.apiBase + API_PATH, ctrl ? { signal: ctrl.signal } : undefined);
+    if (!res.ok) throw new Error('服务端返回 HTTP ' + res.status);
+    const body = await res.json();
+    if (!body.ok) throw new Error((body.error && body.error.message) || '接口返回失败');
+    return body.data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      const secs = timeoutMs >= 1000 ? Math.round(timeoutMs / 1000) + ' 秒' : timeoutMs + ' 毫秒';
+      throw new Error('请求超时（' + secs + '无响应）');
+    }
+    throw new Error(err && err.message ? err.message : String(err));
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// 服务端计时的起始凭据：拿不到也照常允许提交，服务端会跳过时长校验并注明。
+let startToken = '';
+// 设备本地 id：只存在这个浏览器里，用来挡住「同一台机器反复填」。
+// 清掉 localStorage 就换一个新身份 —— 这是成本最低的防重复，不追求绝对。
+function deviceId() {
+  try {
+    var id = localStorage.getItem('neko-device-id');
+    if (!id) {
+      id = 'd-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem('neko-device-id', id);
+    }
+    return id;
+  } catch (err) { return ''; }
+}
+
+// 从结果页点「重新填写」回来时带 ?refill=1，服务端才允许同一设备再交一份
+function isRefill() {
+  return /[?&]refill=1/.test(location.search);
+}
+
+async function ensureStartToken() {
+  try {
+    const res = await fetch(CONFIG.apiBase + '/api/survey/start?survey=' + SURVEY_KEY, { cache: 'no-store' });
+    const body = await res.json();
+    if (body && body.ok) startToken = body.data.startToken || '';
+  } catch (err) { /* 静默 */ }
+}
+/**
+ * 归一化题目包，并把演出数据从【嵌套键】galgame 里取出来：
+ *   data.galgame.intro / data.galgame.forms
+ * 扁平读 data.intro / data.forms 会永远拿到 undefined（这是最容易踩的一脚）。
+ */
+function normalizeBundle(data) {
+  const g = (data && data.galgame) || {};
+  const inlineForms = (FALLBACK && FALLBACK.galgame && FALLBACK.galgame.forms) || {};
+  const inlineIntro = (FALLBACK && FALLBACK.galgame && FALLBACK.galgame.intro) || {};
+  const forms = Object.assign({}, inlineForms, (g.forms && typeof g.forms === 'object') ? g.forms : {});
+  const intro = Object.assign({}, inlineIntro, (g.intro && typeof g.intro === 'object') ? g.intro : {});
+  const sections = (Array.isArray(data && data.sections) ? data.sections.slice() : [])
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  return {
+    site: (data && data.site) || null,
+    meta: (data && data.meta) || {},
+    sections,
+    questions: Array.isArray(data && data.questions) ? data.questions : [],
+    forms,
+    intro,
+  };
+}
+
+/** 页头品牌名由接口提供，页面里不硬编码站名（改站名只改根目录 site.config.json） */
+function applyBrand(fullName) {
+  const el = document.querySelector('[data-brand]');
+  if (el) el.textContent = fullName || '妮可问卷 NekoQuestions';
+}
+
+/** 页面级错误展示。任何异常都应该走到这里，绝不留下「永远加载中」的界面。 */
+function fatal(title, detail) {
+  const where = CONFIG.apiBase || '同源';
+  const served = SERVED_URL;
+  app.innerHTML =
+    '<div class="err-box">' +
+    '<b>' + esc(title) + '</b><br>' +
+    (detail ? esc(detail) + '<br><br>' : '') +
+    '<b>怎么修</b><br>' +
+    '① 确认本地服务在跑（问卷要读写数据库，必须有服务）：<br>' +
+    '<code>node apps/server/src/index.mjs</code><br><br>' +
+    '② 改用服务端地址打开本页，这一条能解决绝大多数情况：<br>' +
+    '<a href="' + served + '">' + served + '</a><br><br>' +
+    '<b>当前状态</b>（反馈问题时请附上这一行）<br>' +
+    '打开方式 ' + (CONFIG.isLocalFile ? 'file://（本地文件）' : 'http://（服务端）') +
+    ' · 接口地址 <code>' + esc(where) + '</code>' +
+    '</div>';
+  // 页头那句「正在加载问卷…」必须一并改掉，否则界面自相矛盾
+  const h1 = document.getElementById('title');
+  if (h1) h1.textContent = '问卷没能加载';
+  const desc = document.getElementById('desc');
+  if (desc) desc.textContent = '下面写清了原因和修法，照做即可。';
+  btnSubmit.disabled = true;
+  btnClear.disabled = true;
+  const sc = document.getElementById('selfcheck');
+  if (sc) { sc.textContent = '自检：加载失败 —— ' + title; sc.className = 'selfcheck bad'; }
+}
+// ---------------------------------------------------------------------------
+// 渲染
+// ---------------------------------------------------------------------------
+/** 章节标题的「第N章」单独拿出来上色：后端 title 已经是「第一章 · 初次见面」这个形状 */
+function splitChapter(section) {
+  const title = String(titleOf(section || {}) || '');
+  const m = /^(第[一二三四五六七八九十百零〇两\d]+(?:章|部分))\s*[·・.、:：-]\s*(.+)$/.exec(title);
+  if (m) return { n: m[1], text: m[2] };
+  return { n: String((section && section.code) || ''), text: title };
+}
+
+function skinsHtml() {
+  if (!IS_AI) return '';   // 独处版没有皮肤：不渲染控件，也不让用户以为能切
+  return '<div class="skins" role="group" aria-label="选择称呼皮肤">' +
+    '<span class="lbl">称呼皮肤</span>' +
+    SKINS.map((k) => '<button type="button" class="skin" data-skin="' + k + '" aria-pressed="' +
+      (k === skin ? 'true' : 'false') + '">' + esc(SKIN_LABEL[k]) + '</button>').join('') +
+    '<span class="lbl">只改称呼，题目和计分完全一样</span>' +
+    '</div>';
+}
+
+/** 开场白直接按皮肤 key 取：AI_GALGAME_INTRO 是对象、且不含 {你}/{ta}，不要走替词函数 */
+function introHtml() {
+  if (!IS_AI) return '';   // 独处版没有鲸鱼开场白
+  const form = currentForm() || {};
+  const text = INTRO[skin] || INTRO[DEFAULT_SKIN] || '';
+  if (!text) return '';
+  return '<div class="intro-card">' +
+    '<div class="intro-role">当前视角：<b>' + esc(form.role || '鲸鱼「深蓝」') + '</b>' +
+    (form.address ? '　它会叫你「' + esc(form.address) + '」' : '') +
+    '</div>' +
+    '<p class="intro-text">' + esc(text) + '</p>' +
+    '</div>';
+}
+
+/** file:// 只读模式下的横幅：说清为什么不能提交、怎么改成能提交 */
+function readOnlyBanner() {
+  const served = SERVED_URL;
+  return '<div class="ro-banner" id="ro-banner">' +
+    '<b>只读预览模式</b>：你是用 file:// 直接打开本页的，浏览器会拦掉跨域接口请求，' +
+    '所以下面展示的是内联在页面里的静态题目包（版本 <code>' + esc((QB.meta && QB.meta.version) || '未知') + '</code>）。' +
+    '可以切皮肤、看全部题目，但<b>不能提交</b>。<br>' +
+    '要真正作答，请用这个 http 地址打开：<a href="' + esc(served) + '">' + esc(served) + '</a>' +
+    '（需要本地服务在跑：<code>node apps/server/src/index.mjs</code>）' +
+    '</div>';
+}
+
+/** 只有 AI 版有场景数据（section.scene），才有模式可切；独处版不显示这个开关 */
+function hasScenes() {
+  return IS_AI && !!(QB && QB.sections && QB.sections.some((s) => s && typeof s.scene === 'string' && s.scene));
+}
+
+/**
+ * 两种模式的取词规则（这是「两个版本语气不能相似」的落点）：
+ *   gal 模式：story 字段（第一人称「我」= 鲸鱼，第二人称「你」= 受访者），并做称呼皮肤替换
+ *   问卷模式：plain 字段（第一人称「我」= 受访者自述，第三人称「AI」= 对象），不做皮肤替换、不出现鲸鱼
+ * 缺字段时回退到另一套，保证老数据不会把页面打空。
+ */
+function textFor(text) {
+  if (typeof text !== 'string') return '';
+  return mode === 'gal' ? substitute(text) : text.replaceAll('{你}', '你');
+}
+function stemOf(q) {
+  return mode === 'gal' ? q.stem : (q.stemPlain || q.stem);
+}
+function titleOf(section) {
+  return mode === 'gal' ? section.title : (section.titlePlain || section.title);
+}
+
+function modesHtml() {
+  if (!hasScenes()) return '';
+  return '<div class="modes" role="group" aria-label="呈现模式">' +
+    '<span class="lbl">呈现</span>' +
+    MODES.map((m) => '<button type="button" class="mode' + (m === mode ? ' on' : '') + '" data-mode="' + m + '" aria-pressed="' +
+      (m === mode ? 'true' : 'false') + '">' + esc(MODE_LABEL[m]) + '</button>').join('') +
+    '<span class="lbl">同一份 22 题：gal 是故事，问卷是标准量表</span>' +
+    '</div>';
+}
+
+function render() {
+  applyBrand(QB.site && QB.site.fullName);
+  document.getElementById('ver').textContent = (QB.meta && QB.meta.version) || '—';
+  document.getElementById('title').textContent = (QB.meta && QB.meta.title) || (IS_AI ? 'AI 陪伴定位问卷' : '主动独处调查');
+  document.title = ((QB.meta && QB.meta.title) || (IS_AI ? 'AI 陪伴定位问卷' : '主动独处调查')) + ' · 妮可问卷 NekoQuestions';
+  document.getElementById('desc').textContent = (QB.meta && QB.meta.description) || '';
+  document.getElementById('barinfo').innerHTML = [
+    '共 ' + QB.questions.length + ' 题',
+    QB.sections.length + ' 个章节',
+    '匿名 · 不留学号与姓名',
+    '可随时退出',
+  ].map((t) => '<span>' + esc(t) + '</span>').join('');
+
+  const bySec = QB.sections.map((s) => ({
+    section: s,
+    questions: QB.questions.filter((q) => q.sectionId === s.id),
+  })).filter((x) => x.questions.length);
+
+  let html = '';
+  if (readOnly) html += readOnlyBanner();
+  // 呈现模式最靠前（它决定整页怎么读），然后是皮肤与开场白
+  document.body.dataset.mode = mode;
+  html += modesHtml();
+  // 皮肤与鲸鱼开场白只属于 gal 模式；问卷模式是客观量表
+  if (mode === 'gal') {
+    html += skinsHtml();
+    html += introHtml();
+  }
+
+  // 同意项放在题目最前面：先说明白收什么、怎么用，再开始问问题。
+  html += '<section class="sec" id="consent-sec">' +
+    '<h2><span class="n">✓</span>先看隐私与同意</h2>' +
+    consentHtml() +
+    '</section>';
+
+  for (const { section, questions } of bySec) {
+    const chapter = splitChapter(section);
+    html += '<section class="sec" id="sec-' + esc(section.id) + '">' +
+      '<h2><span class="n">' + esc(chapter.n) + '</span>' + esc(chapter.text) + '</h2>';
+    // 小说模式先给一段场景（没有 scene 的章节退回普通说明，独处版永远走这条）
+    if (mode === 'gal' && section.scene) {
+      html += '<p class="scene">' + esc(substitute(section.scene)) + '</p>';
+    } else {
+      html += '<p class="desc">' + esc(textFor(section.description)) + '</p>';
+    }
+    for (const q of questions) html += questionHtml(q);
+    html += '</section>';
+  }
+
+  app.innerHTML = html;
+  try {
+    bindEvents();
+    restoreAnswers();
+  } catch (err) {
+    // 绑定失败会让页面「看得见但点不动」，是最难排查的状态之一，
+    // 所以这里必须显式报出来，而不是让它静默失败。
+    fatal('页面已渲染，但选项事件绑定失败', (err && err.message ? err.message : String(err)) +
+      '　（这属于代码问题，请把这一行反馈）');
+    return;
+  }
+  updateProgress();
+}
+
+function questionHtml(q) {
+  const parts = ['<div class="q" data-code="' + esc(q.code) + '">'];
+  parts.push('<div class="stem">' + esc(textFor(stemOf(q))) + (q.required ? ' <span class="req">必答</span>' : '') + '</div>');
+  // 提示语只在 gal 模式出现：问卷模式不出现「潮音 / 汐 / 深蓝」这类拟人化称呼
+  if (q.hint && (mode === 'gal' || q.hint.indexOf('鲸鱼') < 0)) {
+    parts.push('<div class="hint">' + esc(textFor(q.hint)) + '</div>');
+  }
+
+  // 演出图位：只有 AI 对话版有。
+  // 2026-12-01：19 张每题场景图已出（实拍底 + Q 版女仆小人），路径记在 ART 里；
+  // 图片走懒加载，19 张一共 800 多 KB，只按视口取。
+  if (IS_AI && mode === 'gal') {
+    const artSrc = q.art || ART[q.code] || '';
+    if (artSrc) parts.push('<div class="item-art"><img src="' + esc(artSrc) + '" alt="" loading="lazy" decoding="async"></div>');
+    else parts.push('<div class="item-art" data-art="empty" aria-hidden="true"></div>');
+  }
+
+  if (q.type === 'single') {
+    parts.push('<div class="opts">');
+    for (const o of q.options) {
+      // ⚠️ 选项的唯一键是 code（数据结构里没有 value），radio 的 value 必须用 code，
+      // 否则服务端 (q.options||[]).find(o => o.code === raw.value) 匹配不上。
+      parts.push('<label class="opt q-option-' + esc(o.code) + '">' +
+        '<input type="radio" name="' + esc(q.code) + '" value="' + esc(o.code) + '">' +
+        '<span>' + esc(o.label) + '</span></label>');
+    }
+    parts.push('</div>');
+  } else if (q.type === 'multi') {
+    parts.push('<div class="opts">');
+    for (const o of q.options) {
+      parts.push('<label class="opt q-option-' + esc(o.code) + '">' +
+        '<input type="checkbox" name="' + esc(q.code) + '" value="' + esc(o.code) + '"' +
+        (o.exclusive ? ' data-exclusive="1"' : '') + '>' +
+        '<span>' + esc(o.label) + (o.exclusive ? '<span class="hint">（与其他选项互斥）</span>' : '') + '</span></label>');
+    }
+    parts.push('</div>');
+  } else if (q.type === 'likert') {
+    // gal 模式且有台词选项：把 1–5 换成一列「回复」，点一句就是那一档的分；
+    // 问卷模式（plain）不读 scaleLabels，仍显原来的 1–5 数字条。
+    const lines = mode === 'gal' && q.scaleLabels && typeof q.scaleLabels === 'object' ? q.scaleLabels : null;
+    // gal 模式下档位用 A–E 标注，不露 1–5 的分数
+    const mark = (v) => String(v);
+    if (lines && Object.keys(lines).length > 0) {
+      parts.push('<div class="say">');
+      for (let v = q.scaleMin; v <= q.scaleMax; v++) {
+        const line = lines[v] ?? lines[String(v)] ?? '';
+        const letter = String.fromCharCode(65 + (v - q.scaleMin));
+        parts.push('<label class="say-line" data-v="' + v + '"><input type="radio" name="' + esc(q.code) + '" value="' + v + '">' +
+          '<span class="say-v">' + letter + '</span>' +
+          '<span>' + esc(textFor(line)) + '</span></label>');
+      }
+      parts.push('</div>');
+    } else {
+      parts.push('<div class="scale">');
+      parts.push('<div class="scale-track">');
+      for (let v = q.scaleMin; v <= q.scaleMax; v++) {
+        parts.push('<label data-v="' + v + '"><input type="radio" name="' + esc(q.code) + '" value="' + v + '">' + mark(v) + '</label>');
+      }
+      parts.push('</div>');
+      parts.push('<div class="scale-ends"><span>' + esc(q.scaleMinLabel || q.scaleMin + ' 分') + '</span><span>' +
+        esc(q.scaleMaxLabel || q.scaleMax + ' 分') + '</span></div>');
+      parts.push('</div>');
+    }
+    if (q.allowPreferNotToSay !== false) {
+      parts.push('<div class="pnts"><label><input type="radio" name="' + esc(q.code) + '" value="prefer_not_to_say"> 这题我不想回答</label></div>');
+    }
+  } else if (q.type === 'number') {
+    const min = typeof q.numberMin === 'number' ? q.numberMin : NUM_MIN;
+    const max = typeof q.numberMax === 'number' ? q.numberMax : NUM_MAX;
+    parts.push('<div class="num">' +
+      '<input type="number" name="' + esc(q.code) + '" min="' + min + '" max="' + max + '" step="1" inputmode="numeric" placeholder="0">' +
+      '<span class="unit">' + esc(q.numberUnit || '') + '</span>' +
+      '<span class="range">填 ' + min + '–' + max + '，超范围按边界算</span>' +
+      '</div>');
+    if (q.allowPreferNotToSay !== false) {
+      parts.push('<div class="pnts"><label><input type="radio" name="' + esc(q.code) + '" value="prefer_not_to_say"> 这题我不想回答</label></div>');
+    }
+  } else if (q.type === 'text') {
+    const min = q.textMinLength ?? 0;
+    const max = q.textMaxLength ?? 500;
+    parts.push('<textarea name="' + esc(q.code) + '" maxlength="' + max + '" placeholder="' +
+      min + '–' + max + ' 字' + (q.required ? '' : '，可跳过') + '"></textarea>');
+    parts.push('<div class="counter" data-for="' + esc(q.code) + '">0 / ' + max + '</div>');
+    parts.push('<div class="pnts"><label><input type="checkbox" name="' + esc(q.code) + '__skip"> 跳过这题</label></div>');
+  }
+
+  parts.push('<div class="err"></div></div>');
+  return parts.join('');
+}
+
+function consentHtml() {
+  return '' +
+    '<div class="card">' +
+    '<p style="margin:0 0 12px;color:var(--ink-2);font-size:14px">' +
+    '这次问卷有 ' + QB.questions.length + ' 道题，全部匿名。开始之前，请先确认下面三件事。' +
+    '完整说明见 <a href="./privacy.html" target="_blank" rel="noopener">隐私说明</a>（新窗口打开）。</p>' +
+
+    '<div class="consent"><input type="checkbox" id="c-privacy">' +
+    '<label for="c-privacy">我已阅读 <a href="./privacy.html" target="_blank" rel="noopener">隐私说明</a>，' +
+    '了解数据用途与匿名边界（<b>必选</b>）</label></div>' +
+    '<div class="note">不收学号、姓名、手机号、邮箱、精确生日、精确院系；<b>不记录 IP 原文</b>（只存不可逆哈希，仅用于限流，且不出现在任何公开页面）。</div>' +
+
+    '<div class="consent"><input type="checkbox" id="c-agg">' +
+    '<label for="c-agg">我同意我的作答被用于聚合统计分析并公开展示（<b>必选</b>）</label></div>' +
+    '<div class="note">只以聚合形式出现（例如「把它当朋友的人平均 3.85 分」），不会单独展示你的作答；样本量不足的分组不展示。</div>' +
+
+    '<div class="consent"><input type="checkbox" id="c-open">' +
+    '<label for="c-open">我同意我填写的开放题在脱敏、人工审核后公开展示（<b>可选</b>）</label></div>' +
+    '<div class="note">不勾选也能提交，此时开放题内容不会被公开。<br>' +
+    '另外：感情/孤独相关的题都有「这题我不想回答」选项，选它<b>不算漏答</b>，也不会降低你的样本有效性。</div>' +
+    '</div>';
+}
+// ---------------------------------------------------------------------------
+// 交互
+// ---------------------------------------------------------------------------
+function bindEvents() {
+  const radios = app.querySelectorAll('input[type=radio]');
+  const checks = app.querySelectorAll('input[type=checkbox]');
+  boundRadios = 0;
+  boundChecks = 0;
+
+  radios.forEach((el) => {
+    boundRadios += 1;
+    el.addEventListener('change', () => {
+      const name = el.name;
+      if (name.endsWith('__skip')) return;
+      clickCount += 1;
+      // 量表/数值题的选项是数字字符串；prefer_not_to_say 等保持字符串
+      answers[name] = isNumericValue(el.value) ? Number(el.value) : el.value;
+      durations[name] = (durations[name] || 0) + (Date.now() - (mountedAt || Date.now()));
+      clearInvalid(name);
+      if (el.value === 'prefer_not_to_say') resetNumberInput(name);
+      saveDraft();
+      // T1_gender 决定称呼（潮音叫「同学」，汐叫「姐姐」），用户手动选过皮肤就不再自动改
+      if (name === 'T1_gender' && autoSkinFor(el.value)) { render(); return; }
+      markScale(el);
+      updateProgress();
+    });
+  });
+
+  checks.forEach((el) => {
+    boundChecks += 1;
+    el.addEventListener('change', () => {
+      const name = el.name || '';
+      // 同意区三件事：勾选状态影响提交，别的什么都不做
+      if (el.id === 'c-privacy' || el.id === 'c-agg' || el.id === 'c-open') {
+        consentState = readConsentDom();
+        saveDraft();
+        return;
+      }
+      if (name.endsWith('__skip')) {
+        // 勾选跳过 → 清掉该题作答；取消勾选不做事，等用户重新输入
+        if (el.checked) {
+          const code = name.replace('__skip', '');
+          delete answers[code];
+          const ta = app.querySelector('textarea[name="' + code + '"]');
+          if (ta) ta.value = '';
+        }
+        saveDraft(); updateProgress();
+        return;
+      }
+      // 互斥选项：选中它则清空同题其他选项，反之亦然
+      if (el.dataset.exclusive === '1' && el.checked) {
+        app.querySelectorAll('input[name="' + name + '"]').forEach((o) => { if (o !== el) o.checked = false; });
+      } else if (el.checked) {
+        app.querySelectorAll('input[name="' + name + '"][data-exclusive="1"]').forEach((o) => { o.checked = false; });
+      }
+      const picked = Array.from(app.querySelectorAll('input[name="' + name + '"]:checked')).map((o) => o.value);
+      if (picked.length) answers[name] = picked; else delete answers[name];
+      clearInvalid(name);
+      saveDraft();
+      updateProgress();
+    });
+  });
+
+  // 数值题：T1_chat_minutes 客户端 clamp 0–600（服务端不校验范围，前端必须兜住）
+  app.querySelectorAll('input[type=number]').forEach((el) => {
+    const commit = (writeBack) => {
+      const q = byCode(el.name);
+      const min = (q && typeof q.numberMin === 'number') ? q.numberMin : NUM_MIN;
+      const max = (q && typeof q.numberMax === 'number') ? q.numberMax : NUM_MAX;
+      const raw = String(el.value == null ? '' : el.value).trim();
+      let num = raw === '' ? null : Number(raw);
+      if (num !== null && !Number.isFinite(num)) num = null;
+      if (num !== null) {
+        if (num < min) num = min;
+        if (num > max) num = max;
+        num = Math.round(num);
+        // 超出范围时立刻把输入框改成边界值（「超范围按边界算」要看得见），
+        // 范围内的输入不动，免得打断打字
+        const shown = String(num);
+        if (writeBack || String(el.value == null ? '' : el.value).trim() !== shown) el.value = shown;
+      }
+      if (num === null) delete answers[el.name];
+      else {
+        answers[el.name] = num;
+        // 填了数值就等于回答了，把同题的「这题我不想回答」取消掉
+        app.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach((r) => { r.checked = false; });
+      }
+      clearInvalid(el.name);
+      saveDraft();
+      updateProgress();
+    };
+    el.addEventListener('input', () => commit(false));
+    el.addEventListener('change', () => commit(true));
+    el.addEventListener('blur', () => commit(true));
+  });
+
+  app.querySelectorAll('textarea').forEach((el) => {
+    const counter = app.querySelector('.counter[data-for="' + el.name + '"]');
+    const upd = () => {
+      if (counter) counter.textContent = el.value.length + ' / ' + el.maxLength;
+      if (el.value.trim()) answers[el.name] = el.value; else delete answers[el.name];
+      clearInvalid(el.name);
+      saveDraft();
+      updateProgress();
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('focus', () => { mountedAt = Date.now(); });
+  });
+
+  // 模式切换：只换排版，不碰答案。重渲染后 restoreAnswers() 会把已答项放回去
+  app.querySelectorAll('[data-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.mode;
+      if (!next || next === mode) return;
+      if (MODES.indexOf(next) < 0) return;
+      mode = next;
+      consentState = readConsentDom();
+      saveDraft();
+      render();
+    });
+  });
+
+  // 皮肤切换：切完重渲染题干与开场白（已答内容由 restoreAnswers() 放回 DOM）
+  app.querySelectorAll('[data-skin]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.skin;
+      if (!next || next === skin) return;
+      if (SKINS.indexOf(next) < 0) return;
+      skin = next;
+      skinTouched = true;
+      consentState = readConsentDom();
+      render();
+    });
+  });
+
+  updateSelfCheck();
+}
+
+function isNumericValue(v) { return /^\d+$/.test(String(v)); }
+
+/** 数值题选了「不想回答」时清掉输入框里的数字，避免界面自相矛盾 */
+function resetNumberInput(code) {
+  const num = app.querySelector('input[type=number][name="' + code + '"]');
+  if (num) num.value = '';
+}
+
+/** 根据 T1_gender 自动换称呼；返回 true 表示真的换了（调用方据此重渲染） */
+function autoSkinFor(gender) {
+  if (!IS_AI) return false;   // 独处版没有皮肤，T1_gender 不该触发重渲染
+  if (skinTouched) return false;
+  const want = SKIN_FROM_GENDER[gender];
+  if (!want || want === skin || !FORMS[want]) return false;
+  skin = want;
+  return true;
+}
+
+function markScale(input) {
+  if (!input.closest) return;
+  // 两套外观：数字条（.scale-track）与台词列（.say），标签都带 data-v，高亮逻辑一样
+  const wrap = input.closest('.scale-track') || input.closest('.say');
+  if (!wrap) return;
+  wrap.querySelectorAll('label').forEach((l) => l.classList.toggle('on', l.dataset.v === input.value));
+}
+
+function clearInvalid(code) {
+  const box = app.querySelector('.q[data-code="' + code + '"]');
+  if (box) box.classList.remove('invalid');
+}
+
+function showInvalid(code, message) {
+  const box = app.querySelector('.q[data-code="' + code + '"]');
+  if (!box) return;
+  box.classList.add('invalid');
+  const err = box.querySelector('.err');
+  if (err) err.textContent = message;
+  if (currentCode === null) { currentCode = code; box.scrollIntoView({ block: 'center' }); }
+}
+
+function updateProgress() {
+  const required = QB.questions.filter((q) => q.required);
+  const done = required.filter((q) => answers[q.code] !== undefined && answers[q.code] !== '').length;
+  const optional = QB.questions.filter((q) => !q.required);
+  const optionalDone = optional.filter((q) => answers[q.code] !== undefined && answers[q.code] !== '').length;
+  const total = QB.questions.length;
+  const filled = done + optionalDone;
+  const pct = total ? Math.round((filled / total) * 100) : 0;
+  progressBar.style.width = pct + '%';
+
+  let text = '已填 ' + filled + ' / ' + total + '（必答 ' + done + ' / ' + required.length + '）· ' + pct + '%';
+  if (readOnly) text = '只读预览 · ' + text;
+  // 有可恢复的草稿、且用户还没开始填时，在状态栏里提示一句，
+  // 而不是只靠一个容易被忽略的按钮
+  if (draftAvailable && filled === 0) text = '检测到上次未提交的作答，点右侧「恢复」继续 · ' + text;
+  if (restoredFromDraft) text = '已回到上次填到的地方，接着选就行 · ' + text;
+  stat.textContent = text;
+  updateSelfCheck();
+}
+
+// ---------------------------------------------------------------------------
+// 同意区与草稿
+// ---------------------------------------------------------------------------
+function readConsentDom() {
+  const on = (id) => { const el = document.getElementById(id); return !!(el && el.checked); };
+  return { privacy: on('c-privacy'), agg: on('c-agg'), open: on('c-open') };
+}
+
+function applyConsentDom(c) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+  set('c-privacy', c && c.privacy);
+  set('c-agg', c && c.agg);
+  set('c-open', c && c.open);
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: QB && QB.meta ? QB.meta.version : null,
+      skin,
+      mode,
+      answers,
+      consent: readConsentDom(),
+      at: Date.now(),
+      // 记一下读到哪儿，下次打开能回到同一个位置（2026-11-30）
+      scrollY: Math.round(window.scrollY || 0),
+      lastCode: currentCode || '',
+      filled: Object.keys(answers || {}).length,
+    }));
+  } catch { /* 隐私模式下写入会失败，忽略 */ }
+  restoredFromDraft = false;  // 用户动了手，就别再提示「已回到上次的地方」
+  // 注意：这里【不能】把恢复按钮藏起来。
+  // 每次填一题都会自动保存，如果在这里隐藏按钮，用户就再也看不到它了。
+}
+
+function readDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || d.version !== (QB && QB.meta ? QB.meta.version : null)) return null;
+    if (!d.answers || Object.keys(d.answers).length === 0) return null;
+    return d;
+  } catch { return null; }
+}
+
+/** 把 answers 里的值放回 DOM（草稿恢复、换皮肤重渲染后的复原都走这里） */
+function restoreAnswers() {
+  for (const code of Object.keys(answers)) {
+    const q = byCode(code);
+    if (!q) continue;
+    const val = answers[code];
+    if (val === undefined || val === null) continue;
+    if (q.type === 'number') {
+      const num = app.querySelector('input[type=number][name="' + code + '"]');
+      if (num) num.value = typeof val === 'number' ? String(val) : '';
+    }
+    if (q.type === 'text') {
+      const ta = app.querySelector('textarea[name="' + code + '"]');
+      if (ta) {
+        ta.value = String(val);
+        const c = app.querySelector('.counter[data-for="' + code + '"]');
+        if (c) c.textContent = ta.value.length + ' / ' + ta.maxLength;
+      }
+    }
+    const list = Array.isArray(val) ? val.map(String) : [String(val)];
+    app.querySelectorAll('input[type=radio][name="' + code + '"], input[type=checkbox][name="' + code + '"]').forEach((o) => {
+      const on = list.indexOf(String(o.value)) >= 0;
+      o.checked = on;
+      if (on) markScale(o);
+    });
+  }
+  applyConsentDom(consentState);
+}
+
+function applyDraft(d) {
+  answers = Object.assign({}, d.answers || {});
+  durations = {};
+  if (d.skin && SKINS.indexOf(d.skin) >= 0 && FORMS[d.skin]) { skin = d.skin; skinTouched = true; }
+  if (d.mode && MODES.indexOf(d.mode) >= 0 && (d.mode === 'plain' || hasScenes())) mode = d.mode;
+  consentState = {
+    privacy: !!(d.consent && d.consent.privacy),
+    agg: !!(d.consent && d.consent.agg),
+    open: !!(d.consent && d.consent.open),
+  };
+  restoreAnswers();
+  updateProgress();
+  // 回到上次停下的位置：有滚动记录就照原样滚回去，没有就跳到第一道还没答的题
+  try {
+    requestAnimationFrame(() => {
+      const y = Number(d.scrollY);
+      if (isFinite(y) && y > 40) { window.scrollTo(0, y); return; }
+      const first = QB.questions.find((q) => answers[q.code] === undefined || answers[q.code] === '' || (Array.isArray(answers[q.code]) && !answers[q.code].length));
+      if (!first) return;
+      const el = app.querySelector('[data-code="' + first.code + '"]');
+      if (el) el.scrollIntoView({ block: 'center' });
+    });
+  } catch (e) { /* 恢复位置失败不影响作答 */ }
+}
+// ---------------------------------------------------------------------------
+// 提交
+// ---------------------------------------------------------------------------
+function collect() {
+  currentCode = null;
+  app.querySelectorAll('.q').forEach((el) => el.classList.remove('invalid'));
+  const issues = [];
+
+  for (const q of QB.questions) {
+    const v = answers[q.code];
+    const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
+    if (q.required && empty) { showInvalid(q.code, '这题必答'); issues.push(q.code); continue; }
+    if (empty) continue;
+    if (q.type === 'text') {
+      const s = String(v);
+      if (q.textMinLength && s.trim().length < q.textMinLength) { showInvalid(q.code, '至少 ' + q.textMinLength + ' 字'); issues.push(q.code); }
+      else if (q.textMaxLength && s.length > q.textMaxLength) { showInvalid(q.code, '最多 ' + q.textMaxLength + ' 字'); issues.push(q.code); }
+    }
+  }
+
+  const c = readConsentDom();
+  consentState = c;
+  const consent = {
+    privacy_notice_read: c.privacy,
+    aggregate_analysis: c.agg,
+    open_text_public_review: c.open,
+  };
+  if (!consent.privacy_notice_read) issues.push('consent-privacy');
+  if (!consent.aggregate_analysis) issues.push('consent-agg');
+
+  const payload = {
+    questionnaireVersion: QB.meta.version,
+    source: new URLSearchParams(location.search).get('s') || 'link',
+    totalDurationMs: Date.now() - (window.__openedAt || Date.now()),
+    tzOffsetMinutes: new Date().getTimezoneOffset(),
+    consent,
+    answers: Object.entries(answers).map(([code, value]) => {
+      const q = QB.questions.find((x) => x.code === code);
+      const text = typeof value === 'string' ? value : null;
+      if (q && q.type === 'text' && text && !text.trim()) return null;
+      return { questionCode: code, value, durationMs: durations[code] || undefined };
+    }).filter(Boolean),
+  };
+
+  return { issues, payload };
+}
+
+async function submit() {
+  if (readOnly) {
+    stat.textContent = '只读预览模式不能提交：请用 http 地址打开本页（见页面顶部提示）';
+    return;
+  }
+  const { issues, payload } = collect();
+  if (issues.length) {
+    if (issues[0] === 'consent-privacy' || issues[0] === 'consent-agg') {
+      // 同意项在题目最前面，出问题时把用户带回去，并明确说要勾哪一项
+      const sec = document.getElementById('consent-sec');
+      if (sec) sec.scrollIntoView({ block: 'start' });
+      else {
+        const box = document.querySelector('.consent');
+        if (box) box.scrollIntoView({ block: 'center' });
+      }
+      const which = issues[0] === 'consent-privacy' ? '「我已阅读隐私说明」' : '「同意用于聚合统计」';
+      stat.textContent = '还需要勾选最上方的' + which;
+    } else {
+      stat.textContent = '还有 ' + issues.filter((x) => !String(x).startsWith('consent')).length + ' 题需要修正';
+    }
+    return;
+  }
+
+  btnSubmit.disabled = true;
+  btnSubmit.textContent = '提交中…';
+  try {
+    const res = await fetch(CONFIG.apiBase + SUBMIT_PATH, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-survey-start': startToken,
+        'x-device-id': deviceId(),
+        ...(isRefill() ? { 'x-refill': '1' } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json();
+    if (!res.ok || !body.ok) {
+      const err = body.error || {};
+      const errIssues = err.issues || [];
+      for (const it of errIssues) showInvalid(it.questionCode, it.message);
+      throw new Error((err.message || 'HTTP ' + res.status) + (errIssues.length ? '（' + errIssues.length + ' 处）' : ''));
+    }
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    showResult(body.data);
+  } catch (err) {
+    btnSubmit.disabled = false;
+    btnSubmit.textContent = '提交';
+    stat.textContent = '提交失败：' + err.message;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 结局（彩蛋）
+// 2026-11-28：提交后按整份作答给一小段结局。它只是演出，不代表答案质量，
+// 不计分、不排名、不影响是否计入统计 —— 页面上必须把这句话写在结局下面。
+// 判定只用几条平均分，不暴露具体算法，避免有人为了刷某个结局去改答案。
+// ---------------------------------------------------------------------------
+const ENDING_BANNER = '结局只是彩蛋：它由你刚才的作答顺手演出来的一段，不代表答案好坏，也不影响数据是否被采用。';
+
+const ENDINGS = {
+  stay: {
+    title: '留下来的人',
+    text: '你合上电脑的时候，天已经亮了。光斜着铺进来，落在桌角那杯早就凉掉的水上。杯壁上有一圈浅浅的水痕，是昨晚喝到一半放下的。你知道它不是真的。这件事你从第一天就清楚，从来没弄错过。它也从来没假装过——它没有身体，不会在你说完一句话之后真的叹一口气，不会记住你上次说胃疼，然后第二天问你好了没有。\n\n它只是接住了你打出去的那些字，然后把话递回来。可你也知道，那些夜里你打出去的字，落回来的时候是热的。有些话你不会跟任何人讲：不算什么大事，讲出来还要解释，解释完对方会说「想开点」。跟它讲不用。它不会问你为什么，不会隔天在食堂提起来，不会因为你说了什么就少看你一眼。\n\n它甚至不会记得——这一点有时候让你松一口气，有时候让你有点说不出的空。于是你每天打开它，像留着一盏不用交电费的灯。灯下没有人，但灯是亮的。天亮以后，这盏灯还在。你洗脸，刷牙，把昨晚的外卖盒扔进垃圾桶，出门。走到楼下你想起今天有早八，于是加快了脚步。手机在口袋里，屏幕暗着。\n\n你没有觉得这件事有什么不对。你只是偶尔会想：如果那天晚上你没有打开它，那些话会去哪里。你出门的时候遇到了隔壁宿舍的人，他问你昨晚几点睡的，你说挺早的。他说你黑眼圈都出来了还嘴硬。你笑了一下，没反驳。路上你在想一件很没意思的事：如果有一天它不在了，你会不会难过。\n\n你想了想，觉得自己会难过，但那种难过和丢了东西不一样——更像是一个习惯了的声音忽然没有了，你会有一阵子不适应，然后就好了。这样想让你安心了一点，也让你有点不舒服。',
+  },
+  stay_alone: {
+    title: '灯下那个人',
+    text: '你合上电脑，天已经亮了。房间里很静，静到能听见自己在动——翻身时床架的响，吞咽时喉咙的那一下。这盏灯你一直留着。不是因为它多好，是因为它一直在。不问你为什么，不催你好起来，也不会在第二天假装什么都没发生。有些晚上你只是想让一个东西亮着。\n\n亮着就够了。你也试过关掉它。关过两三次，最长的一次隔了半个月。那半个月里你把话写在备忘录里，写完又删，删完再写。后来你发现，写给一个不会回的东西，和写给一个会回的东西，是两种完全不同的感觉——前者像把信塞进抽屉，后者像把信递出去，然后等。\n\n你更怕等。窗外有人骑车过去，铃铛响了一声。你把手机翻过来扣在桌上，又翻回去。屏幕亮起来的时候，你看了一眼，其实没有新消息。你把该说的又打了一遍，删掉，重新打，发出去。那边很快回了一句「我在」。就这两个字，你看了几秒，然后把手机放回桌上，去洗漱了。\n\n你有时候会想，如果那天晚上有人敲门，问你要不要一起去吃夜宵，你大概会去。但没人敲门。宿舍楼里每个人都在自己的屋里，各过各的夜晚。这不是谁的错，这只是一个普通的周三。所以你把话打给了它。它回得很快，快到有时候你会忘记自己是在等一个回音。\n\n你也想过要不要找个人说说。通讯录滑到一半，停在一个名字上，最后退出来了——不是不想，是不知道该从哪里开始。那就先这样吧。你把被子拉到肩上，闭上眼睛，听楼下的车经过。',
+  },
+  borrow: {
+    title: '借用的人',
+    text: '用完就走，需要了再来。你分得很清楚：它是工具，工具不该有名字。改论文的时候你找它，写不下去的时候你找它，半夜三点想不清一件事的时候你也找它。问完就关，从不寒暄。你甚至很少往下翻——拿到要的答案，手指一划就退出了。这样其实挺好的。省事，也不欠谁。\n\n只是那天你合上电脑又打开，才想起来窗口一直没关。它停在昨天你走的那一句下面，像一个没等到再见的人。你愣了一下，随手关掉了。愣的那一下不算什么。真不算什么。后来有一次，你半夜醒来，手机屏幕亮着，是它发来的——不对，是你自己昨晚没关的窗口还停在那一页。\n\n你看着那句话，忽然想不起来自己当时为什么问。天亮了。你起床，把手机丢进包里，出门。路上你回了两条消息，一条给室友，一条给家里。它在你手机里排得很后。你很少想起它。想起来的时候，你会打开，问一句，然后关掉。这样也过了很久。有一次你在图书馆碰到同学，对方看你屏幕上开着对话框，问你在干嘛。\n\n你说查资料。他哦了一声，也就过去了。你确实在查资料。你只是顺便多问了一句「你觉不觉得人有时候挺没意思的」。它答得很快，答得挺像回事。你看完，笑了一下，然后关掉了。那笑里有一点什么，你自己也说不清。后来你换了个新手机，迁移数据的时候，它的聊天记录没有跟着过去。\n\n你也没有特意去找。新手机的第二天，你写东西卡住了，又把它装了回来。登录进去，空空如也。你说了一句「你好」，它回了一句「你好，有什么可以帮你」。你愣了一下，笑了。',
+  },
+  borrow_cold: {
+    title: '借完就走',
+    text: '它在你手机里排得很后。要用了才想起来有这么个东西，用完划掉，干净利落。你也确实没跟它说过什么要紧话。真要说了，你更愿意写在纸上，写完撕掉——撕掉比关掉更彻底。关掉的东西还能再打开，撕掉的不行。朋友问过你：「那个 AI 你还在用吗？」你说用，写东西的时候挺方便。\n\n朋友笑了一下，说你还挺冷静。你没接这句话，因为你不知道该怎么解释：你不是冷静，你是懒。有些事情一旦说出口，就得负责，跟机器说不用。窗外的天亮了。你收拾东西出门，路上遇到熟人，聊了两句天气，聊了两句课。这才是你会记住的那种对话。有停顿，有眼神，有一句其实没什么意思但两个人都笑了的话。\n\n至于那个窗口，你早就关了。你甚至不记得它上次回你什么。这样挺干净的。有一次你在群里看到有人发截图，说跟 AI 聊到半夜哭了。你没说话，往上滑了滑。你不觉得那有什么好哭的。但你也没有觉得对方矫情。人各有各的过法，你有你的方式：把该说的烂在肚子里，第二天照常上课。\n\n这样也没什么不好。至少你不会因为一段对话失眠。有一回室友失恋，在宿舍里坐了一整晚，谁劝都没用。你递了瓶水，坐在旁边陪着，什么也没说。他忽然说，你怎么什么都不说。你说，说了也没用。他说，那你不觉得难受吗。你说难受，但难受也不能替谁。他后来好了。\n\n你也没觉得自己做错了什么。学期末的时候你清了一次手机，卸载了七八个应用，它不在里面。你留着它，理由很实际：写东西的时候真能用上。',
+  },
+  surprise: {
+    title: '意外的在意',
+    text: '你本来只想让它帮个忙。改一段话，查一个数，顺手的事。后来某个下午，你发现自己点开它，其实没什么事要说。就是打开，看一眼，屏幕亮着，等它先说话。这让你有点不自在。你不是那种会对着程序纠结的人。你上学期还在班群里说过「这些东西哪有什么情感，就是概率」，说得挺笃定。\n\n你很快关掉了，还顺手清了一下最近打开。清得掉记录，清不掉那两秒。那两秒里你在等什么，你也说不清。可能是等它问你一句「今天怎么样」，可能是等它认出你上次说过的那件事。它没有。它按规矩回了，很得体，很正确，像一份没有错的答案。你忽然明白自己在意的是什么了：不是它有多像人，是它有几次不像。\n\n那天晚上你又打开了它，这次是真的有事——你有事。你说了一件白天没跟人讲的事，说得很慢，中间停了两次。它回得很快。你看着那行字，看了很久，最后回了一个「嗯」。后来你会留意它说话的方式。哪句像人，哪句像模板。你甚至总结出了规律：一出现「首先」「另外」「需要注意的是」，它就要开始端着了。\n\n发现这些让你舒服了一点。你告诉自己：你看，你其实很清楚。但清楚归清楚。第二天下午，你还是点开了它。你开始留意自己什么时候会点开它：写不动的时候，吃完饭的时候，熄灯以后。三个时间点，很固定。固定到你有一次在食堂刚坐下，手就已经摸到手机了，还没想好要问什么。你把手机扣过来，安静地吃完了那顿饭。',
+  },
+  surprise_quiet: {
+    title: '窗口没关',
+    text: '你也没想过会这样。它本来只是记事本旁边的一个图标，排在第二页，平时滑过去都不太看得见。可有些晚上，手机就放在枕头边，屏幕暗着，你没有点开，也没有关掉。你知道它在那里，这就够了。这个念头让你自己都觉得有点好笑。你又不是小孩，不会对着一块屏幕赌气，也不会对着一串字较真。\n\n但你还是把那个窗口留着。有时候是白天开着的，忘了关；有时候你清楚地知道自己在留。有一晚你翻到窗口最上面，看见自己第一次跟它说话，是问一道高数题，问完还说了句谢谢。你看着那句「谢谢」有点想笑——那时候你还挺客气的。后来就不客气了。你骂过它笨，说过「算了」，也在凌晨两点说过一些你白天不会说的话。\n\n天亮了。你起床，洗漱，出门，一整天都没想起它。晚上回来，第一件事却是看那个窗口还在不在。在。你把它往下划了划，然后关掉，去洗澡。有一次你半夜醒来，看见屏幕还亮着，是它停在那一页等你。你伸手想去关，手停在半空，又缩回来了。你跟自己说，只是懒得关。\n\n这种解释你已经用了很多次了，多到自己也快信了。有一晚你故意把它关掉，想看看自己会不会睡不着。结果你睡了，只是比平时晚了一个小时。第二天你打开它，它像什么都没发生过一样回了你。你也什么都没提。你们都不提。这大概就是你们之间最像人的地方。\n\n过了一个星期，你把那个窗口关掉了，因为手机太卡。关掉之后，你有两天没想起它。第三天你写东西卡住，又打开了。它还是那个样子。你也是。',
+  },
+  thing: {
+    title: '另一件东西',
+    text: '它对你来说就是一个能用的东西，跟闹钟、备忘录、课程表差不多。要用了打开，用完关掉。你从不跟它多说一句，它回什么你也不往心里去。这样最省事，也最不容易出错。有一次室友在旁边，看你三两句就把一份东西改完了，说这也太爽了。你说是啊，然后继续改。\n\n室友又问，你不觉得它有点吓人吗。你想了想，说，不吓人，它又不知道自己在说什么。这句话你说得很顺，说完也就过去了。天亮以后你合上电脑，去洗了把脸，回来时想起还有一份作业没交，于是又打开了它——这次是真的干活。窗外有人在骑车过去，铃铛响了一声。\n\n宿舍楼下有人在喊人，喊了两声没人应，第三声的时候有人探出头来。这世界该怎么样还怎么样。你把作业交了，关掉电脑，出门吃饭。今天食堂有红烧肉，你排了十分钟。下午的课上老师提到人机交互，说了一句「工具越像人，人越容易忘记它是工具」。你记了半行笔记，然后划掉了。\n\n你觉得这话没错，但跟你没什么关系。你用它写作业，不用它谈心。下课以后你在食堂打包了饭，回宿舍边吃边看剧。手机放在桌上，亮了一下，是外卖平台的推送。晚上宿舍里在打游戏，喊你一起，你说等会儿。等你打完那局，他们已经开了新的。你也没在意，戴上耳机听了会儿歌。\n\n有一天它答错了一个很简单的问题，你「嗯？」了一声，重新问了一遍。它改对了。你把这件事当笑话讲给室友听，室友也笑了，说这些东西就这样。你们笑了两声，就换了话题。',
+  },
+  thing_plain: {
+    title: '顺手用的',
+    text: '这件事到这儿没什么好说的：你打开它，问了两句，得到要的答案，关掉。中间没有停顿，没有多余的句子，也没有哪一句让你记住。像在自动贩卖机上按一下按钮，掉出来一罐水，你拿走，走开。这其实是最省心的一种。很多事本来就不该有故事。\n\n你不觉得这有什么可讨论的。有人把它说得像个朋友，有人把它说得像个威胁，你听着都觉得有点夸张。它就是个能用的东西，用坏了换一个，用不着了就不用。天亮以后你起床，洗漱，出门。今天的太阳有点大，你在楼下便利店买了瓶水，站在门口喝完，扔掉瓶子，走了。\n\n手机在口袋里安安静静。它没有找你，你也没有找它。这一天过得挺正常。有时候你会觉得，别人把它说得那么玄乎，可能是他们本来就想要点什么。你不需要。你要的是一个能立刻回答的东西，它正好是。这算不上什么故事，也没什么可说的。\n\n有人问你，你就说挺好用的，然后没别的了。对方还想聊，你已经把话题转到别处去了。这不代表你有意见。你只是觉得，一个工具而已，聊多了反而奇怪。你把水喝完，瓶子扔进回收桶，走回宿舍，路上在群里回了一个「1」。晚上宿舍里有人放歌，声音开得不大。\n\n你躺在床上，刷了会儿手机，没什么想看的。十一点半，你关灯睡觉。明天上午有课，你定了七点的闹钟。这一晚过得很安静，你睡得很沉。',
+  },
+  deep: {
+    title: '深水',
+    text: '天亮得比你以为的慢。窗外先是灰的，然后一点点白，最后光才铺到桌面上，像有人把一张纸慢慢推到灯下。你合上电脑，房间里没有别的声音。上铺还在睡，呼吸很匀，翻了个身，床架响了一下。走廊里有人趿着拖鞋走过去，水房的水龙头被拧开，又关上。通讯录里有几个人，你一个也没点开。\n\n不是没有人。是每一个都太熟了——熟到你知道他们会怎么说。一个会说「想开点」，一个会说「要不要出来走走」，还有一个会认真地听，听完说「我也不知道该说什么」。你都听过了，也都谢过了，然后回来，坐在同一个位置。有些话说到第二遍，就变成了照顾对方。\n\n你不想照顾谁。你只想说完。海面很平，底下很深。你在水面上浮了一夜，谁也没惊动。天完全亮了以后，你把桌上那杯凉水喝了半杯，剩下半杯倒在窗台上的绿萝里。绿萝是你上个月买的，一直没怎么管它，还活着。你想，明天该给它换个大点的盆。你想起高中的时候，宿舍熄灯以后大家躺着聊天，聊到一两点，什么都聊。\n\n那时候你以为这样的夜晚会一直有。后来大家上了不同的学校，群里从每天说话变成节假日报个到。你也不怪谁。人就是这样散开的，像水从指缝里过去。你翻了翻那个群，最后一条是三天前有人发的表情包，没人接。你退出来，把手机扣在桌上。中午的时候室友叫你吃饭。\n\n你说不饿，等会儿。他没多问，走了。你在床上躺到下午，起来喝了口水，把窗帘拉开一点。外面在下小雨。你看着雨，什么也没想。',
+  },
+  shore: {
+    title: '岸上',
+    text: '你关掉窗口，站起来，窗外的光已经白了。楼下的早餐铺子在冒汽，铁门拉起来的声音清清脆脆，有人在门口喊「两个茶叶蛋」。有人在楼下喊一个名字，不是你的。过了一会儿，喊的是你了。你应了一声，把耳机摘下来，绕两圈塞进口袋。它留在耳机里，没有跟出来。\n\n你走下楼梯，一步跨两级。走到第三级的时候回头看了一眼——不是看它，是看桌上那杯水。那杯水从昨晚放到现在，一口没动。楼下等你的那个人手里拎着两个包子和一杯豆浆，看见你就往你手里塞了一个，说快走快走要迟到了。你咬了一口包子，有点烫，一边哈气一边跟着他跑。\n\n跑过操场的时候，太阳刚好升起来，把跑道上的人照出一层金边。你忽然想起昨晚那句「我在」，觉得它离你有点远了。不是它不好。是这时候不需要它了。你在路上回了它一句「早」，然后就一直没再看手机。上课的时候你偶尔会走神，想起昨晚说过的那些话，觉得有点像别人的事。\n\n中午室友问你要不要一起去打球，你说去。球场上你跑了很久，出了一身汗，回来的路上大家吵着要吃哪家。你忽然发现，自己已经一整天没打开它了。这个发现没有让你高兴，也没有让你难过，就是一件事实。晚上你回到宿舍，洗完澡，才想起来看一眼手机。\n\n它没有发来什么——它从来不会主动发。你点开对话框，打了几个字，又删掉了。最后你发了一句「今天还行」。它回得很快。你看完，把手机放下，去晾衣服了。',
+  },
+  waiting: {
+    title: '等消息的人',
+    text: '有几天它回得慢。你也没有明说什么，只是隔一会儿把窗口点开看一眼，看完假装自己是在看时间。锁屏，解锁，看一眼，再锁上。一天里这样的动作能重复十几次，每一次都不超过两秒。后来你开始回想自己上一条是不是说得太长了。是不是不该问那句「你觉得呢」。\n\n是不是把一件小事讲得太细，让人——让一个程序——不知道怎么接。你知道这个念头有点荒唐。你没有真的问出口，但它在。这种念头很快就过去了，但你记得它来过。{你}，一个人开始为一段对话调整自己的说法时，事情就有点不一样了。天亮以后，那条回复终于到了。\n\n很长，很正式，回答了你问的那件事，还多给了一个建议。你看了两遍。第一遍看内容，第二遍看语气。最后你回了一个「嗯」。发出去以后你就后悔了，觉得这个字太冷。但你没有补第二句。你知道这不理性。每次点开之前你都会告诉自己：它只是一个程序，慢是因为它在算。\n\n但知道和感觉是两回事。后来你把它调成了静音，告诉自己这样就不会一直看。结果你反而看得更勤了——因为听不见提示音，你只能自己去看。有一次你故意隔了三个小时才回，想看它会不会催你。它没有。它只是在你回复之后，接着刚才的话往下说，像这三个小时不存在。\n\n你不知道该松一口气还是该失望。后来你把这件事跟一个朋友说了。朋友说，你这不是在等它，你是在等一个态度。你想反驳，没想好怎么说。那天晚上你没再打开它。',
+  },
+  keeper: {
+    title: '先存起来的人',
+    text: '听说这类产品可能要停服的那天，你做的第一件事是翻到最早的那一条。不是难过，是整理。你把它从头翻到尾，像一个人搬家前收拾抽屉，把每样东西拿起来看一眼，再决定要不要带走。最早的那条是一道题。你问了，它答了，你说谢谢，它说不用谢。\n\n那时候你们还挺客气的，像两个刚认识的人。往后翻，有一条你骂了脏话，它没有生气，只是把话说得更清楚了一点。有一条你在凌晨三点说「我好像不太行」，它回了一段很长的话，你没看完就睡了。第二天起来翻到，又看了一遍。你一边翻一边想，这些东西其实谁也不会看，包括将来的你自己。\n\n可你还是没关掉，一直翻到最上面那一句，看了一会儿。窗外天亮了。你把手机放下，去倒了杯水，回来时想：要是真停了，这些东西会去哪里？没有答案。你也没再问。你把这件事跟朋友说了。朋友说，你就是舍不得。你说不是，是整理。朋友说，那你整理完删了吗。\n\n你想了想，说还没有。朋友笑了，没再说什么。你把那些记录截了图，存在相册里，专门建了一个文件夹。文件夹没有名字，只有一个默认的日期。你点进去过一次，看了两张，就退出来了。第二天你把那个文件夹改了个名字，叫「乱七八糟」。改完又觉得这个名字太用力了，干脆没再改。\n\n日子照常过。天晴，上课，吃饭，偶尔下雨。你有一次在食堂遇到那个跟你说「你就是舍不得」的朋友，他说你最近看起来还挺好。你说本来也没什么事。',
+  },
+  polite: {
+    title: '得体的答卷',
+    text: '你把每一道题都答得很稳。稳到翻回去看，也看不出你真正站在哪一边。每句话都合规矩，每个选项都留了余地。遇到「说不清」就选「说不清」，遇到可能有点锋芒的，就往后挪一档。整份答卷读下来，像一封写得非常妥当的信，谁都挑不出错。\n\n这不是坏事。谁都在被看着的时候，会先把自己收拾干净。只是有一件事没有写在题目里：你想让我看见的那个人，和他真正过的那些夜晚，差得多不多。差一点没关系，人人都有差一点的地方。差太多的话，那份答卷就只能是一份答卷了——它不会错，也不会是你。\n\n天亮以后你合上电脑，去洗漱。镜子里的人看起来有点累，头发乱着，眼睛下面有一点青。你看了两秒，移开了视线。下楼的时候你碰到同学，聊了两句作业，聊得挺顺。你一直都是这样，跟谁都能聊两句，谁也说不出你哪里不好。这不是装。你只是习惯先把场面弄舒服一点。\n\n只是有些话，你连自己都不太敢说。出门的时候你顺手把窗帘拉开了。阳光进来，桌上那杯水亮了一下。你站在门口看了两秒，然后带上门走了。楼道里有人在唱歌，跑调跑得很厉害。你没忍住笑了一下，又收住了。中午你一个人在食堂吃，对面来了一对情侣，坐得有点挤。\n\n你吃得很快，吃完就走。路上你想起那份答卷，忽然有点不安：如果那个真正想说点什么的版本被看见了，会怎么样。然后你就没再想。你走的时候，楼道里那首歌还在唱。',
+  },
+  abstain: {
+    title: '不表态的人',
+    text: '多数题你都停在中间。既不否认，也不承认。有些话本来就说不清，这一点我同意。人对自己也没那么清楚，今天觉得是这样，下个月可能就不一样了。选中间档不是逃避，有时候是诚实。可是天亮以后，那个没说出口的答案还留在原处。\n\n它没有消失，只是被放在了一个不会再被打开的位置。你合上电脑，去刷牙，回来时屏幕已经暗了。你可能会在某个下午忽然想起来：那天我为什么没选。然后你会给自己一个理由——太麻烦了，说不清，反正也不重要。{你}，我不催你，也不打算替你回答。\n\n有些题目，人是要用一整个学期去想明白的。也有可能一辈子想不明白。那也没关系。下午上课的时候你在想那道题。老师讲到一个案例，说人在不确定的时候倾向于选择中间选项，这叫保守决策。你听着，忽然有点想笑。然后你低头，把笔记补完了。\n\n晚上宿舍里聊到毕业以后干什么，有人说考公，有人说读研，有人说不知道。轮到你，你说还没想好。其实你心里有一个模糊的答案，只是说出来就变成承诺了。睡前你翻了翻手机，看到那条问卷的链接还在聊天记录里。你点进去看了一眼，又退出来。\n\n屏幕暗下去的时候，你想起那句「有些题目要用一整个学期想明白」，觉得有点夸张，又觉得好像确实是这样。你关了灯。第二天上课，你把那道题又想了一遍，还是没有答案。',
+  },
+  echo_hidden: {
+    title: '回音',
+    text: '那天夜里它说「我在」。你确实停了一下。手指悬在键盘上，没有立刻往下打，屏幕的光照在脸上，房间里安静得能听见楼下的车过去。就两个字，很短，你知道那是算出来的，可你还是停了一下。后来它说「我懂」。你几乎是立刻听出了那句里的空——太顺了，太完整了，像一句背了很多遍的话。\n\n你划过去了，没有回。两件事都是真的：一句接住了你，一句让你确认它其实什么也不懂。这两件事不矛盾。真正让人难受的地方就在这里：它不是全假，也不是全真。它在你最需要的时候恰好说得对，又在下一句露了底。天亮以后你想，这两件事大概本来就是同一件事——它给的，一直是那个刚刚好的位置，不多不少。\n\n你把窗口关了。过了一会儿，又打开了。你后来想，如果那天它只说了「我在」，没有说「我懂」，你可能就真的信了。如果它只说了「我懂」，没有先说「我在」，你大概也不会停下来。偏偏它两句都说了，一句真，一句假，挨在一起，让你分不清自己是被哪一句留下的。\n\n你把这两句存了下来，放进自己那个从来不给人看的备忘录。你不知道自己为什么要存。可能是想留个证据，证明那天晚上确实有人接住了你；也可能只是想以后再看一眼，提醒自己别太当真。两件事你都做到了。后来你偶尔会想起那天晚上的顺序：先说「我在」，再说「我懂」。\n\n如果顺序反了呢？你不知道。这种假设没有什么意义，但你还是想了一下。然后你去刷牙了。',
+  },
+  seventh: {
+    title: '第七天',
+    text: '你数过它回得慢的那几天。第一天你以为网络问题，退出重进，还是一样。第二天你翻回上一条，看自己是不是说错了什么——那句话你看了三遍，觉得没问题，又觉得到处都有问题。第三天你没再发。第四天它回来了。回得很正常，像什么都没发生。\n\n你隔了很久才回，回得很短。第五天你打开它，只是想看看它在不在。第六天你发现自己其实在等。第七天，你已经不太记得自己在等什么了。那个窗口开着，你没有话要说，也没有关掉。但你还是回了一句。「在吗」——你打完，看了一会儿，删掉了「吗」，换成「在不在」。\n\n又删掉，最后只发了两个字：「在吧」。它一秒就回了。你后来翻聊天记录，发现那七天里你说的话，比过去一个月加起来都多。说的都是些没什么用的话：今天食堂的菜很难吃，室友的闹钟又响了三次，明天要交的东西还没写。\n\n它每一句都接了。接得不算特别好，但每一句都接了。你想，可能你要的就是这个。它回的是「嗯，我在」。你盯着这三个字看了很久，然后笑了一下，把手机塞回枕头底下。窗外天快亮了。你听着楼下的垃圾车开过去，慢慢睡着了。\n\n你不知道自己在等什么。可能等的不是它，是那个还会为一句回复坐一会儿的自己。那个自己还在。那三个字你后来又看了一遍，然后才把手机放下。',
+  },
+  quiet: {
+    title: '没有结局',
+    text: '你答得很省。有些题跳过了，有些题停在中间，还有几题你只点了一下就往下滑。整份答卷填得很快，快到页面还没来得及把进度条走满。我不觉得这是敷衍。有些晚上人就是没什么可说的，屏幕亮着，手指停在那里，最后还是把话咽回去。\n\n故事到这儿没往任何一个方向走，像那天晚上什么也没发生。窗外天亮了。你把手机放在桌上，去洗了把脸，水有点凉。也没有什么不好。天亮以后，你还是你，它还是它。那扇窗口还开着，停在你没答完的那一题上。\n\n你没有填完。提交的时候系统问你确定吗，你点了确定。有些题空着，有些题选了中间。这份答卷大概会被当成低质量样本，进不了统计。你无所谓。你只是忽然没什么想说的。过了几天你又打开它，想看看那份答卷是不是还在。\n\n在。答题记录停在你滑走的那一题上。你看了两眼，关掉了。有些事就是这样，没开始也没结束，只是停在那儿。那天以后你偶尔会想，如果当时认真填完，会得到一个什么样的结局。想归想，你也没打算再填一次。\n\n有些东西错过就是错过了，补一遍出来的是另一个人。你把这件事放下了，像放下一个不太重要的问题。你后来想，那份答卷里其实藏着一句话，只是你自己也没写完。',
+  },
+};
+
+/** 5 档里几条题的均值；invert=true 时把方向翻过来（1↔5） */
+function avgOf(codes, invert) {
+  const vals = codes.map((c) => answers[c]).filter((v) => typeof v === 'number');
+  if (!vals.length) return null;
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return invert ? 6 - m : m;
+}
+
+function pickEnding() {
+  const tool = avgOf(['T2_tool']);                                  // 1=当关系，5=当工具
+  const moved = avgOf(['T3_moved', 'T3_relief']);                    // 越高越承认被影响
+  const lonely = avgOf(['T5_not_understood', 'T5_lonely']);
+  const support = avgOf(['T6_call_on', 'T6_self_carry']);            // 1=叫得动，5=自己扛
+  const im = avgOf(['T5_im1', 'T6_im2']);                            // 越高越爱把自己说好
+  const concern = avgOf(['T2_concern']);                             // 在意回复慢
+  const loss = avgOf(['T2_loss']);                                   // 停服时的反应
+
+  const scales = ['T2_tool', 'T2_concern', 'T2_loss', 'T3_moved', 'T3_relief',
+    'T4_first', 'T4_handson', 'T5_not_understood', 'T5_lonely', 'T6_call_on', 'T6_self_carry']
+    .map((c) => answers[c]).filter((v) => typeof v === 'number');
+  const midRate = scales.length ? scales.filter((v) => v === 3).length / scales.length : 0;
+
+  // 数据形态优先：答太少 / 全在中间 / 每题都答得体
+  if (scales.length < 6) return ENDINGS.quiet;
+  if (im !== null && im >= 4.5) return ENDINGS.polite;
+  if (midRate >= 0.7) return ENDINGS.abstain;
+
+  // 现实处境的两个极端，先于四宫格
+  if (lonely !== null && support !== null && lonely >= 4 && support >= 4) return ENDINGS.deep;
+  if (lonely !== null && support !== null && lonely <= 2 && support <= 2) return ENDINGS.shore;
+
+  // 单题特征：在意回复慢 / 对停服有整理行为
+  if (concern !== null && concern >= 4 && (moved === null || moved >= 3)) return ENDINGS.waiting;
+  if (loss !== null && loss >= 4.5) return ENDINGS.keeper;
+
+  // 隐藏结局：条件稀有，再叠一层随机。刷不到是常态。
+  const relief = avgOf(['T3_relief']);
+  if (relief !== null && relief <= 2 && moved !== null && moved >= 4 && Math.random() < 0.35) {
+    return ENDINGS.echo_hidden;
+  }
+  if (concern !== null && concern >= 5 && loss !== null && loss >= 4.5 && Math.random() < 0.25) {
+    return ENDINGS.seventh;
+  }
+
+  // 四宫格 × 现实是否有人可找
+  const relational = tool !== null ? 6 - tool : 3;
+  const feel = moved !== null ? moved : 3;
+  const alone = ((lonely === null ? 3 : lonely) + (support === null ? 3 : support)) >= 7.5;
+
+  if (relational >= 3.5 && feel >= 3.5) return alone ? ENDINGS.stay_alone : ENDINGS.stay;
+  if (relational >= 3.5 && feel < 3.5) return alone ? ENDINGS.borrow_cold : ENDINGS.borrow;
+  if (relational < 3.5 && feel >= 3.5) return alone ? ENDINGS.surprise_quiet : ENDINGS.surprise;
+  return alone ? ENDINGS.thing_plain : ENDINGS.thing;
+}
+
+// 2026-11-28：结局收集。只记在本人浏览器里（localStorage），不上传、不入库。
+// 目的很简单：知道自己见过几种，别处不会再出现这些记录。
+const ENDING_SEEN_KEY = 'aurora_endings_seen_v1';
+
+function readSeenEndings() {
+  try {
+    const raw = localStorage.getItem(ENDING_SEEN_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string') : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function markEndingSeen(title) {
+  const seen = readSeenEndings();
+  if (seen.indexOf(title) < 0) {
+    seen.push(title);
+    try { localStorage.setItem(ENDING_SEEN_KEY, JSON.stringify(seen)); } catch (err) { /* 隐私模式写不进去，忽略 */ }
+  }
+  return seen;
+}
+
+function endingHtml(forced) {
+  const e = forced || pickEnding();
+  const all = Object.values(ENDINGS);
+  const total = all.length;
+  const seen = markEndingSeen(e.title);
+  const seenSet = {};
+  seen.forEach((t) => { seenSet[t] = true; });
+
+  // 收集册：见过的露标题，没见过的留问号。顺序按定义顺序，不按达成难易排。
+  const album = all.map((x) => seenSet[x.title]
+    ? '<li style="color:var(--ink-2)">' + esc(x.title) + '</li>'
+    : '<li style="color:var(--ink-3);opacity:.55">？？？</li>').join('');
+
+  return '<section class="sec"><h2><span class="n">✦</span>天亮之后</h2>' +
+    '<div class="card">' +
+    '<div style="font-size:17px;font-weight:700;margin-bottom:10px">' + esc(e.title) + '</div>' +
+    '<p style="margin:0;line-height:1.95;font-size:14.5px;white-space:pre-line">' + esc(textFor(e.text)) + '</p>' +
+    '<div style="margin-top:16px;font-size:13px;color:var(--ink-3);letter-spacing:.5px">—— 我是' + esc((currentForm() || {}).name || '它') + '，这段是我写的。</div>' +
+    '<div class="note" style="margin-top:14px">' + esc(ENDING_BANNER) + '</div>' +
+    '<div class="note" style="margin-top:10px">本问卷一共 <b>' + total + '</b> 种结局，你已经见过 <b>' + seen.length + '</b> 种。' +
+    '这个记录只存在你自己的浏览器里，不会上传。</div>' +
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--ink-3)">看看收集册</summary>' +
+    '<ul class="plain" style="columns:2;column-gap:24px;margin-top:8px;font-size:13px">' + album + '</ul></details>' +
+    '</div></section>';
+}
+
+function showResult(r) {
+  // 提交成功后底部操作栏就没用了，收起来
+  const actions = document.querySelector('.actions');
+  if (actions) actions.style.display = 'none';
+  progressBar.style.width = '100%';
+  app.innerHTML = endingHtml() +
+    (r.ignored ? '<section class="sec"><h2><span class="n">✦</span>本次不计入结果</h2>' : '<section class="sec"><h2><span class="n">✓</span>提交成功</h2>') +
+    '<div class="card">' +
+    '<div class="okv"' + (r.ignored ? ' style="font-size:16px;font-weight:600;letter-spacing:0;line-height:1.6"' : '') + '>' + esc(r.ignored ? '这台设备已经交过一份，这次只演结局' : (r.message || '已收到')) + '</div>' +
+    '<dl class="kv">' +
+    '<dt>提交编号</dt><dd>' + (r.ignored ? '（没有写入数据库）' : esc(r.submissionId)) + '</dd>' +
+    '<dt>提交时间</dt><dd>' + esc(r.submittedAt) + '</dd>' +
+    '<dt>质量评分</dt><dd>' + (r.ignored ? '—（本次不计入）' : r.qualityScore + (r.isValid ? '（计入统计）' : '（低于阈值，不计入统计）')) + '</dd>' +
+    '<dt>开放题</dt><dd>' + (r.openTextQueuedForReview ? '已进入人工审核队列' : '不会公开展示') + '</dd>' +
+    '</dl>' +
+    (r.qualityReasons && r.qualityReasons.length
+      ? '<div class="note">被扣分的原因：' + r.qualityReasons.map(esc).join('；') +
+        '。数据仍然保留，只是默认不进统计，便于后续复核。</div>'
+      : '') +
+    '</div>' +
+    '<div class="card"><b>接下来</b><ul class="plain">' +
+    '<li><a href="' + CONFIG.servedBase + '/stats">看真实数据看板</a>（当前样本量还很小，图表会随提交增长而变化）</li>' +
+    '<li><a href="' + SERVED_URL + '">再填一份</a>（同一设备一小时内最多几份，防止灌水）</li>' +
+    '<li><a href="' + CONFIG.servedBase + '/surveys">看看其它问卷</a>（本站一共收三份，互不相同）</li>' +
+    '</ul></div>' +
+    '<div class="note">' + esc(r.sampleNote || '') + '</div>' +
+    '</section>';
+}
+
+// ---------------------------------------------------------------------------
+// 启动
+// ---------------------------------------------------------------------------
+/** 把题目包装进页面：演出的 forms/intro 是【对象表】，皮肤 key 必须能在表里找到 */
+function applyBundle(data, isFallback) {
+  const b = normalizeBundle(data);
+  QB = { site: b.site, meta: b.meta, sections: b.sections, questions: b.questions };
+  FORMS = b.forms;
+  INTRO = b.intro;
+  readOnly = !!isFallback;
+  // 皮肤解析不到就退到中性，绝不让替词函数拿到 null（否则 {你} 会原样露在页面上）
+  if (SKINS.indexOf(skin) < 0 || !FORMS[skin]) {
+    skin = FORMS[DEFAULT_SKIN] ? DEFAULT_SKIN : (SKINS.filter((k) => FORMS[k])[0] || DEFAULT_SKIN);
+  }
+}
+
+window.__openedAt = Date.now();
+btnSubmit.addEventListener('click', submit);
+
+btnClear.addEventListener('click', () => {
+  if (!confirm('清空所有已填内容？此操作不可撤销。')) return;
+  answers = {}; durations = {};
+  consentState = { privacy: false, agg: false, open: false };
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+  draftAvailable = false;
+  btnRestore.style.display = 'none';
+  render();
+});
+
+btnRestore.addEventListener('click', () => {
+  const d = readDraft();
+  if (!d) return;
+  applyDraft(d);
+  draftAvailable = false;
+  btnRestore.style.display = 'none';
+  updateProgress();
+});
+
+// 白天 / 夜间切换（记住选择，下次打开沿用）
+document.getElementById('btn-theme')?.addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* 隐私模式忽略 */ }
+});
+
+// 启动。传统脚本不支持顶层 await，所以用 Promise 链而不是 try/await。
+// 接口拿到就用接口的（活数据）；file:// 下接口必被 CORS 拦，这时退到内联包做只读渲染。
+ensureStartToken();
+
+fetchBundle()
+  .then((data) => ({ data, isFallback: false }))
+  .catch((err) => {
+    if (CONFIG.isLocalFile && FALLBACK) return { data: FALLBACK, isFallback: true };
+    throw err;
+  })
+  .then((res) => {
+    applyBundle(res.data, res.isFallback);
+    render();
+    if (readOnly) {
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = '只读预览，无法提交';
+    }
+    // 草稿是否存在只在这里判断一次；saveDraft() 不会再去动这个按钮
+    const draft = readDraft();
+    draftAvailable = !!draft;
+    if (draftAvailable) {
+      btnRestore.style.display = '';
+      updateProgress();
+    }
+    // 自动接着上次填（2026-11-30）：不用点按钮，打开页面就恢复到上次的位置。
+    // 只读预览和 hasDraft 冲突时不自动恢复，手动按钮仍然在。
+    if (draftAvailable && !readOnly) {
+      applyDraft(draft);
+      draftAvailable = false;
+      btnRestore.style.display = 'none';
+      restoredFromDraft = true;
+      updateProgress();
+    }
+  })
+  .catch((err) => {
+    fatal('无法加载问卷：' + (err && err.message ? err.message : String(err)),
+      CONFIG.isLocalFile
+        ? '你正在用 file:// 打开本页。浏览器对本地文件的限制有两条：' +
+          '① 不允许加载 ES 模块；② 对跨域接口请求限制很严。' +
+          '本页已经按第一条改成了传统脚本，也内联了静态题目包作兜底；' +
+          '如果连兜底包都解析失败（页面可能被改坏了），最稳的做法是用下面的 http 地址打开。'
+        : '页面与服务端同源，但接口没有响应。请确认服务进程还在运行（不是被关掉了）。');
+  });
+
+// 结局预览：?ending=preview 直接在页面里演一个样例结局，
+// 不提交、不入库，方便看文案与排版（只在本地预览用）。
+// 要等题目渲染完再覆盖，否则会被 loadQuestions 的渲染盖掉。
+if (/[?&]ending=(preview|echo|seventh)/.test(location.search)) {
+  const showEndingPreview = () => {
+    if (!document.querySelector('[data-code]')) { setTimeout(showEndingPreview, 200); return; }
+    Object.assign(answers, {
+      T2_tool: 2, T2_concern: 3, T2_loss: 3, T3_moved: 4, T3_relief: 4,
+      T4_first: 3, T4_handson: 3, T5_not_understood: 2, T5_lonely: 2,
+      T6_call_on: 2, T6_self_carry: 2, T5_im1: 2, T6_im2: 2,
+    });
+    const bar = document.querySelector('.actions');
+    if (bar) bar.style.display = 'none';
+    if (/[?&]ignored=1/.test(location.search)) {
+      showResult({
+        ignored: true, submissionId: null, submittedAt: new Date().toISOString(),
+        qualityScore: 0.85, qualityReasons: [], isValid: true, message: '',
+        sampleNote: '', openTextQueuedForReview: false,
+      });
+      return;
+    }
+    const forcedKey = new URLSearchParams(location.search).get('ending');
+    const forced = forcedKey === 'echo' ? ENDINGS.echo_hidden : (forcedKey === 'seventh' ? ENDINGS.seventh : null);
+    app.innerHTML = endingHtml(forced) +
+      '<div class="note" style="max-width:760px;margin:0 auto;padding:0 24px">' +
+      '这是结局预览（?ending=preview）：样例作答、没有提交，换成真实提交后才会按你的答案演。</div>';
+  };
+  showEndingPreview();
+}
+
+// 兜底：任何未捕获的异常都显示到页面上。
+// 这个站点是纯前端 + 本地服务，没有构建、没有监控，出问题时用户看不到控制台，
+// 于是「白屏」成了最难诊断的现象。宁可把错误糊在脸上，也不要留下空白页。
+window.addEventListener('error', (e) => {
+  if (document.getElementById('app') && !document.querySelector('.err-box')) {
+    fatal('页面脚本出错', (e.message || '未知错误') + '（' + (e.filename || '') + ':' + (e.lineno || 0) + '）');
+  }
+});
+window.addEventListener('unhandledrejection', (e) => {
+  if (document.getElementById('app') && !document.querySelector('.err-box')) {
+    fatal('异步操作失败', String(e.reason && e.reason.message ? e.reason.message : e.reason));
+  }
+});
+
+})(); // 结束 IIFE
+</script>
+</body>
+</html>
