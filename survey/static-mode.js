@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 静态模式（github.io 用）
  *
  * 页面本身是纯静态的，没有后端。这个脚本做两件事：
@@ -14,6 +14,12 @@
   var SUPABASE_KEY = 'sb_publishable__0L9jcfFKmTK-XjI5qZFzA_Lakv9gJY';
   var TABLE = 'survey_submissions';
   var BUNDLE_URL = './bundle-aigal.json'; // 兼容老代码，实际按 key 拼
+
+  // 本地跑（127.0.0.1 / localhost）时完全不启用：那是有真后端的，别让这个壳子拦了真实接口。
+  if (/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) {
+    console.info('[静态模式] 本地环境，跳过');
+    return;
+  }
 
   var realFetch = window.fetch ? window.fetch.bind(window) : null;
 
