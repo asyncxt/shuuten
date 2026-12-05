@@ -1,4 +1,4 @@
-﻿/* 站点数据：加网站只改这里，不用动页面。
+/* 站点数据：加网站只改这里，不用动页面。
    id       合集地址用，英文小写，改完旧链接就失效
    name     显示名
    desc     一句话说明
@@ -30,6 +30,15 @@ window.SITES = [
     desc: '自用的小工具',
     entries: [
       { title: '文件站', desc: '谁都能打开看，登录后才能上传', href: 'tools/files/index.html' }
+    ]
+  },
+  {
+    id: 'reamplus',
+    name: 'ReAmplus',
+    color: '#a06cff',
+    desc: '零碎的页面，随手放在这里',
+    entries: [
+      { title: 'Zalgo 文字', desc: '把一段话揉成爬满符号的样子', href: 'ReAmplus/index.html' }
     ]
   }
 ]
