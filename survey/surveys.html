@@ -1,0 +1,328 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问卷列表 · 妮可问卷 NekoQuestions</title>
+  <!-- 2026-12-03 白天/夜间模式：theme.js 先设 data-theme 再渲染，避免闪一下深色 -->
+  <link rel="stylesheet" href="./theme.css">
+  <script src="./theme.js"></script>
+<style>
+    /* 自托管 Manrope（只含拉丁字形，约 14KB/字重；中文走下面的回退链）。
+     与 index.html 保持同一套声明，四页各自复制一份（本项目没有共享样式表）。
+     来源与许可见 fonts/ 目录。 */
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("./fonts/manrope-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("./fonts/manrope-500.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("./fonts/manrope-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 800; font-display: swap;
+    src: url("./fonts/manrope-800.woff2") format("woff2");
+  }
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c10; --bg-2: #0e1116; --panel: #131820; --panel-2: #171d27;
+    --ink: #e8edf5; --ink-2: #97a3b6; --ink-3: #5e6b7d;
+    --line: #232b37; --line-2: #1a212b;
+    --accent: #38bdf8; --accent-dim: #0369a1; --accent-ink: #7dd3fc; --accent-glow: rgba(56,189,248,.12);
+    --accent-on: #082f49; /* 浅色强调底上的文字色 */
+    --warn-bg: #241d0d; --warn-line: #6b5320; --warn-ink: #f0cf8a;
+    --ok: #4ecdc4; --bad: #e0a06a;
+    --radius: 12px; --radius-sm: 7px;
+    /* --mono 末尾那三个中文字体只用来兜中文字形：等宽字体（Consolas /
+       Courier New 等）都不含汉字，缺了兜底中文会掉到系统默认字体（宋体/点阵），
+       观感与页面其余部分明显不一致。回退是逐字形的，数字仍是等宽。 */
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Courier New",
+          "Microsoft YaHei", "PingFang SC", "Noto Sans SC", monospace;
+    --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+            "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.75 var(--sans); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(56,189,248,.07), transparent 70%),
+      radial-gradient(900px 460px at 96% 2%, rgba(92,157,255,.06), transparent 72%),
+      var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--line-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2); }
+
+  .mockbar { background: var(--warn-bg); color: var(--warn-ink); border-bottom: 1px solid var(--warn-line); font-size: 13px; padding: 9px 0; }
+  .mockbar .inner { max-width: 820px; margin: 0 auto; padding: 0 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .mockbar b { white-space: nowrap; }
+
+  header.site { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), transparent); }
+  header.site .inner { max-width: 820px; margin: 0 auto; padding: 26px 24px 22px; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  h1 { font-size: 24px; margin: 14px 0 8px; letter-spacing: -.02em; }
+  .lede { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  nav.links { margin-top: 16px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; }
+
+  main { max-width: 820px; margin: 0 auto; padding: 24px 24px 70px; }
+  section { margin-bottom: 34px; }
+  h2 {
+    font-size: 17px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 10px; font-weight: 660;
+  }
+  h2 .n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+  h3 { font-size: 14.5px; margin: 20px 0 8px; font-weight: 620; color: var(--ink-2); }
+  p { margin: 10px 0; }
+  ul { margin: 10px 0; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: 640; color: var(--ink); }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .card + .card { margin-top: 12px; }
+  .key { background: var(--panel-2); border: 1px solid #2a3a48; border-left: 2px solid var(--accent); border-radius: var(--radius); padding: 16px 18px; font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+  thead th { color: var(--ink-3); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(255,255,255,.015); }
+  td code { white-space: nowrap; }
+
+  .yes, .no, .part { font-size: 12px; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .yes { background: var(--accent-glow); color: var(--accent-ink); }
+  .no { background: rgba(224,160,106,.12); color: var(--bad); }
+  .part { background: rgba(151,163,182,.14); color: var(--ink-2); }
+
+  /* 框图靠等宽对齐（框线是 ASCII 字符），中文由 --mono 末尾的中文字体兜底，
+     所以这里保留等宽。 */
+  .flow { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--ink-2); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; overflow-x: auto; line-height: 1.8; white-space: pre; }
+  .note { font-size: 12px; color: var(--ink-3); margin-top: 12px; padding-left: 17px; position: relative; line-height: 1.65; }
+  .note::before { content: "○"; position: absolute; left: 0; color: var(--accent-dim); font-size: 10px; top: 1px; }
+  .warnbox { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 14px 16px; font-size: 13.5px; }
+  footer.site { border-top: 1px solid var(--line); background: var(--bg-2); }
+  footer.site .inner { max-width: 820px; margin: 0 auto; padding: 22px 24px 40px; font-size: 13px; color: var(--ink-2); }
+  #buildinfo { font-size: 11.5px; color: var(--ink-3); margin-top: 12px; }
+
+  /* ---------- 站点导航条 ---------- */
+    /* 全站唯一的跨页入口，sticky 常驻最顶部，滚到哪都够得着。
+视觉重量刻意压低：它是次要动作（换页），页面的重点是内容本身。
+当前页用强调色 + 下划线标出。 */
+    /* sticky 常驻页面最顶部：它是全站唯一的跨页入口，滚到哪都该够得着。
+       背景必须不透明，否则页面内容会从底下透出来。 */
+    .pagenav {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line); background: var(--bg-2);
+    }
+    .pagenav .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 26px;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .pagenav a {
+      position: relative; display: inline-block;
+      padding: 11px 12px; font-size: 13.5px; color: var(--ink-2);
+      text-decoration: none; border-bottom: 2px solid transparent;
+      transition: color .16s ease, border-color .16s ease;
+    }
+    .pagenav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--line); }
+    .pagenav a:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: -2px; }
+    .pagenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .pagenav a { transition: none; } }
+    @media (max-width: 560px) {
+      .pagenav .inner { padding: 0 18px; gap: 0; }
+      .pagenav a { padding: 10px 9px; font-size: 12.5px; }
+
+  /* ---- 问卷列表页（本页新增，不污染其它页面） ---- */
+  .qlist { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+  .qcard {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .qcard h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+  .qcard h3 .idx { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .qcard p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.65; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span {
+    font-size: 12px; color: var(--ink-3); border: 1px solid var(--line-2);
+    border-radius: 999px; padding: 2px 9px;
+  }
+  .qcard .go { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .qcard a.go-link {
+    display: inline-block; padding: 8px 16px; border-radius: var(--radius-sm);
+    background: var(--accent); color: var(--accent-on); font-weight: 700; text-decoration: none; font-size: 14px;
+  }
+  .qcard a.go-link:hover { filter: brightness(1.08); }
+  .qcard .ver { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .qcard.off { opacity: .55; }
+  .qcard.off a.go-link { pointer-events: none; background: var(--line); color: var(--ink-3); }
+  @media (max-width: 560px) {
+    .qcard { padding: 16px; }
+    .qcard h3 { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<!-- 站点导航条：常驻页面最顶部（sticky），六个页面互相可达。
+     链接一律用「相对路径 + .html」：file:// 双击与 http 访问两种方式下都能用。
+     本页就是「问卷列表」：三份问卷都从这里进。
+     注意：AI 对话版与主动独处版共用 ./ai.html 这一个页面（?survey=solitude 切换），
+     所以这里两条链接指向同一个文件 —— 不是笔误。 -->
+<nav class="pagenav" aria-label="站点导航">
+  <div class="inner">
+    <a href="./surveys.html" aria-current="page">问卷列表</a>
+    <!-- 三份问卷的入口只在「问卷列表」里，导航条不再单独列问卷 -->
+    <a href="./stats.html">三份问卷的数据</a>
+    <a href="./privacy.html">隐私说明</a>
+  </div>
+</nav>
+
+<div class="progress"><i id="progressbar"></i></div>
+
+<header class="site">
+  <div class="inner">
+    <div class="eyebrow"><i></i><span data-brand>妮可问卷</span> · 匿名作答 · 三份问卷</div>
+    <h1>本站一共收三份问卷，互不相同</h1>
+    <p class="lede">三份问卷题目不同、版本不同、计分也各自独立，<b>任选一份就行</b>，不必三份都答。
+      每份都是匿名、都可以随时退出、每道题都可以选「这题我不想回答」。</p>
+  </div>
+</header>
+
+<main id="app">
+  <section class="sec" id="pick">
+    <h2><span class="n">①</span>挑一份开始</h2>
+    <p class="desc">点「开始填写」即可。填写过程中答案会自动存在你自己的浏览器里，刷新不丢（关闭页面也会留草稿，下次可恢复）。</p>
+    <div class="qlist">
+      <div class="qcard" data-survey="romance">
+        <h3><span class="idx">①</span>科大恋爱观念调查</h3>
+        <div class="chips">
+          <span>41 题</span><span>7 章</span><span>约 6–8 分钟</span>
+          <span>版本 2026S1</span>
+        </div>
+        <p>约 40 道题，预计 6–8 分钟完成。全部匿名，可随时退出。</p>
+        <p>最全的一份。除了择偶偏好、相处方式，还有开放题（可选，不填也能交）。</p>
+        <div class="go">
+          <a class="go-link" href="./survey.html">开始填写</a>
+          <span class="ver">全程匿名 · 可以随时退出 · 每道题都能选「这题我不想回答」</span>
+        </div>
+      </div>
+      <div class="qcard" data-survey="ai">
+        <h3><span class="idx">②</span>从工具到对话者：大学生对 AI 陪伴的定位差异及其情感反应</h3>
+        <div class="chips">
+          <span>19 题</span><span>6 章</span><span>约 2–3 分钟</span>
+          <span>版本 2026B2</span>
+        </div>
+        <p>共 19 道题，预计 2–3 分钟完成。全部匿名，可随时退出。题目以 AI 对话中的情节呈现，作答本身就是研究的一部分。</p>
+        <p>六章一条线：从图书馆塞上耳机，到熄灯以后天快亮。13 道情境反应题（五档选项按程度递进），另有 2 道可选开放题。可选三种称呼皮肤。</p>
+        <div class="go">
+          <a class="go-link" href="./ai.html">开始填写</a>
+          <span class="ver">全程匿名 · 可以随时退出 · 每道题都能选「这题我不想回答」</span>
+        </div>
+      </div>
+      <div class="qcard" data-survey="solitude">
+        <h3><span class="idx">③</span>「一个人也没关系」吗：大学生主动独处与被动孤立的关系调查</h3>
+        <div class="chips">
+          <span>23 题</span><span>6 章</span><span>约 5–8 分钟</span>
+          <span>版本 2026A1</span>
+        </div>
+        <p>共 23 道题，预计 5–8 分钟完成。全部匿名，可随时退出。</p>
+        <p>问「一个人待着」和「被动被落下」的区别：独处是选择还是处境，以及它和孤独感的关系。</p>
+        <div class="go">
+          <a class="go-link" href="./ai.html?survey=solitude">开始填写</a>
+          <span class="ver">全程匿名 · 可以随时退出 · 每道题都能选「这题我不想回答」</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="notes">
+    <h2><span class="n">②</span>三份是怎么分开的</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><b>答案不会混在一起。</b>每份问卷有自己的版本号（恋爱版 <code>2026S1</code>、AI 对话版 <code>2026B2</code>、主动独处版 <code>2026A1</code>），服务端按版本号分开落库与统计，「第 N 位参与者」也是各自数各自的。</li>
+        <li><b>同一设备一小时内最多提交几份</b>（防灌水），一两份完全够用。</li>
+        <li><b>数据只以聚合形式公开</b>：样本量不够的分组不会展示。完整说明见 <a href="./privacy.html">隐私说明</a>。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="inner">
+    <p>反悔或想撤回作答：见 <a href="./privacy.html">隐私说明</a> 里的联系邮箱。</p>
+    <p style="margin:14px 0 0;font-size:13px">
+      <a href="./survey.html">恋爱版</a> ·
+      <a href="./ai.html">AI 对话版</a> ·
+      <a href="./ai.html?survey=solitude">主动独处版</a> ·
+      <a href="./stats.html">三份问卷的数据</a> ·
+      <a href="./privacy.html">隐私说明</a>
+    </p>
+  </div>
+  <div class="inner" style="margin-top:10px"><p style="margin:0;font-size:13px"><a href="./admin.html">管理面板</a></p></div>
+</footer>
+
+<script src="./survey-config.js"></script>
+<script>
+'use strict';
+// 本页唯一的行为：确认三份问卷现在是否开放（服务端 410 = 暂未开放），
+// 把不可用的那张卡标灰并改成「暂未开放」，免得点了才发现打不开。
+// 用传统脚本 + 短超时：file:// 打开时接口必被拦，这时什么都不做，卡片照常显示。
+(function () {
+  var CONFIG = window.SURVEY_CONFIG || window.CONFIG || {};
+  var API = {
+    romance: '/api/questionnaire',
+    ai: '/api/questionnaire/aigal',
+    solitude: '/api/questionnaire/solitude',
+  };
+  var selfcheck = document.createElement('p');
+  selfcheck.className = 'note';
+  selfcheck.style.marginTop = '12px';
+  selfcheck.textContent = '正在确认各问卷开放状态…';
+  var host = document.getElementById('pick');
+  if (host) host.appendChild(selfcheck);
+
+  var keys = Object.keys(API);
+  var done = 0;
+  var closed = 0;
+  keys.forEach(function (key) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, (CONFIG.requestTimeoutMs || 6000)) : null;
+    fetch((CONFIG.apiBase || '') + API[key], ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (res) { return res.json().catch(function () { return null; }); })
+      .then(function (body) {
+        var err = (body && body.error) || body || {};
+        if (body && body.ok === false && err.code === 'SURVEY_DISABLED') markClosed(key);
+      })
+      .catch(function () { /* 接口不可达（file:// 或服务没开）：不标灰，页面照样能看 */ })
+      .then(finish);
+  });
+
+  function markClosed(key) {
+    closed += 1;
+    var card = document.querySelector('.qcard[data-survey="' + key + '"]');
+    if (!card) return;
+    card.className += ' off';
+    var link = card.querySelector('a.go-link');
+    if (link) { link.textContent = '暂未开放'; link.removeAttribute('href'); }
+  }
+
+  function finish() {
+    done += 1;
+    if (done < keys.length) return;
+    selfcheck.textContent = closed
+      ? ('有 ' + closed + ' 份问卷暂时没开放（已标灰），其余可以正常填。')
+      : '三份问卷现在都可以填。';
+  }
+
+  // 兜底：任何脚本异常都不该把整页卡在「正在确认」上
+  window.setTimeout(function () {
+    if (selfcheck && /正在确认/.test(selfcheck.textContent)) selfcheck.textContent = '';
+  }, 8000);
+})();
+</script>
+</body>
+</html>
