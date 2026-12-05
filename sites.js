@@ -11,7 +11,7 @@ window.SITES = [
     color: '#4c8dff',
     desc: '归档与整理相关的东西',
     entries: [
-      { title: '问卷', desc: '填一下问卷（临时地址，可能会变）', href: 'survey/ai.html?api=https%3A%2F%2Flegacy-difference-installed-fighter.trycloudflare.com' }
+      { title: '问卷', desc: '填一下问卷', href: 'survey/ai.html' }
     ]
   },
   {
