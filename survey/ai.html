@@ -368,7 +368,7 @@ body[data-mode="gal"] section.sec { margin-bottom: 44px; }
 <!-- 配置必须用「传统脚本」加载：file:// 下浏览器不允许加载 ES 模块，
      module 脚本 + import 会直接被 CORS 拦掉（实测报错见 survey-config.js 顶部）。 -->
 <script src="./survey-config.js"></script>
-<script src="./static-mode.js"></script>
+<script src="./static-mode.js?v=3"></script>
 <script>
 'use strict';
 // 传统脚本没有模块作用域，这里用 IIFE 圈住，避免污染全局
