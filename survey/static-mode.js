@@ -121,6 +121,17 @@
     if (parsed.pathname === '/api/survey/start') {
       return jsonResponse({ ok: true, data: { startToken: 'static-mode' } });
     }
+    if (parsed.pathname === '/api/stats/overview') {
+      var ov = await realFetch('./stats-data/overview.json', { cache: 'no-store' });
+      if (!ov.ok) return jsonResponse({ ok: false, error: { message: '统计数据还没生成' } }, 503);
+      return jsonResponse(await ov.json());
+    }
+    if (parsed.pathname === '/api/stats/by-version') {
+      var ver = parsed.searchParams.get('version') || '';
+      var vr = await realFetch('./stats-data/version-' + encodeURIComponent(ver) + '.json', { cache: 'no-store' });
+      if (!vr.ok) return jsonResponse({ ok: false, error: { message: '这个版本还没有统计数据：' + ver } }, 404);
+      return jsonResponse(await vr.json());
+    }
     if (parsed.pathname.indexOf('/api/survey/submissions/') === 0) {
       if ((init && init.method || 'GET').toUpperCase() !== 'POST') {
         return jsonResponse({ ok: false, error: { message: '方法不允许' } }, 405);
