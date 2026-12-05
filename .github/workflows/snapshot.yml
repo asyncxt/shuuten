@@ -1,0 +1,33 @@
+name: snapshot
+
+# 每次 main 有改动，就给这次提交打一个时间戳标签。
+# 目的不是备份"改动前"（git 本身有历史），而是防住最坏的情况：
+# 有人 force push / 重写历史 / 删分支，标签还在，内容就能捞回来。
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 打标签
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          TS=$(date -u +%Y%m%d-%H%M%S)
+          SHORT=${SHA:0:7}
+          TAG="snap-${TS}-${SHORT}"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "标签已存在：$TAG"
+            exit 0
+          fi
+          git tag "$TAG" "$SHA"
+          git push origin "$TAG"
+          echo "已打标签：$TAG"
