@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -104,8 +104,9 @@
   </div>
 </div>
 
+<script src="./supabase.js"></script>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+const createClient = window.supabase.createClient
 
 /* ====== 只改这三行 ====== */
 const SUPABASE_URL = 'https://uoundrhzlqdsgslrfnks.supabase.co'
