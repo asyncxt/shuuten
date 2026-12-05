@@ -1,0 +1,1031 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计预览 · 妮可问卷 NekoQuestions</title>
+  <!-- 2026-12-03 白天/夜间模式：theme.js 先设 data-theme 再渲染，避免闪一下深色 -->
+  <link rel="stylesheet" href="./theme.css">
+  <script src="./theme.js"></script>
+<style>
+  /* =====================================================================
+     设计约束（写在最前面，避免以后越改越花）：
+     1. 不引外部字体 / 图标 / 框架，保持 file:// 双击可用、离线可用。
+        科技感靠版式（大字 + 等宽数字 + 细线 + 留白）实现，不靠图片和动效。
+        Manrope 是例外但也不破例：字体文件已下载到 public/fonts/ 自托管，
+        不走 CDN，所以离线和 file:// 下同样有效（见下面的字体声明）。
+     2. 颜色只做两件事：区分数据系列 + 标明状态。不做装饰性渐变。
+        主色采用参考站 ti.u5tc.cn 的天蓝色阶（浅色端实为 Tailwind sky 系列）：
+        主色 #38bdf8、深色端 #0369a1、浅色端 #7dd3fc。
+     3. 数字一律用等宽字形，避免位数变化时跳动（表格里对齐也靠它）。
+     4. 全站统一字体栈：Manrope 打头（只含拉丁字形），中文回退到系统无衬线。
+        字体文件来源与许可见 apps/web/public/fonts/（Manrope, OFL-1.1）。
+     ===================================================================== */
+  /* 自托管字体。只含拉丁字形（约 14KB/字重，合计 55KB），中文由回退链承担，
+     所以中文不会因为引这个字体而变慢。font-display:swap 保证字体没就绪时
+     先用回退字体显示，不出现空白。 */
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("./fonts/manrope-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("./fonts/manrope-500.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("./fonts/manrope-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 800; font-display: swap;
+    src: url("./fonts/manrope-800.woff2") format("woff2");
+  }
+  :root {
+    color-scheme: dark;
+
+    --bg: #0a0c10;
+    --bg-2: #0e1116;
+    --panel: #131820;
+    --panel-2: #171d27;
+    --ink: #e8edf5;
+    --ink-2: #97a3b6;
+    --ink-3: #5e6b7d;
+    --line: #232b37;
+    --line-2: #1a212b;
+
+    --accent: #38bdf8;
+    --accent-dim: #0369a1;
+    --accent-ink: #7dd3fc;
+    --accent-glow: rgba(56, 189, 248, .12);
+    /* 浅色强调底上的文字色。原来是青绿主题的 #05201d（深青黑），
+       换成天蓝后对应深天蓝，对比度约 9:1。 */
+    --accent-on: #082f49;
+
+    --female: #f06aa8;
+    --male: #5c9dff;
+    --warn-bg: #241d0d;
+    --warn-line: #6b5320;
+    --warn-ink: #f0cf8a;
+
+    --radius: 12px;
+    --radius-sm: 7px;
+    /* 顶部 sticky 动作条的高度 + 一点余量。锚点落点和 scrollIntoView 都用它避让，
+       也用于目录自身的 sticky 位置，所以只在「动作条高度变了」时改这一个值。
+       动作条实测约 55px（10+10 内边距 + 35px 按钮）。反馈说之前 74px 落点上方
+       留白太多，所以收到 60px：刚好在动作条下沿再留一点，标题不被压住，
+       也不空一大块。若还想微调，改这里 + JS 里的 STICKY_OFFSET（必须同值，
+       verify-scroll.mjs 会核对两者是否一致）。 */
+    --sticky-offset: 60px;
+    /* --mono 末尾那三个中文字体只用来兜中文字形：等宽字体（Consolas /
+       Courier New 等）都不含汉字，缺了兜底中文会掉到系统默认字体（宋体/点阵），
+       观感与页面其余部分明显不一致。回退是逐字形的，数字仍是等宽。 */
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Courier New",
+          "Microsoft YaHei", "PingFang SC", "Noto Sans SC", monospace;
+    --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+            "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+
+  /* 滚动跳转走浏览器原生能力：点击目录用 scrollIntoView({behavior:'smooth'})，
+     不自己写 requestAnimationFrame 缓动。之前自研缓动反复出问题（CSS
+     scroll-behavior 劫持 scrollTo、动画自身的 scroll 事件误取消动画、
+     长页面回流导致落点偏移），原生实现这三个坑一个都不存在。
+     速度和缓动曲线由浏览器决定，也不再需要「头尾慢、中间快」那种手工调参。 */
+
+  /* 顶部动作条是 sticky 的，锚点落点必须避开它，否则标题会被压在条下面。
+     两边都写：scroll-padding-top 给容器，scroll-margin-top 给各 section ——
+     不同浏览器在「锚点跳转 / scrollIntoView」两种路径上认的变量不一样。 */
+  html { scroll-padding-top: var(--sticky-offset); }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(56, 189, 248, .07), transparent 70%),
+      radial-gradient(900px 460px at 96% 2%, rgba(92, 157, 255, .06), transparent 72%),
+      var(--bg);
+    color: var(--ink);
+    font: 15px/1.75 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--line-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2); }
+  small { color: var(--ink-3); }
+  b, strong { font-weight: 640; color: var(--ink); }
+
+  /* ---------- 数字的字形 ----------
+     数字**不再用等宽字体**。等宽（Consolas 一类）在这个深色版面上显小、显细，
+     小数点两侧的空隙也把「3.42」这种数字拆得很松。
+     改用页面正文字体 Manrope 的 800 字重：更大、更实、更像一份报告的读数。
+     仍保留 tabular-nums，位数变化时不会左右抖动 —— 等宽带来的对齐好处不丢。
+
+     字体是写在各自规则里的（.kpi .v / .finding .v / td.n / .row .val /
+     .statline b），**没有**抽成一条公共规则：那样写会被后面同优先级的选择器
+     覆盖掉（.row .val、.statline b 都在更后面），字号生效但字体不生效 ——
+     这个坑已经踩过一次，排查起来很费劲，所以宁可重复几遍。
+     标题前的编号（h2 .n、nav.toc .n）也一并改成正文字体：它们和标题紧挨着，
+     留着等宽会显得是另一套字。字距同时从 .1em 收到 .04em —— 那个宽字距是
+     给等宽调的，换成比例字体会显得散开。 */
+  /* ---------- 站点导航条 ---------- */
+  /* 全站唯一的跨页入口，sticky 常驻最顶部，滚到哪都够得着。
+     视觉重量刻意压低：它是次要动作（换页），页面的重点是数据本身。
+     当前页用强调色 + 下划线标出。 */
+  /* sticky 常驻页面最顶部：它是全站唯一的跨页入口，滚到哪都该够得着。
+     背景必须不透明，否则页面内容会从底下透出来。 */
+  .pagenav {
+    position: sticky; top: 0; z-index: 30;
+    border-bottom: 1px solid var(--line); background: var(--bg-2);
+  }
+  .pagenav .inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 26px;
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  }
+  .pagenav a {
+    position: relative; display: inline-block;
+    padding: 11px 12px; font-size: 13.5px; color: var(--ink-2);
+    text-decoration: none; border-bottom: 2px solid transparent;
+    transition: color .16s ease, border-color .16s ease;
+  }
+  .pagenav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--line); }
+  .pagenav a:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: -2px; }
+  .pagenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .pagenav a { transition: none; } }
+  @media (max-width: 560px) {
+    .pagenav .inner { padding: 0 18px; gap: 0; }
+    .pagenav a { padding: 10px 9px; font-size: 12.5px; }
+  }
+
+  /* ---------- 顶部 sticky 动作条 ---------- */
+  /* 整页最重要的动作是「去填问卷」，所以放在最顶端并且 sticky 常驻。
+     只用强调色给这一个按钮，避免页面上出现第二个同等重量的视觉焦点。 */
+  .actionbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(10, 12, 16, .9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .actionbar .inner {
+    max-width: 1200px; margin: 0 auto; padding: 10px 26px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .actionbar .cta-note {
+    margin-right: auto; color: var(--ink-3); font-size: 12.5px;
+  }
+  .actionbar .cta {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--accent); color: var(--accent-on); font-weight: 650; font-size: 14px;
+    padding: 8px 18px; border-radius: 999px; white-space: nowrap;
+    text-decoration: none; box-shadow: 0 0 24px rgba(56, 189, 248, .18);
+    transition: background-color .18s ease, transform .18s ease;
+  }
+  .actionbar .cta:hover { background: var(--accent-ink); text-decoration: none; transform: translateY(-1px); }
+  @media (prefers-reduced-motion: reduce) { .actionbar .cta { transition: none; } }
+  @media (max-width: 560px) {
+    .actionbar .cta-note { font-size: 11.5px; line-height: 1.35; }
+    .actionbar .inner { padding: 9px 18px; }
+  }
+
+  /* ---------- 演示数据警示条 ---------- */
+  .mockbar { background: var(--warn-bg); color: var(--warn-ink); border-bottom: 1px solid var(--warn-line); font-size: 13px; padding: 9px 0; }
+  .mockbar .inner { max-width: 1200px; margin: 0 auto; padding: 0 26px; display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+  .mockbar b { color: var(--warn-ink); white-space: nowrap; }
+  .mockbar code { background: rgba(240, 207, 138, .1); color: inherit; }
+
+  /* ---------- 页头 ---------- */
+  header.site { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), transparent); }
+  header.site .inner { max-width: 1200px; margin: 0 auto; padding: 34px 26px 26px; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  h1 { font-size: clamp(23px, 3.2vw, 32px); line-height: 1.3; margin: 16px 0 10px; letter-spacing: -.022em; font-weight: 700; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { margin: 0; color: var(--ink-2); max-width: 64ch; font-size: 15px; }
+  .meta { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 7px; }
+  .meta li {
+    font-size: 12px; color: var(--ink-2);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px;
+  }
+  .meta li b { color: var(--accent-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .spark { display: block; margin-top: 20px; width: 100%; height: 34px; }
+
+  /* ---------- 布局 ---------- */
+  .shell { max-width: 1200px; margin: 0 auto; padding: 30px 26px 72px; display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 40px; }
+  @media (max-width: 940px) { .shell { grid-template-columns: 1fr; gap: 22px; padding-top: 22px; } }
+
+  /* 目录：可点击，点击后平滑滚到对应分区；当前所在分区会高亮。
+     写法是 <a href="#id">，所以 JS 没跑起来时它退化成普通锚点跳转 —— 仍然可用。
+     sticky 时避让高度要和分区落点用同一个 --sticky-offset：否则往下滚之后
+     目录会被顶部动作条盖住，上面几项既看不见也点不到。 */
+  nav.toc { position: sticky; top: var(--sticky-offset); align-self: start; font-size: 13px; }
+  @media (max-width: 940px) { nav.toc { position: static; } }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+  @media (max-width: 940px) { nav.toc ol { flex-direction: row; flex-wrap: wrap; gap: 2px 10px; } }
+  nav.toc li { display: block; }
+  nav.toc a {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 5px 10px; border-radius: var(--radius-sm);
+    color: var(--ink-3); line-height: 1.45;
+    border-left: 2px solid transparent; text-decoration: none;
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+  }
+  @media (max-width: 940px) { nav.toc a { border-left: 0; padding: 4px 8px; } }
+  nav.toc a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
+  nav.toc a:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: 1px; }
+  /* 当前分区：用强调色 + 左侧色条标记，不靠加粗（加粗会让整列宽度抖动） */
+  nav.toc a.is-active {
+    color: var(--accent); background: var(--accent-glow);
+    border-left-color: var(--accent);
+  }
+  nav.toc a.is-active .n { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { nav.toc a { transition: none; } }
+  nav.toc .n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 700; color: var(--ink-3); margin-right: 0; }
+  nav.toc .t { min-width: 0; }
+
+  main { min-width: 0; }
+  section { margin-bottom: 46px; scroll-margin-top: var(--sticky-offset); }
+
+  /* 核心发现放在最前：这是整个页面的结论区，视觉权重最高 */
+  section#findings { margin-bottom: 52px; }
+  section#findings h2 { border-bottom-color: var(--accent-dim); }
+
+  h2 {
+    font-size: 18px; font-weight: 660; letter-spacing: -.01em; margin: 0 0 8px;
+    padding-bottom: 11px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 11px;
+  }
+  h2 .n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+  h2 .hint { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--ink-3); font-family: var(--mono); }
+  h3 { font-size: 15px; margin: 28px 0 8px; font-weight: 640; }
+  h4 { font-size: 13.5px; margin: 22px 0 6px; font-weight: 620; color: var(--ink-2); letter-spacing: .01em; }
+  section > p { color: var(--ink-2); margin: 10px 0 16px; max-width: 76ch; font-size: 14.5px; }
+
+  /* ---------- 核心发现（页面的重点区域） ---------- */
+  .findings { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 720px) { .findings { grid-template-columns: 1fr; } }
+  .finding {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 17px 19px 16px; overflow: hidden;
+  }
+  .finding::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .finding.accent { background: var(--panel-2); border-color: #2a3a48; }
+  .finding.accent::before { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  /* 核心发现：整页最重的数字，字号和字重都拉到最大（参考站那种「读数感」） */
+  .finding .v { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 42px; line-height: 1; font-weight: 800; letter-spacing: -.035em; color: var(--ink); }
+  .finding.accent .v { color: var(--accent-ink); }
+  .finding .v u { text-decoration: none; font-size: 14px; font-weight: 500; color: var(--ink-3); margin-left: 6px; letter-spacing: 0; }
+  .finding .l { margin-top: 9px; font-size: 14px; font-weight: 560; color: var(--ink); }
+  .finding .d { margin-top: 5px; font-size: 12.5px; color: var(--ink-3); line-height: 1.6; }
+
+  /* ---------- 卡片与网格 ---------- */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  .card + .card { margin-top: 12px; }
+  .grid { display: grid; gap: 12px; }
+  .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+  /* ---------- 指标卡 ---------- */
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 17px; }
+  .kpi .v { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.035em; color: var(--ink); }
+  .kpi .k { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+  .kpi .d { font-size: 12px; color: var(--ink-2); margin-top: 8px; line-height: 1.55; }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-2); }
+  thead th { color: var(--ink-3); font-weight: 600; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody tr:hover { background: rgba(255, 255, 255, .015); }
+  td.n, th.n { text-align: right; }
+  td.n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; }
+  td.n b { color: var(--accent-ink); }
+  .minibar { display: inline-block; vertical-align: middle; width: 68px; height: 6px; background: var(--line-2); border-radius: 3px; overflow: hidden; margin-right: 9px; }
+  .minibar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; opacity: .85; }
+
+  /* ---------- 分布条 ---------- */
+  .q { padding: 16px 0; border-top: 1px solid var(--line-2); }
+  .q:first-of-type { border-top: 0; }
+  .q-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .q-stem { font-weight: 580; font-size: 14.5px; }
+  .q-meta { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+  .q-hint { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+  .rows { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: grid; grid-template-columns: minmax(88px, 148px) minmax(0, 1fr) 108px; gap: 12px; align-items: center; font-size: 13px; }
+  .row .lab { color: var(--ink-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track { background: var(--line-2); border-radius: 3px; height: 14px; overflow: hidden; }
+  .track i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: 3px; transition: width .5s cubic-bezier(.22,.61,.36,1); }
+  .row .val { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; font-weight: 700; text-align: right; }
+  .row.multi .track i { background: var(--line); background-image: linear-gradient(90deg, rgba(56,189,248,.28), rgba(56,189,248,.5)); }
+  @media (max-width: 560px) { .row { grid-template-columns: 92px minmax(0, 1fr) 84px; gap: 8px; font-size: 12.5px; } }
+
+  /* 量表五档堆叠条 */
+  .stack { display: flex; height: 24px; border-radius: var(--radius-sm); overflow: hidden; margin-top: 12px; border: 1px solid var(--line); }
+  .stack > span { display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--accent-on); font-weight: 800; min-width: 0; }
+  .axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin-top: 6px; }
+  .statline { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); margin-top: 10px; align-items: baseline; }
+  .statline b { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 800; font-size: 15px; }
+
+  /* ---------- 雷达图 ---------- */
+  .radar-wrap { display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 28px; align-items: center; }
+  @media (max-width: 800px) { .radar-wrap { grid-template-columns: 1fr; } }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; margin-bottom: 4px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 14px; height: 2px; display: inline-block; }
+  /* 雷达图里的标签是中文（维度简称），所以不能用等宽：等宽字体没有汉字，
+     会掉到系统默认中文字体上，和页面其余部分不是一套。 */
+  svg text { font-family: var(--sans); }
+
+  /* ---------- 徽标 ---------- */
+  .badge { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-3); }
+  .badge.ok { border-color: var(--accent-dim); color: var(--accent-ink); background: var(--accent-glow); }
+
+  /* ---------- 观点墙 ---------- */
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .post { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .post p { margin: 0 0 11px; font-size: 14px; }
+  .post .foot { font-size: 11.5px; color: var(--ink-3); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .tag { background: var(--accent-glow); color: var(--accent-ink); border-radius: 999px; padding: 1px 8px; }
+
+  /* ---------- 说明 / 页脚 ---------- */
+  .note { font-size: 12px; color: var(--ink-3); margin-top: 12px; padding-left: 17px; position: relative; line-height: 1.65; }
+  .note::before { content: "○"; position: absolute; left: 0; color: var(--accent-dim); font-size: 10px; top: 1px; }
+  footer.site { border-top: 1px solid var(--line); background: var(--bg-2); }
+  footer.site .inner { max-width: 1200px; margin: 0 auto; padding: 30px 26px 52px; }
+  footer.site h2 { font-size: 14.5px; border: 0; padding: 0; margin: 0 0 10px; }
+  footer.site h2:not(:first-child) { margin-top: 26px; }
+  footer.site ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; max-width: 84ch; }
+  footer.site li { margin-bottom: 5px; }
+  #buildinfo { font-size: 11.5px; color: var(--ink-3); margin: 28px 0 0; }
+  .err { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 18px 20px; }
+
+  /* ---------- 打印 ---------- */
+  @media print {
+    body { background: #fff; color: #111; }
+    /* 导航条在纸上是死链，一并去掉 */
+    nav.toc, .pagenav, .mockbar, .spark { display: none; }
+    .shell { display: block; padding: 0; }
+    .finding, .card, .kpi, .post { border-color: #ccc; background: #fff; }
+    /* 强调色在深色底上才亮。纸是白的，所以这里把强调色整组换成深色，
+       否则 --accent-ink（#7dd3fc 浅天蓝）在白纸上几乎看不见。
+       换变量而不是逐个覆盖选择器：所有用到这些变量的地方一起跟上。 */
+    :root {
+      --accent: #075985;
+      --accent-dim: #0c4a6e;
+      --accent-ink: #075985;
+      --accent-glow: rgba(7, 89, 133, .08);
+      --accent-on: #f0f9ff; /* 打印时强调色是深色，文字反过来用浅色 */
+      --ink-3: #6b7280;
+      --ink-2: #374151;
+    }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 站点导航条：常驻页面最顶部（sticky），是全站唯一的跨页入口。
+     顶部原来的「行动条」已删除 —— 它和这里的「填写问卷」重复，
+     两条横条叠在一起视觉上也啰嗦，现在只留这一条。
+     链接一律用「相对路径 + .html」：file:// 双击与 http 访问两种方式下都能用。
+     当前页标 aria-current="page"，样式上给一条下划线，便于确认自己在哪一页。 -->
+<nav class="pagenav" aria-label="站点导航">
+  <div class="inner">
+    <a href="./surveys.html">问卷列表</a>
+    <!-- 三份问卷的入口只在「问卷列表」里，导航条不再单独列问卷 -->
+    <a href="./stats.html">三份问卷的数据</a>
+    <a href="./privacy.html">隐私说明</a>
+  </div>
+</nav>
+
+<div class="mockbar" id="mockbar">
+  <div class="inner">
+    <b>⚠ 模拟数据</b>
+    <span>本页 300 份作答全部由脚本生成（<code>scripts/mock/generate.mjs</code>），不是真实问卷结果。页面结构、统计口径与「样本说明」规则是真实的，数字不是。</span>
+  </div>
+</div>
+<script>
+// 2026-11-28：首页只是设计预览（数字由脚本生成）。服务端能连上、库里有真实提交时，
+// 直接换到真实看板，避免有人把预览数字当成结果。
+// 想留在这页看设计：地址后面加 ?preview=1；纯 file:// 打开或服务没起时也不会跳。
+(function () {
+  'use strict';
+  if (new URLSearchParams(location.search).get('preview') === '1') return;
+  if (!/^https?:$/.test(location.protocol)) return;
+  fetch('/api/health', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var d = j && j.ok ? j.data : null;
+      if (d && d.db && Number(d.submissions) > 0) location.replace('./stats.html');
+    })
+    .catch(function () { /* 连不上就留在预览页 */ });
+})();
+</script>
+
+<header class="site">
+  <div class="inner">
+    <div class="eyebrow"><i></i><span data-brand>—</span></div>
+    <h1>三份匿名问卷，一份一份来</h1>
+    <p class="lede">这一页是界面设计预览，数字由脚本生成。真实的填答与统计在「问卷列表」和「三份问卷的数据」两页；三份问卷题目不同、各自独立计数，不合并统计。</p>
+    <ul class="meta" id="meta"></ul>
+    <svg class="spark" id="spark" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<!-- 三份问卷的入口（2026-11-26 加到看板顶部）。
+     看板本身是「设计预览」，默认跑 mock 数据（见 run-public.ps1 的提示：home 页不要分享），
+     所以它不适合承担发问卷的角色；这里只放一条极简入口，真正的选择与说明在 ./surveys.html。
+     内联样式是有意的：这一条不该依赖看板页自己的组件样式，免得哪天看板改版把它带崩。 -->
+<section class="sec" id="surveys-entry" style="max-width:760px;margin:22px auto 0;padding:0 24px">
+  <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px">
+    <b style="font-size:15px">本站一共收三份问卷，互不相同</b>
+    <p style="margin:8px 0 0;color:var(--ink-2);font-size:14px;line-height:1.7">
+      恋爱版 <span style="color:var(--ink-3)">41 题 · 约 6–8 分钟</span> ·
+      AI 对话版（galgame 版）<span style="color:var(--ink-3)">17 题 · 4–6 分钟</span> ·
+      主动独处版 <span style="color:var(--ink-3)">23 题 · 5–8 分钟</span>。
+      三份各自独立计分，任选一份就行。
+    </p>
+    <p style="margin:10px 0 0;font-size:14px">
+      <a href="./surveys.html" style="color:var(--accent);font-weight:700;text-decoration:none">打开问卷列表 →</a>
+      <span style="color:var(--ink-3);font-size:13px">（本页是设计预览，数字不是真实结果）</span>
+    </p>
+  </div>
+</section>
+
+<div class="shell">
+  <!-- 目录：点击平滑滚到对应分区，滚动时高亮当前分区。
+      这里用真的 <a href="#id">，所以即使脚本没执行（或被禁），点击依然能跳转，
+       只是没有平滑动画和高亮。id 必须和各 section 上的一致 ——
+       scripts/verify-scroll.mjs 会逐个核对，写错会在测试里直接报出来。 -->
+  <nav class="toc" aria-label="本页目录">
+    <ol>
+      <li><a href="#findings"><span class="n">00</span><span class="t">核心发现</span></a></li>
+      <li><a href="#sample"><span class="n">01</span><span class="t">样本构成</span></a></li>
+      <li><a href="#dimensions"><span class="n">02</span><span class="t">六个维度</span></a></li>
+      <li><a href="#preference"><span class="n">03</span><span class="t">择偶偏好</span></a></li>
+      <li><a href="#attitude"><span class="n">04</span><span class="t">观念与态度</span></a></li>
+      <li><a href="#ustc"><span class="n">05</span><span class="t">科大特有场景</span></a></li>
+      <li><a href="#diff"><span class="n">06</span><span class="t">性别差异</span></a></li>
+      <li><a href="#grade"><span class="n">07</span><span class="t">年级趋势</span></a></li>
+      <li><a href="#wall"><span class="n">08</span><span class="t">观点墙</span></a></li>
+      <li><a href="#todo"><span class="n">09</span><span class="t">这一版还没有的部分</span></a></li>
+    </ol>
+  </nav>
+  <main id="app">正在加载数据…</main>
+</div>
+
+<footer class="site">
+  <div class="inner">
+    <h2>数据使用与解读规则</h2>
+    <ul>
+      <li>所有图表必须带样本量。样本量不足的图表<b>不展示</b>，而不是标注一个低可信度的数字。</li>
+      <li>样本说明固定展示在图旁，不写进图表内部 —— 图被截图后说明不能跟着丢。</li>
+      <li>「不愿回答」单独展示，不与缺失值混同，否则会掩盖敏感题的失真。</li>
+      <li>禁止因果化解读。本页只能说明「本样本中的分布」，不能推出「科大人普遍认为」。</li>
+      <li>自填问卷存在自选择偏差：愿意填的人本身就不随机。</li>
+    </ul>
+    <h2>隐私边界（正式版承诺）</h2>
+    <ul>
+      <li>不收集学号、姓名、手机号、邮箱、精确生日、精确院系等任何可识别个人信息。</li>
+      <li>不记录 IP 原文；仅以不可逆哈希用于限流，且不出现在任何公开页面。</li>
+      <li>开放题默认不公开，需显式同意并通过人工审核后才会展示。</li>
+      <li>完整说明见 <a href="./privacy.html">隐私说明</a>，其中也写明了我们<b>做不到</b>的部分。</li>
+    </ul>
+    <p id="buildinfo"></p>
+    <p style="margin:14px 0 0;font-size:13px">
+      <a href="./survey.html">填写问卷</a> ·
+      <a href="./privacy.html">隐私说明</a> ·
+      <a href="./404.html">想看 404 长什么样？这里有一个免费的</a>
+    </p>
+  </div>
+  <div class="inner" style="margin-top:10px"><p style="margin:0;font-size:13px"><a href="./admin.html">管理面板</a></p></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.getElementById('app');
+  var metaHost = document.getElementById('meta');
+  var DATA = null;
+  var useJson = /[?&]source=json/.test(location.search);
+
+  // ---- 工具 ---------------------------------------------------------------
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pct(x, d) { return (x * 100).toFixed(d == null ? 1 : d) + '%'; }
+  function n2(x) { return Number(x).toFixed(2); }
+  function idx(list, key, val) {
+    for (var i = 0; i < list.length; i++) if (list[i][key] === val) return list[i];
+    return null;
+  }
+  function byCode(code) { return idx(DATA.distributions, 'questionCode', code); }
+
+  // 量表五档配色：不同意 → 同意（暗色模式下也保持可读的中间调）
+  // 最后一档用主色天蓝，和页面强调色统一。
+  var SCALE_COLORS = ['#b8574a', '#d39877', '#b9bfc6', '#6ba69d', '#0ea5e9'];
+
+  // 雷达图三条线 + 图例。图例的色块是内联 style，图和图例分别写颜色很容易改漏一处
+  // （换主色时就漏过一次 #0d6e66），所以定义在一处、两边都从这里取。
+  var RADAR_SERIES = [
+    { key: 'all', label: '总体', color: SCALE_COLORS[4] },
+    { key: 'female', label: '女性填写者', color: '#c2437a' },
+    { key: 'male', label: '男性填写者', color: '#2f6cb5' }
+  ];
+
+  function rowBar(ratio, extra) {
+    var w = Math.max(0.6, ratio * 100);
+    return '<div class="track"><i style="width:' + w.toFixed(2) + '%"></i></div>' +
+      '<div class="val">' + pct(ratio) + (extra ? ' · ' + extra : '') + '</div>';
+  }
+
+  // ---- 单题 ---------------------------------------------------------------
+  function questionBlock(code) {
+    var d = byCode(code);
+    if (!d) return '';
+    var metaTxt = 'n=' + d.n +
+      (d.preferNotToSayCount ? ' · 不愿回答 ' + d.preferNotToSayCount : '') +
+      (d.skippedCount ? ' · 未答 ' + d.skippedCount : '');
+
+    var out = '<div class="q"><div class="q-head"><div class="q-stem">' + esc(d.stem) + '</div>' +
+      '<div class="q-meta">' + metaTxt + '</div></div>';
+    if (d.hint) out += '<div class="q-hint">' + esc(d.hint) + '</div>';
+
+    if (d.type === 'likert') {
+      var b = d.buckets.slice().sort(function (x, y) { return Number(x.key) - Number(y.key); });
+      var total = b.reduce(function (s, x) { return s + x.count; }, 0) || 1;
+      out += '<div class="stack">' + b.map(function (x, i) {
+        var p = x.ratio * 100;
+        return '<span style="width:' + (x.count / total * 100).toFixed(3) + '%;background:' + SCALE_COLORS[i] +
+          '" title="' + esc(x.label) + '：' + x.count + ' 人（' + pct(x.ratio) + '）">' +
+          (p >= 10 ? p.toFixed(0) + '%' : '') + '</span>';
+      }).join('') + '</div>' +
+        '<div class="axis"><span>' + esc(d.scaleMinLabel || (d.scaleMin + ' 分')) + '</span><span>' +
+        esc(d.scaleMaxLabel || (d.scaleMax + ' 分')) + '</span></div>' +
+        '<div class="statline">' +
+        (d.mean != null
+          ? '<span>均值 <b>' + n2(d.mean) + '</b></span><span>中位数 <b>' + d.median + '</b></span>'
+          : '<span>样本不足，不出均值</span>') +
+        '<span>有效 <b>' + d.n + '</b> 人</span></div>';
+    } else {
+      var isMulti = d.type === 'multi';
+      out += '<div class="rows">' + d.buckets.map(function (x) {
+        return '<div class="row' + (isMulti ? ' multi' : '') + '">' +
+          '<div class="lab" title="' + esc(x.label) + '">' + esc(x.label) + '</div>' +
+          rowBar(x.ratio, isMulti ? x.count + ' 人次' : null) + '</div>';
+      }).join('') + '</div>';
+    }
+
+    out += '<div class="note">' + esc(d.sampleNote) + '</div>';
+    return out + '</div>';
+  }
+
+  function questionsOf(sectionId) {
+    return DATA.questions.filter(function (q) { return q.sectionId === sectionId; })
+      .map(function (q) { return questionBlock(q.code); }).join('');
+  }
+
+  // ---- 00 核心发现（结论区，视觉权重最高） --------------------------------
+  function sectionFindings() {
+    var list = DATA.findings || [];
+    if (!list.length) return '';
+    return '<section id="findings">' +
+      '<h2><span class="n">00</span>核心发现<span class="hint">结论由数据推导，非手写</span></h2>' +
+      '<p>以下 6 条由脚本从原始作答自动算出（<code>scripts/mock/findings.mjs</code>），' +
+      '不是人工挑出来的漂亮数字。每条都可以在下方对应章节里找到出处。</p>' +
+      '<div class="findings">' + list.map(function (f) {
+        return '<div class="finding' + (f.tone === 'accent' ? ' accent' : '') + '">' +
+          '<div class="v">' + esc(f.value) + (f.unit ? '<u>' + esc(f.unit) + '</u>' : '') + '</div>' +
+          '<div class="l">' + esc(f.label) + '</div>' +
+          '<div class="d">' + esc(f.detail) + '</div>' +
+          '</div>';
+      }).join('') + '</div>' +
+      '</section>';
+  }
+
+  // ---- 01 样本构成 --------------------------------------------------------
+  function sectionSample() {
+    var p = DATA.sampleProfile;
+    var female = (idx(p.gender, 'label', '女') || {}).count || 0;
+    var male = (idx(p.gender, 'label', '男') || {}).count || 0;
+    var fratio = (female + male) ? female / (female + male) : 0;
+
+    function tbl(title, rows) {
+      return '<div class="card"><h4 style="margin-top:0">' + esc(title) + '</h4>' +
+        '<table><thead><tr><th>类别</th><th class="n">人数</th><th class="n">占比</th><th style="width:34%">分布</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var ratio = r.count / p.n;
+          return '<tr><td>' + esc(r.label) + '</td><td class="n">' + r.count + '</td>' +
+            '<td class="n">' + pct(ratio) + '</td>' +
+            '<td><span class="minibar"><i style="width:' + (ratio * 100).toFixed(1) + '%"></i></span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+
+    return '<section id="sample">' +
+      '<h2><span class="n">01</span>样本构成</h2>' +
+      '<p>先看「这份数据是谁填的」，再看结论。样本构成是判断一切数字可信度的唯一依据。</p>' +
+      '<div class="grid cols-4" style="margin-bottom:14px">' +
+      kpi(DATA.meta.validSubmissions, '有效样本量', '提交 ' + DATA.meta.submissions + ' 份，剔除低质量 ' + DATA.meta.invalidSubmissions + ' 份') +
+      kpi(fratio ? pct(fratio) : '—', '女性占比（填写者中）', '这是「填写者」比例，不等于在校生比例') +
+      kpi(DATA.questions.length, '题目数量', '覆盖 7 个板块') +
+      kpi(esc(DATA.meta.questionnaireVersion), '问卷版本', '跨版本比较时必须分组') +
+      '</div>' +
+      '<div class="grid cols-2">' +
+      tbl('性别', p.gender) + tbl('年级', p.grade) +
+      tbl('院系大类', p.department) + tbl('填写渠道', p.source) +
+      '</div>' +
+      '<div class="note">样本构成是解读一切数字的前提。本样本中女性占比偏高或偏低，都会直接影响「择偶偏好」类结论的方向。</div>' +
+      '</section>';
+  }
+
+  function kpi(v, k, d) {
+    return '<div class="kpi"><div class="v">' + v + '</div><div class="k">' + esc(k) + '</div>' +
+      (d ? '<div class="d">' + esc(d) + '</div>' : '') + '</div>';
+  }
+
+  // ---- 02 六维雷达 --------------------------------------------------------
+  function sectionDimensions() {
+    var dims = DATA.dimensions, n = dims.length;
+    var W = 360, H = 306, cx = W / 2, cy = H / 2 + 4, R = 108;
+
+    function pt(i, v) {
+      var a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      var r = (v / 100) * R;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    }
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="六个维度的雷达图">';
+    [25, 50, 75, 100].forEach(function (v) {
+      var pts = [];
+      for (var i = 0; i < n; i++) { var p = pt(i, v); pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); }
+      svg += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="var(--line)" stroke-width="1"/>';
+    });
+    for (var i = 0; i < n; i++) {
+      var p = pt(i, 100);
+      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) +
+        '" stroke="var(--line)" stroke-width="1"/>';
+      var lp = pt(i, 128);
+      svg += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) +
+        '" font-size="11.5" fill="var(--ink-2)" text-anchor="middle">' + esc(dims[i].shortName) + '</text>';
+    }
+    [
+      { color: RADAR_SERIES[0].color, data: DATA.dimensions },
+      { color: RADAR_SERIES[1].color, data: DATA.dimensionsByGender.female },
+      { color: RADAR_SERIES[2].color, data: DATA.dimensionsByGender.male }
+    ].forEach(function (s) {
+      var pts = [];
+      for (var i = 0; i < n; i++) {
+        var d = idx(s.data, 'dimensionId', dims[i].dimensionId);
+        var q = pt(i, d ? d.score : 0);
+        pts.push(q[0].toFixed(1) + ',' + q[1].toFixed(1));
+      }
+      svg += '<polygon points="' + pts.join(' ') + '" fill="' + s.color + '" fill-opacity="0.12" stroke="' +
+        s.color + '" stroke-width="2" stroke-linejoin="round"/>';
+      for (var j = 0; j < n; j++) {
+        var dd = idx(s.data, 'dimensionId', dims[j].dimensionId);
+        var qq = pt(j, dd ? dd.score : 0);
+        svg += '<circle cx="' + qq[0].toFixed(1) + '" cy="' + qq[1].toFixed(1) + '" r="2.6" fill="' + s.color + '"/>';
+      }
+    });
+    svg += '</svg>';
+
+    var dimRows = dims.slice().sort(function (a, b) { return b.score - a.score; });
+    var maxScore = dimRows.length ? dimRows[0].score : 1;
+
+    return '<section id="dimensions">' +
+      '<h2><span class="n">02</span>六个维度</h2>' +
+      '<p>把 13 道量表题按可解释的公式合成为 6 个维度，值域 0–100。口径：<b>先算每个人的维度分，' +
+      '再对个体分求平均</b>，而不是先把题目平均再套公式。</p>' +
+      '<div class="card"><div class="radar-wrap">' +
+      '<div><div class="legend">' +
+      RADAR_SERIES.map(function (s) {
+        return '<span><i style="background:' + s.color + '"></i>' + esc(s.label) + '</span>';
+      }).join('') + '</div>' + svg + '</div>' +
+      '<div><table><thead><tr><th>维度</th><th class="n">总体</th><th class="n">女</th><th class="n">男</th><th class="n">样本量</th></tr></thead><tbody>' +
+      dims.map(function (d) {
+        var f = idx(DATA.dimensionsByGender.female, 'dimensionId', d.dimensionId);
+        var m = idx(DATA.dimensionsByGender.male, 'dimensionId', d.dimensionId);
+        return '<tr><td>' + esc(d.name) + '</td><td class="n"><b>' + n2(d.score) + '</b></td>' +
+          '<td class="n">' + (f ? n2(f.score) : '—') + '</td>' +
+          '<td class="n">' + (m ? n2(m.score) : '—') + '</td>' +
+          '<td class="n">' + d.n + (d.reliable ? '' : ' ⚠') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="note">维度分是加权平均后的相对位置，不要当成绝对刻度来比较不同问卷版本。</div>' +
+      '</div></div></div>' +
+      '<h3>维度均分排序</h3>' +
+      '<div class="card"><div class="rows">' +
+      dimRows.map(function (d) {
+        return '<div class="row"><div class="lab">' + esc(d.name) + '</div>' +
+          '<div class="track"><i style="width:' + (d.score / maxScore * 100).toFixed(1) + '%"></i></div>' +
+          '<div class="val">' + n2(d.score) + '</div></div>';
+      }).join('') + '</div>' +
+      '<div class="note">排序本身就是结论：排最前的是「最看重什么」，排在后面的是「嘴上重要、实际让位」的部分。</div>' +
+      '</div></section>';
+  }
+
+  // ---- 03–05 --------------------------------------------------------------
+  function sectionPrefs() {
+    return '<section id="preference">' +
+      '<h2><span class="n">03</span>择偶偏好</h2>' +
+      '<p>「你在意什么」是信息量最大的部分。注意这是<b>自我报告</b>的偏好，与真实选择之间往往存在落差，' +
+      '别把这里当成择偶标准答案。</p>' +
+      '<div class="card">' + questionsOf('C_preference') + '</div>' +
+      '</section>';
+  }
+  function sectionAttitude() {
+    return '<section id="attitude">' +
+      '<h2><span class="n">04</span>观念与态度</h2>' +
+      '<p>争议话题的分歧程度，往往比平均值更有信息量。看每题的分布形状，不只看均值。</p>' +
+      '<div class="card">' + questionsOf('E_attitude') + '</div>' +
+      '<h3>雷点与红线</h3>' +
+      '<p>多选题的百分比分母是有效样本数，一个人可选多个，因此合计会超过 100%。</p>' +
+      '<div class="card">' + questionsOf('D_dealbreaker') + '</div>' +
+      '</section>';
+  }
+  function sectionUstc() {
+    return '<section id="ustc">' +
+      '<h2><span class="n">05</span>科大特有场景</h2>' +
+      '<p>跨校区、实验室作息、保研与出国分流 —— 这些是科大语境下真实的约束条件，' +
+      '也是这份问卷区别于泛泛「恋爱观调查」的地方。</p>' +
+      '<div class="card">' + questionsOf('F_ustc_context') + '</div>' +
+      '</section>';
+  }
+
+  // ---- 06 性别差异 --------------------------------------------------------
+  function sectionDiffs() {
+    var codes = ['C_pref_appearance', 'C_pref_academic', 'E_att_aa', 'D_db_long_distance'];
+    var s = '<section id="diff">' +
+      '<h2><span class="n">06</span>性别差异</h2>' +
+      '<p>差异是否「明显」用一个很粗的判据：均值差除以合并标准误，绝对值 &gt; 1.96 才标注。' +
+      '这不是严格的假设检验，只是防止把噪声当成结论。</p>' +
+      '<div class="card"><table><thead><tr><th>题目</th><th class="n">男性−女性</th><th class="n">z</th><th>判读</th></tr></thead><tbody>';
+    DATA.meanDiffs.forEach(function (m, i) {
+      var d = byCode(codes[i]);
+      s += '<tr><td>' + esc(d ? d.stem : codes[i]) + '</td>' +
+        '<td class="n"><b>' + (m.diff > 0 ? '+' : '') + n2(m.diff) + '</b></td>' +
+        '<td class="n">' + n2(m.z) + '</td>' +
+        '<td><span class="badge' + (m.significant ? ' ok' : '') + '">' +
+        (m.significant ? '差异明显' : '差异不显著') + '</span></td></tr>';
+    });
+    s += '</tbody></table><div class="note">判据只用于避免过度解读，不构成统计显著性的严格声明。</div></div>' +
+      '<h3>交叉表</h3><p>认同率 = 选择 4 分及以上的比例。</p>' +
+      '<div class="grid cols-2">';
+
+    DATA.crossTabs.forEach(function (ct) {
+      var q = byCode(ct.groupBy);
+      s += '<div class="card"><h4 style="margin-top:0">' + esc(q ? q.stem : ct.groupBy) + '<br><small>× ' + esc(ct.targetStem) + '</small></h4>' +
+        '<table><thead><tr><th>分组</th><th class="n">人数</th><th class="n">均值</th><th class="n">标准差</th><th class="n">认同率</th></tr></thead><tbody>';
+      ct.rows.forEach(function (r) {
+        s += '<tr><td>' + esc(r.label) + (r.reliable ? '' : ' <span class="badge">样本偏少</span>') + '</td>' +
+          '<td class="n">' + r.n + '</td><td class="n">' + n2(r.mean) + '</td>' +
+          '<td class="n">' + n2(r.sd) + '</td><td class="n">' + pct(r.agreeRatio) + '</td></tr>';
+      });
+      s += '</tbody></table></div>';
+    });
+    return s + '</div>' +
+      '<div class="note">分组比较时，每组样本量低于 20 会在表内标注「样本偏少」。任何分组结论都要先看这一列。</div>' +
+      '</section>';
+  }
+
+  // ---- 07 年级趋势 --------------------------------------------------------
+  function sectionGrade() {
+    var s = '<section id="grade">' +
+      '<h2><span class="n">07</span>年级趋势</h2>' +
+      '<p>随着年级上升，「现实条件」与「学业能力」的权重是否变化？这是最能看出「时间怎样改变择偶标准」的一张图。</p>' +
+      '<div class="card"><table><thead><tr><th>年级</th><th class="n">n</th>' +
+      '<th style="width:30%">家庭与经济</th><th style="width:30%">学业与能力</th></tr></thead><tbody>';
+    DATA.practicalByGrade.forEach(function (r) {
+      s += '<tr><td>' + esc(r.label) + (r.reliable ? '' : ' <span class="badge">样本偏少</span>') + '</td>' +
+        '<td class="n">' + r.n + '</td>' +
+        '<td><span class="minibar"><i style="width:' + r.resources.toFixed(1) + '%"></i></span>' + n2(r.resources) + '</td>' +
+        '<td><span class="minibar"><i style="width:' + r.competence.toFixed(1) + '%"></i></span>' + n2(r.competence) + '</td></tr>';
+    });
+    return s + '</tbody></table>' +
+      '<div class="note">展示的是维度分（0–100），不是原始题均值；各行 n 为该年级有效作答人数。</div>' +
+      '</div></section>';
+  }
+
+  // ---- 08 观点墙 ----------------------------------------------------------
+  function sectionWall() {
+    return '<section id="wall">' +
+      '<h2><span class="n">08</span>观点墙</h2>' +
+      '<p>开放题原文，<b>默认不公开</b>；此处展示的前提是填写者显式同意、且经过自动检查与人工审核。' +
+      '正式版会做脱敏（去掉人名、可识别的院系与事件）。</p>' +
+      '<div class="wall">' + DATA.wall.map(function (p) {
+        return '<article class="post"><p>' + esc(p.content) + '</p><div class="foot">' +
+          p.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+          '<span>♥ ' + p.likes + '</span><span>· 已脱敏审核</span></div></article>';
+      }).join('') + '</div>' +
+      '<div class="note">观点墙内容代表个人观点，不代表本站立场，也不构成建议。</div>' +
+      '</section>';
+  }
+
+  // ---- 09 未完成 ----------------------------------------------------------
+  function sectionTodo() {
+    var items = [
+      ['首页', '一句话定位 + 3 个核心数字 + 入口', '本轮先做看板'],
+      ['问卷填写 /survey', '分步作答、进度保存、提交校验', '等 questionnaire-v1.md 定稿'],
+      ['恋爱观自测 /quiz', '个人 vs 群体对比（雷达图复用本页口径）', 'P1'],
+      ['专题页 /dashboard/[topic]', '异地恋 / 保研出国 / 院系差异', 'P1'],
+      ['分析文章 /insights', '3–5 篇基于数据的结论文章', 'M4'],
+      ['数据下载 /data', 'CSV / JSON 开放下载', 'P1'],
+      ['关于 / 隐私', '隐私说明与匿名边界', '正式收集前必须完成'],
+      ['观点墙审核后台', '人工审核队列、脱敏、举报处理', 'M2']
+    ];
+    return '<section id="todo">' +
+      '<h2><span class="n">09</span>这一版还没有的部分</h2>' +
+      '<p>写下来是为了避免「看起来快做完了」的错觉。当前页面只覆盖统计看板的一部分。</p>' +
+      '<div class="card"><table><thead><tr><th>页面 / 功能</th><th>说明</th><th>前置条件</th></tr></thead><tbody>' +
+      items.map(function (r) {
+        return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td>' +
+          '<td><small>' + esc(r[2]) + '</small></td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '</section>';
+  }
+
+  // ---- 渲染 ---------------------------------------------------------------
+  /** 头部迷你趋势线：把「这是一个数据站」的信号放在最上面，不需要图例 */
+  function drawSpark() {
+    var host = document.getElementById('spark');
+    if (!host) return;
+    var dates = (DATA.sampleProfile.collectedFrom && DATA.sampleProfile.collectedTo)
+      ? [DATA.sampleProfile.collectedFrom, DATA.sampleProfile.collectedTo]
+      : null;
+    if (!dates) { host.innerHTML = ''; return; }
+
+    // 用「累计提交量」而不是真实时间戳：数据里只有起止时间，可复现且稳定
+    var peak = Math.max(1, DATA.meta.validSubmissions);
+    var n = 48;
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var x = (i / (n - 1)) * 1000;
+      var t = i / (n - 1);
+      var eased = 1 - Math.pow(1 - t, 2.1);
+      var y = 30 - eased * 26;
+      pts.push([x, y]);
+    }
+    var base = 'M0,34 L' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L') + ' L1000,34 Z';
+    var line = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L');
+    host.innerHTML =
+      '<defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>' +
+      '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + base + '" fill="url(#sparkFill)"/>' +
+      '<path d="' + line + '" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.85"/>' +
+      '<line x1="0" y1="33.5" x2="1000" y2="33.5" stroke="#232b37" stroke-width="1"/>';
+    void peak;
+  }
+
+  function render(stats) {
+    DATA = stats;
+    metaHost.innerHTML = [
+      '问卷版本 <b>' + esc(stats.meta.questionnaireVersion) + '</b>',
+      '提交 <b>' + stats.meta.submissions + '</b> 份',
+      '有效 <b>' + stats.meta.validSubmissions + '</b> 份',
+      '低质量 <b>' + stats.meta.invalidSubmissions + '</b> 份（已排除）',
+      '题目 <b>' + stats.questions.length + '</b> 道',
+      '生成于 ' + esc(stats.meta.generatedAt.slice(0, 19).replace('T', ' '))
+    ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+
+    document.getElementById('buildinfo').textContent =
+      '数据生成于 ' + stats.meta.generatedAt + ' · 渲染方式：原生 SVG，无图表库 · 数据版本 ' + stats.meta.questionnaireVersion;
+
+    root.innerHTML =
+      sectionFindings() + sectionSample() + sectionDimensions() + sectionPrefs() + sectionAttitude() +
+      sectionUstc() + sectionDiffs() + sectionGrade() + sectionWall() + sectionTodo();
+    drawSpark();
+    // 必须在 innerHTML 之后：initScrollSpy 会去找这些 section，早于渲染就没有目标。
+    initScrollSpy();
+    jumpToInitialHash();
+  }
+
+  // 带 #分区 打开时补一次滚动。
+  // 为什么需要：分区是渲染时才插入的，浏览器处理初始 hash 时那些 id 还不存在，
+  // 于是它什么也不做（页面停在顶部）。等渲染完再自己补一次。
+  function jumpToInitialHash() {
+    var id = String(location.hash || '').slice(1);
+    if (!id) return;
+    var section = document.getElementById(id);
+    if (!section) return;
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showError(msg, detail) {
+    root.innerHTML = '<div class="err"><b>数据加载失败：' + esc(msg) + '</b><br>' +
+      '请确认 <code>apps/web/public/mock/stats-data.js</code> 存在' +
+      '（可运行 <code>node scripts/mock/generate.mjs</code> 生成）。' +
+      (detail ? '<br><br><code>' + esc(detail) + '</code>' : '') + '</div>';
+  }
+
+  // ---- 目录跳转 + 当前分区高亮 ----------------------------------------------
+  // 设计取舍：不写自定义缓动动画，只做两件小事 ——
+  //   1. 点击 -> 调浏览器原生的 scrollIntoView({behavior:'smooth'})
+  //   2. 滚动 -> 算「当前在哪一节」并同步高亮
+  // 上一版是自己用 requestAnimationFrame 逐帧 scrollTo 做缓动，坑有三个：
+  // CSS 的 scroll-behavior 会把逐帧 scrollTo 也变成动画从而互相打架；动画自己
+  // 触发的 scroll 事件会把动画取消；长页面逐帧回流导致落点漂移。原生实现没有
+  // 这些问题，而且用户中途滚动/按键时浏览器会自然接管，不会「抢着滚回来」。
+  // 「头尾慢、中间快」那种手感也一并放弃了：原生缓动曲线是浏览器定的，调不了，
+  // 但也不需要调 —— 这也正是当初调不好的那部分。
+  //
+  // 高亮用 scroll 事件而不是 IntersectionObserver：逻辑能在 node 里直接跑测试
+  // （IntersectionObserver 在测试桩里没有），而且这里只需要读几何位置。
+  var STICKY_OFFSET = 60; // 与 CSS 变量 --sticky-offset 保持一致（verify-scroll 会核对）
+
+  function initScrollSpy() {
+    var nav = document.querySelector('nav.toc');
+    if (!nav) return;
+    // 只认「页面上真实存在的 section」，所以查询放在渲染之后调用（见 render()）。
+    var entries = nav.querySelectorAll('a[href^="#"]');
+    var items = [];
+
+    for (var i = 0; i < entries.length; i++) {
+      var link = entries[i];
+      var id = String(link.getAttribute('href') || '').slice(1);
+      if (!id) continue;
+      var section = document.getElementById(id);
+      if (!section) continue; // 该节在本版本里没有渲染，目录项直接跳过
+      items.push({ id: id, link: link, section: section });
+    }
+    if (!items.length) return;
+
+    function setActive(active) {
+      for (var k = 0; k < items.length; k++) {
+        var on = items[k] === active;
+        if (on) items[k].link.classList.add('is-active');
+        else items[k].link.classList.remove('is-active');
+        if (on) items[k].link.setAttribute('aria-current', 'true');
+        else items[k].link.removeAttribute('aria-current');
+      }
+    }
+
+    // 点击：平滑滚过去，并把 hash 写回地址栏。
+    // 写 hash 用 replaceState，因为浏览器对 hash 变化默认是「瞬间跳」——
+    // 那会让上面这次平滑滚动白做（这正是最初「0 帧跳过去」的观感来源之一）。
+    function onClick(e) {
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].link !== this) continue;
+        if (e && e.preventDefault) e.preventDefault();
+        // 只调原生 scrollIntoView，不做任何逐帧补偿：一旦我们在 rAF 里自己调
+        // scrollTo，就又变成「自绘滚动动画」，那正是上一版失败的路子。
+        items[k].section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (history && history.replaceState) history.replaceState(null, '', '#' + items[k].id);
+        return;
+      }
+    }
+    for (var j = 0; j < items.length; j++) items[j].link.addEventListener('click', onClick);
+
+    // 位置 -> 当前分区。取「最后一个已经滚到顶部落点之下的 section」，
+    // 这样长节在屏幕里占满时不会来回跳。
+    // 一节都没越过落点线时（还在页头/hero 区域）退回第一项：否则顶部会一个高亮都没有。
+    function currentItem() {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var found = null;
+      for (var k = 0; k < items.length; k++) {
+        var top = items[k].section.getBoundingClientRect().top + y;
+        if (top - STICKY_OFFSET - 4 <= y) found = items[k];
+      }
+      return found || items[0];
+    }
+
+    var ticking = false;
+    function sync() {
+      ticking = false;
+      setActive(currentItem());
+    }
+    function schedule() {
+      if (ticking) return;
+      ticking = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(sync);
+      else sync();
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    sync();
+  }
+
+  // 首页暂时不展示模拟数据：样本还没收，页面先给一句说明。
+  // 等真实答卷够了，把这段换回 render(realStats) 即可（渲染函数都还在）。
+  (function placeholder() {
+    var toc = document.querySelector('.toc');
+    if (toc) toc.style.display = 'none';
+    var spark = document.getElementById('spark');
+    if (spark) spark.style.display = 'none';
+    if (metaHost) metaHost.innerHTML = '<li>问卷进行中 · 数据整理后公布</li>';
+    var info = document.getElementById('buildinfo');
+    if (info) info.textContent = '';
+    root.innerHTML =
+      '<div style="max-width:720px;margin:56px auto;padding:32px 28px;text-align:center;' +
+      'border:1px solid var(--line,#e6e6e6);border-radius:16px;line-height:1.9">' +
+      '<h2 style="margin:0 0 10px;font-size:20px">数据还在收集</h2>' +
+      '<p style="margin:0;color:var(--ink-3,#888)">这份问卷刚开始收，样本量还不够做可靠的统计。<br>' +
+      '等答卷攒够之后，这里会换成真实的分布与维度结果。</p>' +
+      '</div>';
+  })();
+})();
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
   var SUPABASE_URL = 'https://uoundrhzlqdsgslrfnks.supabase.co';
   var SUPABASE_KEY = 'sb_publishable__0L9jcfFKmTK-XjI5qZFzA_Lakv9gJY';
   var TABLE = 'survey_submissions';
-  var BUNDLE_URL = './bundle-aigal.json';
+  var BUNDLE_URL = './bundle-aigal.json'; // 兼容老代码，实际按 key 拼
 
   var realFetch = window.fetch ? window.fetch.bind(window) : null;
 
@@ -113,8 +113,9 @@
       return realFetch(input, init);
     }
     if (parsed.pathname.indexOf('/api/questionnaire/') === 0) {
-      var bundleRes = await realFetch(BUNDLE_URL, { cache: 'no-store' });
-      if (!bundleRes.ok) return jsonResponse({ ok: false, error: { message: '题目数据读取失败' } }, 500);
+      var key = parsed.pathname.split('/').filter(Boolean).pop() || 'aigal';
+      var bundleRes = await realFetch('./bundle-' + key + '.json', { cache: 'no-store' });
+      if (!bundleRes.ok) return jsonResponse({ ok: false, error: { message: '题目数据读取失败：' + key } }, 500);
       return jsonResponse(await bundleRes.json());
     }
     if (parsed.pathname === '/api/survey/start') {

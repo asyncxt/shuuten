@@ -1,0 +1,512 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真实数据统计 · 妮可问卷 NekoQuestions</title>
+  <!-- 2026-12-03 白天/夜间模式：theme.js 先设 data-theme 再渲染，避免闪一下深色 -->
+  <link rel="stylesheet" href="./theme.css">
+  <script src="./theme.js"></script>
+<style>
+    /* 自托管 Manrope（只含拉丁字形，约 14KB/字重；中文走下面的回退链）。
+     与 index.html 保持同一套声明，四页各自复制一份（本项目没有共享样式表）。
+     来源与许可见 fonts/ 目录。 */
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("./fonts/manrope-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("./fonts/manrope-500.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("./fonts/manrope-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 800; font-display: swap;
+    src: url("./fonts/manrope-800.woff2") format("woff2");
+  }
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c10; --bg-2: #0e1116; --panel: #131820; --panel-2: #171d27;
+    --ink: #e8edf5; --ink-2: #97a3b6; --ink-3: #5e6b7d;
+    --line: #232b37; --line-2: #1a212b;
+    --accent: #38bdf8; --accent-dim: #0369a1; --accent-ink: #7dd3fc; --accent-glow: rgba(56,189,248,.12);
+    --accent-on: #082f49; /* 浅色强调底上的文字色 */
+    --warn-bg: #241d0d; --warn-line: #6b5320; --warn-ink: #f0cf8a;
+    --radius: 12px; --radius-sm: 7px;
+    /* --mono 末尾那三个中文字体只用来兜中文字形：等宽字体（Consolas /
+       Courier New 等）都不含汉字，缺了兜底中文会掉到系统默认字体（宋体/点阵），
+       观感与页面其余部分明显不一致。回退是逐字形的，数字仍是等宽。 */
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Courier New",
+          "Microsoft YaHei", "PingFang SC", "Noto Sans SC", monospace;
+    --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+            "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(56,189,248,.07), transparent 70%),
+      radial-gradient(900px 460px at 96% 2%, rgba(92,157,255,.06), transparent 72%),
+      var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--line-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2); }
+  /* .num 用在句子中间的读数（如「有效样本只有 2 份」），跟着其它读数走正文字体；
+     .mono 留给需要逐字符对齐的标识串。 */
+  .num { font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 15px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .mockbar { background: var(--warn-bg); color: var(--warn-ink); border-bottom: 1px solid var(--warn-line); font-size: 13px; padding: 9px 0; }
+  .mockbar .inner { max-width: 1000px; margin: 0 auto; padding: 0 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .mockbar b { white-space: nowrap; }
+
+  header.site { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), transparent); }
+  header.site .inner { max-width: 1000px; margin: 0 auto; padding: 26px 24px 20px; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  h1 { font-size: 22px; margin: 14px 0 8px; letter-spacing: -.02em; }
+  .lede { color: var(--ink-2); margin: 0; font-size: 14.5px; }
+  nav.links { margin-top: 14px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 70px; }
+  section { margin-bottom: 36px; }
+  h2 { font-size: 17px; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-weight: 660; }
+  h2 .n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+  h2 .hint { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); font-weight: 400; }
+  section > p { color: var(--ink-2); font-size: 14px; margin: 8px 0 14px; max-width: 78ch; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .card + .card { margin-top: 12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .v { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.035em; }
+  .kpi .k { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line-2); }
+  thead th { color: var(--ink-3); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; }
+  td.n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; }
+  tbody tr:hover { background: rgba(255,255,255,.015); }
+
+  .row { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) 108px; gap: 11px; align-items: center; font-size: 13px; margin-bottom: 5px; }
+  .row .lab { color: var(--ink-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track { background: var(--line-2); border-radius: 3px; height: 14px; overflow: hidden; }
+  .track i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: 3px; }
+  .row .val { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; color: var(--ink-2); text-align: right; }
+
+  .q { padding: 14px 0; border-top: 1px solid var(--line-2); }
+  .q:first-child { border-top: 0; }
+  .q .stem { font-weight: 560; font-size: 14.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .q .meta { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+  .stack { display: flex; height: 22px; border-radius: var(--radius-sm); overflow: hidden; margin-top: 10px; border: 1px solid var(--line); }
+  .stack span { display: flex; align-items: center; justify-content: center; font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--accent-on); font-weight: 800; min-width: 0; }
+  .statline { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); margin-top: 8px; align-items: baseline; }
+  .statline b { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 800; font-size: 15px; }
+
+  .note { font-size: 12px; color: var(--ink-3); margin-top: 10px; padding-left: 17px; position: relative; line-height: 1.6; }
+  .note::before { content: "○"; position: absolute; left: 0; color: var(--accent-dim); font-size: 10px; top: 1px; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 14px 16px; font-size: 13.5px; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-3); }
+  .badge.ok { border-color: var(--accent-dim); color: var(--accent-ink); background: var(--accent-glow); }
+  footer.site { border-top: 1px solid var(--line); background: var(--bg-2); }
+  footer.site .inner { max-width: 1000px; margin: 0 auto; padding: 24px 24px 44px; font-size: 13px; color: var(--ink-2); }
+  #buildinfo { font-size: 11.5px; color: var(--ink-3); margin-top: 14px; }
+
+  /* ---------- 站点导航条 ---------- */
+    /* 全站唯一的跨页入口，sticky 常驻最顶部，滚到哪都够得着。
+视觉重量刻意压低：它是次要动作（换页），页面的重点是内容本身。
+当前页用强调色 + 下划线标出。 */
+    /* sticky 常驻页面最顶部：它是全站唯一的跨页入口，滚到哪都该够得着。
+       背景必须不透明，否则页面内容会从底下透出来。 */
+    .pagenav {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line); background: var(--bg-2);
+    }
+    .pagenav .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 26px;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .pagenav a {
+      position: relative; display: inline-block;
+      padding: 11px 12px; font-size: 13.5px; color: var(--ink-2);
+      text-decoration: none; border-bottom: 2px solid transparent;
+      transition: color .16s ease, border-color .16s ease;
+    }
+    .pagenav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--line); }
+    .pagenav a:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: -2px; }
+    .pagenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .pagenav a { transition: none; } }
+    @media (max-width: 560px) {
+      .pagenav .inner { padding: 0 18px; gap: 0; }
+      .pagenav a { padding: 10px 9px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<!-- 站点导航条：常驻页面最顶部（sticky），四个页面互相可达。
+     链接一律用「相对路径 + .html」：file:// 双击与 http 访问两种方式下都能用。
+     当前页用 aria-current="page" 标出，样式上给一条下划线。 -->
+<nav class="pagenav" aria-label="站点导航">
+  <div class="inner">
+    <a href="./surveys.html">问卷列表</a>
+    <!-- 三份问卷的入口只在「问卷列表」里，导航条不再单独列问卷 -->
+    <a href="./stats.html" aria-current="page">三份问卷的数据</a>
+    <a href="./privacy.html">隐私说明</a>
+  </div>
+</nav>
+
+
+<div class="mockbar">
+  <div class="inner">
+    <b>真实数据</b>
+    <span id="mockinfo">正在读取数据库…</span>
+  </div>
+</div>
+
+<header class="site">
+  <div class="inner">
+    <div class="eyebrow"><i></i><span data-brand>—</span> · 实时统计 · <span id="ver">—</span></div>
+    <h1>真实问卷数据看板</h1>
+    <p class="lede">这里的每一个数字都来自真实提交，不是模拟数据。样本量小时图表会显得稀疏，这是正常的。</p>
+    <nav class="links">
+      <!-- 站内链接一律用「相对路径 + .html」：file:// 双击与服务端访问两种方式下都能用 -->
+      <a href="./survey.html">去填写问卷 →</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 配置必须用「传统脚本」加载：file:// 下浏览器不允许加载 ES 模块（实测被 CORS 拦掉）。
+     2026-11-26：按问卷分开统计提到看板前面之后，它是最先读 CONFIG 的脚本，
+     所以配置也得跟着提前到它前面加载 —— 放在页尾会读到 undefined。 -->
+<script src="./survey-config.js"></script>
+
+<!-- 2026-11-29：改成「三份问卷各自的数据」三张等权卡片。
+     原来的做法是把三份问卷的提交加在一起显示一个总数（49），看起来像一个大研究，
+     但实际上三份问卷题目不同、版本不同、计分独立，不能相加。
+     现在每份问卷各占一张卡片，只显示自己的样本量；到量才摊开逐题，没到量只给进度。 -->
+<style>
+  .bv-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .bv-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .bv-card h3 { margin: 0 0 2px; font-size: 15px; line-height: 1.45; }
+  .bv-card .sub { color: var(--ink-3); font-size: 12.5px; margin: 0 0 10px; }
+  .bv-n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+  .bv-k { color: var(--ink-3); font-size: 12.5px; margin: 2px 0 10px; }
+  .bv-note { color: var(--ink-3); font-size: 12.5px; line-height: 1.7; margin: 0 0 8px; }
+  .bv-bar { height: 6px; background: var(--line-2); border-radius: 3px; overflow: hidden; }
+  .bv-bar i { display: block; height: 100%; background: var(--accent); }
+  .bv-empty { color: var(--ink-3); font-size: 13px; margin: 0; }
+  .bv-list { display: flex; flex-direction: column; }
+  .bv-row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 7px 0; border-top: 1px solid var(--line-2); font-size: 12.5px; }
+  .bv-row:first-child { border-top: 0; padding-top: 0; }
+  .bv-row .code { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+  .bv-row .stem { color: var(--ink-2); line-height: 1.6; }
+  .bv-row .dist { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+</style>
+
+<section class="sec" id="by-version" style="max-width:960px;margin:0 auto 44px;padding:0 24px">
+  <h2><span class="n">▤</span>三份问卷各自的数据</h2>
+  <p class="desc">三份问卷题目不同、版本不同、计分各自独立，<b>互不相加</b>。每张卡片只显示这一份自己的数字。</p>
+  <div class="bv-grid" id="bv-grid"><div class="bv-card bv-empty">正在读取…</div></div>
+</section>
+<script>
+'use strict';
+(function () {
+  var CONFIG = window.SURVEY_CONFIG || window.CONFIG || {};
+  var SURVEYS = [
+    { version: '2026B2', fallback: 'AI 陪伴问卷' },
+    { version: '2026S1', fallback: '科大恋爱观念调查' },
+    { version: '2026A1', fallback: '主动独处与被动孤立' }
+  ];
+  var THRESHOLD = 50;
+  var grid = document.getElementById('bv-grid');
+  if (!grid) return;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function one(v) {
+    return fetch((CONFIG.apiBase || '') + '/api/stats/by-version?version=' + encodeURIComponent(v))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return j.ok ? j.data : null; })
+      .catch(function () { return null; });
+  }
+
+  function card(s, d) {
+    var n = d ? Number(d.validN || 0) : 0;
+    var title = (d && d.title) || s.fallback;
+    var html = '<div class="bv-card"><h3>' + esc(title) + '</h3>' +
+      '<p class="sub">版本 ' + esc(s.version) + (d ? (' · 共 ' + d.questionCount + ' 题') : '') + '</p>' +
+      '<div class="bv-n">' + n + '</div><div class="bv-k">有效样本（份）</div>';
+
+    if (!d) {
+      html += '<p class="bv-empty">暂时读不到这一份（服务没开，或版本号不存在）。</p>';
+    } else if (n === 0) {
+      html += '<p class="bv-empty">还没有有效样本。</p>';
+    } else if (n < THRESHOLD) {
+      var p = Math.min(100, Math.round((n / THRESHOLD) * 100));
+      html += '<p class="bv-note">满 ' + THRESHOLD + ' 份后在这里摊开逐题分布；现在只有 ' + n + ' 份，先只看人数。</p>' +
+        '<div class="bv-bar"><i style="width:' + p + '%"></i></div>';
+    } else {
+      html += '<div class="bv-list">' + d.items.map(function (it) {
+        var extra = (it.mean !== undefined && it.mean !== null)
+          ? ('均值 ' + Number(it.mean).toFixed(2))
+          : ('有效 ' + it.answered + ' 份');
+        return '<div class="bv-row"><span class="code">' + esc(it.code) + '</span>' +
+          '<span class="stem">' + esc(it.stem) + '</span>' +
+          '<span class="dist">' + esc(extra) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  Promise.all(SURVEYS.map(function (s) { return one(s.version); })).then(function (list) {
+    grid.innerHTML = SURVEYS.map(function (s, i) { return card(s, list[i]); }).join('');
+  });
+})();
+</script>
+
+<main id="app">正在加载统计数据…</main>
+
+<footer class="site">
+  <div class="inner">
+    <b>解读规则</b>
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li>所有图表必须带样本量；样本不足的图表不展示或折叠。</li>
+      <li>样本说明固定展示在图旁，不写进图表内部。</li>
+      <li>「不愿回答」单独统计，不与缺失值混同。</li>
+      <li>禁止因果化解读：本页只描述本样本的分布。</li>
+    </ul>
+    <p id="buildinfo"></p>
+    <p style="margin:14px 0 0;font-size:13px">
+      <a href="./survey.html">填写问卷</a> ·
+      <a href="./privacy.html">隐私说明</a> ·
+    </p>
+  </div>
+  <div class="inner" style="margin-top:10px"><p style="margin:0;font-size:13px"><a href="./admin.html">管理面板</a></p></div>
+</footer>
+
+<!-- 配置已在页首（按问卷分开统计那块之前）加载，这里不再重复。 -->
+<script>
+'use strict';
+(function () {
+const CONFIG = window.SURVEY_CONFIG || window.CONFIG;
+
+const app = document.getElementById('app');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const n2 = (x) => Number(x).toFixed(2);
+// 量表五档配色：不同意 → 同意。最后一档用主色天蓝，和页面强调色统一。
+const SCALE_COLORS = ['#b8574a', '#d39877', '#b9bfc6', '#6ba69d', '#0ea5e9'];
+
+async function main() {
+  const res = await fetch(CONFIG.apiBase + '/api/stats/overview');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error?.message || '接口返回失败');
+  render(body.data);
+}
+
+function render(d) {
+  const m = d.meta;
+  // 页头品牌名来自接口，页面里不硬编码站名（改站名只改根目录 site.config.json）
+  const brand = document.querySelector('[data-brand]');
+  if (brand && d.site?.fullName) brand.textContent = d.site.fullName;
+  document.getElementById('ver').textContent = '三份问卷 · 各自独立';
+  // 2026-11-29：这里原来报全站合计（49 份），会把三份不可比的问卷并成一个数，改成只报生成时间。
+  document.getElementById('mockinfo').textContent =
+    `三份问卷各自独立计数，互不相加 · 生成于 ${m.generatedAt.slice(0, 19).replace('T', ' ')}`;
+  document.getElementById('buildinfo').textContent =
+    `数据生成于 ${m.generatedAt} · 三份问卷各自计数，互不相加`;
+
+  // 2026-11-29：顶部已按问卷分开显示，这里停掉原来的「全站合计」视图。
+  // 合计会把恋爱版、AI 版、旧版 B1 加在一起，正是这次要拆掉的东西。
+  app.innerHTML = '<section><h2><span class="n">00</span>说明</h2><div class="card">' +
+    '<p style="margin:0;font-size:14px;line-height:1.8">三份问卷题目不同、版本不同、计分各自独立，<b>互不相加</b>；' +
+    '各自的样本量与逐题分布见上方对应卡片。旧的全站合计视图已停用。</p></div></section>';
+  return;
+
+  // 2026-11-28：样本量门禁。有效样本不到 50 份时只显示进度，不摊开任何分布数字。
+  // 理由：几张图一摆，十来个样本也会被当成结论读，宁可不展示。
+  const SHOW_THRESHOLD = 50;
+  if (m.validSubmissions < SHOW_THRESHOLD) {
+    const pctDone = Math.min(100, Math.round((m.validSubmissions / SHOW_THRESHOLD) * 100));
+    app.innerHTML =
+      '<section><h2><span class="n">00</span>数据暂不展示</h2>' +
+      '<div class="card">' +
+      '<p style="font-size:15px;line-height:1.75;margin:0 0 12px">' +
+      '目前有效样本 <b class="num">' + esc(m.validSubmissions) + '</b> 份，满 <b class="num">' + SHOW_THRESHOLD + '</b> 份后自动开放。' +
+      '</p>' +
+      '<div style="height:6px;background:var(--line-2);border-radius:3px;overflow:hidden">' +
+      '<div style="height:100%;width:' + pctDone + '%;background:var(--accent)"></div></div>' +
+      '<div class="note" style="margin-top:10px">到量之前这里只显示进度，不显示分布——样本太少时，图表很容易被误读成结论。</div>' +
+      '<p style="margin-top:16px"><a href="./surveys.html">去填写 / 分享问卷 →</a></p>' +
+      '</div></section>';
+    return;
+  }
+
+  let html = '';
+
+  // ---- 概览 ----
+  html += '<section><h2><span class="n">00</span>概览<span class="hint">真实提交</span></h2>';
+  html += '<div class="kpis">' +
+    kpi(m.validSubmissions, '有效样本量') +
+    kpi(m.submissions, '提交总数') +
+    kpi(m.invalidSubmissions, '低质量（已排除）') +
+    kpi(m.questions, '题目数') +
+    '</div>';
+  if (m.validSubmissions < 30) {
+    html += `<div class="warn" style="margin-top:12px">
+      当前有效样本只有 <b class="num">${m.validSubmissions}</b> 份，远低于可下结论的规模（建议 ≥ 300）。
+      下面的图表仅用于验证系统是否跑通，<b>不要基于它得出任何结论</b>。想让它变得有意义，去<a href="./survey.html">填写问卷</a>并分享给同学。
+    </div>`;
+  }
+  html += '</section>';
+
+  // ---- 样本构成 ----
+  const p = d.sampleProfile;
+  html += '<section><h2><span class="n">01</span>样本构成<span class="hint">n=' + p.n + '</span></h2>' +
+    '<p>先看「这份数据是谁填的」。样本构成是判断一切数字可信度的唯一依据。</p>' +
+    '<div class="grid">' +
+    tallyTable('性别', p.gender, p.n) +
+    (p.grade && p.grade.length ? tallyTable('年级', p.grade, p.n) : '') +
+    tallyTable('院系大类', p.department, p.n) +
+    tallyTable('填写渠道', p.source, p.n) +
+    '</div>' +
+    (p.collectedFrom ? `<div class="note">收集时间：${esc(p.collectedFrom.slice(0, 10))} 起至今</div>` : '') +
+    '</section>';
+
+  // ---- 维度 ----
+  const dims = d.dimensions || [];
+  if (dims.length) {
+    html += '<section><h2><span class="n">02</span>六个维度<span class="hint">0–100</span></h2>' +
+      '<p>维度分由量表题加权合成。口径：先算每个人的维度分，再对个体分求平均。</p>' +
+      '<div class="card"><table><thead><tr><th>维度</th><th class="n">得分</th><th class="n">参与人数</th><th>可信度</th><th>说明</th></tr></thead><tbody>';
+    for (const x of dims) {
+      html += `<tr><td>${esc(x.name)}</td><td class="n">${x.reliable ? n2(x.score) : '—'}</td>
+        <td class="n">${x.answeredCount}</td>
+        <td>${x.reliable ? '<span class="badge ok">达阈值</span>' : '<span class="badge">样本不足</span>'}</td>
+        <td style="color:var(--ink-3);font-size:12.5px">${esc(x.directionNote || '')}</td></tr>`;
+    }
+    html += '</tbody></table>';
+    const rel = dims.filter((x) => x.reliable);
+    if (rel.length) {
+      html += '<div style="margin-top:14px">' + rel.map((x) => rowHtml(x.shortName, x.score / 100, n2(x.score))).join('') + '</div>';
+    }
+    html += '<div class="note">维度定义与推导说明见 <code>shared-data/dimensions.mjs</code>；样本不足的维度不出分，而不是给一个低可信度的数字。</div>' +
+      '</div></section>';
+  }
+
+  // ---- 各题分布 ----
+  // 2026-11-26：整块撤掉。这页只回答「哪几份问卷、各有多少样本」，
+  // 不铺逐题题面；要逐题明细走 /api/stats/overview 或导出脚本。
+
+  html += `<div class="note">${esc(d.globalSampleNote || '')}</div>`;
+
+  app.innerHTML = html;
+}
+
+const kpi = (v, k) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`;
+
+function tallyTable(title, rows, total) {
+  if (!rows?.length) return `<div class="card"><b>${esc(title)}</b><div class="note">暂无数据</div></div>`;
+  let s = `<div class="card"><b>${esc(title)}</b><table style="margin-top:8px"><thead><tr><th>类别</th><th class="n">人数</th><th class="n">占比</th></tr></thead><tbody>`;
+  for (const r of rows) {
+    s += `<tr><td>${esc(r.label)}</td><td class="n">${r.count}</td><td class="n">${pct(r.count / (total || 1))}</td></tr>`;
+  }
+  return s + '</tbody></table></div>';
+}
+
+function rowHtml(label, ratio, valueText) {
+  const w = Math.max(1, Math.min(100, ratio * 100));
+  return `<div class="row"><div class="lab">${esc(label)}</div><div class="track"><i style="width:${w.toFixed(1)}%"></i></div><div class="val">${esc(valueText)}</div></div>`;
+}
+
+// 题面在问卷里是直接问答题人的（「你的性别」），而其中一部分量表陈述句又写成
+// 第一人称（「父母的意见对我的选择影响很大」）。本页是**旁观者视角的报告**：
+// 对着统计结果说「你」像在问读者，说「我」则像是报告人在自述，两者都要改掉。
+//
+// 只改显示，不动问卷本身：shared-data/questionnaire.mjs 里的原文是填写页在用的，
+// 那里保持「你/我」才自然。改这里不需要动版本号，也不需要重新同步数据库。
+// 键用 questionCode，不靠字符串匹配 —— 以后改题面文字也不会失效；
+// 没收录的题直接回落成原始题面，所以新增题目不会渲染成空白。
+const OBSERVER_STEM = {
+  A_gender: '性别',
+  A_grade: '目前的年级',
+  A_department: '所在的院系大类',
+  A_origin: '生源地',
+  C_pref_appearance_ideal: '更倾向哪种关系开始的方式',
+  D_db_items: '以下哪些是受访者会直接终止关系的红线（可多选）',
+  F_campus: '主要在哪个校区活动',
+  F_platform: '用过哪些方式认识潜在对象（可多选）',
+  G_advice: '最想对学弟学妹说的一句恋爱建议',
+  G_moment: '在科大，有没有一个印象深刻的瞬间？（可选）',
+  // 以下原为第一人称量表陈述句
+  E_att_parents: '父母的意见对受访者的选择影响很大',
+  F_ratio: '「科大男女比例」实际影响过受访者的恋爱机会',
+  F_lab: '实验室 / 课题组作息让受访者很难维持一段关系',
+  F_future: '保研、出国等分流是受访者考虑感情时的重要因素',
+  F_cross_campus: '跨校区通勤是受访者会认真考虑的现实问题'
+};
+
+// 选项标签同样要去人称。原来是第一人称的那条在 D_db_items 的红线多选项里 ——
+// 如果只改题面不改选项，这一题内部就会出现「受访者」和「我」混用。
+// 键写成带引号的字符串：选项文案里会有括号、斜杠之类，不加引号不好维护。
+const OBSERVER_OPTION = {
+  D_db_items: {
+    '不尊重我的家人朋友': '不尊重受访者的家人朋友'
+  }
+};
+
+// 「自我」「忘我」这类是固定搭配，不是第一人称，不能当成违规命中。
+const FIRST_PERSON = /(?<!自|忘|无)我|咱/;
+const SECOND_PERSON = /你|您/;
+
+const observerStem = (dist) => OBSERVER_STEM[dist.questionCode] || dist.stem;
+const observerLabel = (dist, label) =>
+  (OBSERVER_OPTION[dist.questionCode] || {})[label] || label;
+
+function questionBlock(dist) {
+  const meta = `n=${dist.n}` +
+    (dist.preferNotToSayCount ? ` · 不愿回答 ${dist.preferNotToSayCount}` : '') +
+    (dist.skippedCount ? ` · 未答 ${dist.skippedCount}` : '');
+  let body = '';
+  if (dist.type === 'likert') {
+    const b = (dist.buckets || []).slice().sort((x, y) => Number(x.key) - Number(y.key));
+    const total = b.reduce((s, x) => s + x.count, 0) || 1;
+    body = '<div class="stack">' + b.map((x, i) =>
+      `<span style="width:${(x.count / total * 100).toFixed(2)}%;background:${SCALE_COLORS[i] || '#888'}" title="${esc(observerLabel(dist, x.label))}：${x.count} 人">${x.ratio >= 0.1 ? Math.round(x.ratio * 100) + '%' : ''}</span>`
+    ).join('') + '</div>' +
+      `<div class="statline">
+        ${dist.mean != null ? `<span>均值 <b>${n2(dist.mean)}</b></span><span>中位数 <b>${dist.median}</b></span>` : '<span>样本不足，不出均值</span>'}
+        <span>有效 <b>${dist.n}</b> 人</span></div>`;
+  } else {
+    body = (dist.buckets || []).map((x) => rowHtml(observerLabel(dist, x.label), x.ratio, pct(x.ratio) + (dist.type === 'multi' ? ' · ' + x.count + ' 人' : ''))).join('');
+  }
+  return `<div class="q"><div class="stem"><span>${esc(observerStem(dist))}</span><span class="meta">${meta}</span></div>${body}
+    <div class="note">${esc(dist.sampleNote)}</div></div>`;
+}
+
+main().catch((err) => {
+  app.innerHTML = `<div class="warn"><b>统计数据加载失败：${esc(err.message)}</b><br><br>
+    统计看板要读数据库，所以需要本地服务在跑。<br><br>
+    启动服务：<code>node apps/server/src/index.mjs</code><br>
+    然后改用这个地址打开本页（推荐）：<br>
+    <a href="${CONFIG.servedBase}/stats">${CONFIG.servedBase}/stats</a><br><br>
+    当前是「本地文件」模式${CONFIG.isLocalFile ? '（file:// 打开）' : ''}，接口地址指向
+    <code>${CONFIG.apiBase || '同源'}</code>。浏览器对本地文件的跨域请求限制很严，
+    即使服务已启动也可能被拦 —— 那就直接用上面那个 http 地址。</div>`;
+});
+
+})(); // 结束 IIFE
+</script>
+</body>
+</html>

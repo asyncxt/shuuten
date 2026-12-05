@@ -1,0 +1,865 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问卷 · 妮可问卷 NekoQuestions</title>
+  <!-- 2026-12-03 白天/夜间模式：theme.js 先设 data-theme 再渲染，避免闪一下深色 -->
+  <link rel="stylesheet" href="./theme.css">
+  <script src="./theme.js"></script>
+<style>
+    /* 自托管 Manrope（只含拉丁字形，约 14KB/字重；中文走下面的回退链）。
+     与 index.html 保持同一套声明，四页各自复制一份（本项目没有共享样式表）。
+     来源与许可见 fonts/ 目录。 */
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("./fonts/manrope-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("./fonts/manrope-500.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("./fonts/manrope-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 800; font-display: swap;
+    src: url("./fonts/manrope-800.woff2") format("woff2");
+  }
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c10; --bg-2: #0e1116; --panel: #131820; --panel-2: #171d27;
+    --ink: #e8edf5; --ink-2: #97a3b6; --ink-3: #5e6b7d;
+    --line: #232b37; --line-2: #1a212b;
+    --accent: #38bdf8; --accent-dim: #0369a1; --accent-ink: #7dd3fc; --accent-glow: rgba(56,189,248,.12);
+    --accent-on: #082f49; /* 浅色强调底上的文字色 */
+    --warn-bg: #241d0d; --warn-line: #6b5320; --warn-ink: #f0cf8a;
+    --danger: #e06a6a;
+    --radius: 12px; --radius-sm: 7px;
+    /* --mono 末尾那三个中文字体只用来兜中文字形：等宽字体（Consolas /
+       Courier New 等）都不含汉字，缺了兜底中文会掉到系统默认字体（宋体/点阵），
+       观感与页面其余部分明显不一致。回退是逐字形的，数字仍是等宽。 */
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Courier New",
+          "Microsoft YaHei", "PingFang SC", "Noto Sans SC", monospace;
+    --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+            "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(56,189,248,.07), transparent 70%),
+      radial-gradient(900px 460px at 96% 2%, rgba(92,157,255,.06), transparent 72%),
+      var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--line-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2); }
+
+  /* 进度条：固定在顶部，答题时始终能看到还剩多少 */
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--line-2); z-index: 50; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); transition: width .3s ease; }
+
+  header.site { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), transparent); }
+  header.site .inner { max-width: 760px; margin: 0 auto; padding: 26px 24px 20px; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11.5px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+  h1 { font-size: 22px; margin: 14px 0 8px; letter-spacing: -.02em; font-weight: 700; }
+  .lede { color: var(--ink-2); margin: 0; font-size: 14.5px; }
+  .barinfo { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); margin-top: 14px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 26px 24px 120px; }
+
+  /* 板块 */
+  section.sec { margin-bottom: 34px; scroll-margin-top: 20px; }
+  section.sec > h2 {
+    font-size: 16px; font-weight: 660; margin: 0 0 6px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px;
+  }
+  section.sec > h2 .n { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
+  section.sec > p.desc { color: var(--ink-3); font-size: 13px; margin: 8px 0 16px; }
+
+  /* 单题 */
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; }
+  .q.invalid { border-color: var(--danger); }
+  .q .stem { font-weight: 560; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; }
+  .q .stem .req { color: var(--accent); font-size: 12px; }
+  .q .hint { color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+  .q .err { color: var(--danger); font-size: 12.5px; margin-top: 6px; display: none; }
+  .q.invalid .err { display: block; }
+
+  /* 选项 */
+  .opts { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; }
+  .opt:hover { border-color: var(--accent-dim); background: var(--panel-2); }
+  .opt input { margin: 4px 0 0; accent-color: var(--accent); flex: none; }
+  .opt.q-option-prefer_not_to_say, .opt.q-option-none, .opt.q-option-no_red_line { color: var(--ink-3); }
+
+  /* 量表 */
+  .scale { margin-top: 12px; }
+  .scale-track { display: flex; gap: 6px; }
+  .scale-track label {
+    flex: 1; text-align: center; padding: 10px 4px; border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm); cursor: pointer; font-size: 14px;
+  }
+  .scale-track label:hover { border-color: var(--accent-dim); background: var(--panel-2); }
+  .scale-track input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale-track label.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-ink); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin-top: 6px; }
+  .pnts { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .pnts label { cursor: pointer; }
+
+  textarea {
+    width: 100%; margin-top: 10px; background: var(--bg-2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px;
+    font: 14px/1.6 var(--sans); resize: vertical; min-height: 80px;
+  }
+  textarea:focus { outline: none; border-color: var(--accent-dim); }
+  .counter { font-size: 11.5px; color: var(--ink-3); text-align: right; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  /* 底部固定操作栏 */
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(14,17,22,.94); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+  .actions .inner { max-width: 760px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .actions .stat { font-size: 12px; color: var(--ink-3); margin-right: auto; }
+  /* 自检行：把「事件是否绑上、点了几次」显示出来。
+     没有它会很难区分「页面没响应」和「用户没点到」—— 我们踩过一次，所以留着。 */
+  .selfcheck { font-size: 10.5px; color: var(--ink-3); opacity: .55; width: 100%; margin-top: 2px; }
+  .selfcheck.bad { color: var(--danger); opacity: 1; }
+  button {
+    font: 14px var(--sans); padding: 9px 18px; border-radius: var(--radius-sm); cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+  }
+  button:hover { border-color: var(--accent-dim); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-on); font-weight: 600; }
+  button.primary:hover { background: var(--accent-ink); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* 提示与结果 */
+  .note { font-size: 12px; color: var(--ink-3); margin-top: 12px; padding-left: 17px; position: relative; line-height: 1.65; }
+  .note::before { content: "○"; position: absolute; left: 0; color: var(--accent-dim); font-size: 10px; top: 1px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  .card + .card { margin-top: 12px; }
+  .err-box { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 16px 18px; font-size: 14px; }
+  .okv { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 36px; color: var(--accent-ink); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 14px; font-size: 13.5px; margin-top: 10px; }
+  .kv dt { color: var(--ink-3); }
+  .kv dd { margin: 0; word-break: break-all; }
+  ul.plain { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
+  .consent input { margin-top: 4px; accent-color: var(--accent); }
+  @media (max-width: 560px) {
+    .scale-track { flex-wrap: wrap; }
+    .scale-track label { flex: 1 1 28%; }
+    main { padding-bottom: 150px; }
+  }
+
+  /* ---------- 站点导航条 ---------- */
+    /* 全站唯一的跨页入口，sticky 常驻最顶部，滚到哪都够得着。
+视觉重量刻意压低：它是次要动作（换页），页面的重点是内容本身。
+当前页用强调色 + 下划线标出。 */
+    /* sticky 常驻页面最顶部：它是全站唯一的跨页入口，滚到哪都该够得着。
+       背景必须不透明，否则页面内容会从底下透出来。 */
+    .pagenav {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line); background: var(--bg-2);
+    }
+    .pagenav .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 26px;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .pagenav a {
+      position: relative; display: inline-block;
+      padding: 11px 12px; font-size: 13.5px; color: var(--ink-2);
+      text-decoration: none; border-bottom: 2px solid transparent;
+      transition: color .16s ease, border-color .16s ease;
+    }
+    .pagenav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--line); }
+    .pagenav a:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: -2px; }
+    .pagenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .pagenav a { transition: none; } }
+    @media (max-width: 560px) {
+      .pagenav .inner { padding: 0 18px; gap: 0; }
+      .pagenav a { padding: 10px 9px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<!-- 站点导航条：常驻页面最顶部（sticky），四个页面互相可达。
+     链接一律用「相对路径 + .html」：file:// 双击与 http 访问两种方式下都能用。
+     当前页用 aria-current="page" 标出，样式上给一条下划线。 -->
+<nav class="pagenav" aria-label="站点导航">
+  <div class="inner">
+    <a href="./surveys.html">问卷列表</a>
+    <!-- 三份问卷的入口只在「问卷列表」里，导航条不再单独列问卷 -->
+    <a href="./stats.html">三份问卷的数据</a>
+    <a href="./privacy.html">隐私说明</a>
+  </div>
+</nav>
+
+
+<div class="progress"><i id="progressbar"></i></div>
+
+<header class="site">
+  <div class="inner">
+    <div class="eyebrow"><i></i><span data-brand>—</span> · 匿名作答 · <span id="ver">—</span></div>
+    <h1 id="title">正在加载问卷…</h1>
+    <p class="lede" id="desc"></p>
+    <div class="barinfo" id="barinfo"></div>
+  </div>
+</header>
+
+<main id="app">
+  <div class="card">正在从本地服务加载问卷定义…</div>
+</main>
+
+<div class="actions">
+  <div class="inner">
+    <span class="stat" id="stat">—</span>
+    <button id="btn-restore" style="display:none">恢复上次未提交的作答</button>
+    <button id="btn-clear">清空重填</button>
+    <button id="btn-submit" class="primary">提交</button>
+    <span class="selfcheck" id="selfcheck">自检：正在初始化…</span>
+  </div>
+</div>
+
+<!-- 配置必须用「传统脚本」加载：file:// 下浏览器不允许加载 ES 模块，
+     用 <script type="module"> + import 会直接被 CORS 拦掉（实测报错见 survey-config.js 顶部）。 -->
+<script src="./survey-config.js"></script>
+<script>
+'use strict';
+// 传统脚本没有模块作用域，这里用 IIFE 圈住，避免污染全局
+(function () {
+const CONFIG = window.SURVEY_CONFIG || window.CONFIG;
+
+const app = document.getElementById('app');
+const stat = document.getElementById('stat');
+const progressBar = document.getElementById('progressbar');
+const btnSubmit = document.getElementById('btn-submit');
+const btnClear = document.getElementById('btn-clear');
+const btnRestore = document.getElementById('btn-restore');
+
+const STORAGE_KEY = 'ustc-love-survey-draft-v1';
+
+let QB = null;          // 问卷定义
+let answers = {};       // code -> 值
+let durations = {};     // code -> 停留毫秒
+let mountedAt = 0;
+let currentCode = null;
+let draftAvailable = false;  // 是否存在可恢复的草稿（决定按钮是否显示）
+let getFormEl = null;        // 表单元素查找函数，见 setFormLookup()
+let boundRadios = 0;         // 实际绑上事件的 radio 数
+let boundChecks = 0;         // 实际绑上事件的 checkbox 数
+let clickCount = 0;          // 用户实际点中选项的次数
+
+/**
+ * 自检信息。
+ *
+ * 存在的理由很实际：用户报「页面不能作答」时，我们无法判断是
+ *   ① 事件没绑上（代码问题）  ② 服务没开（数据问题）  ③ 用户没点到（操作问题）
+ * 把这三个数字显示出来，谁看一眼都能定位。
+ * 排查完可以删掉这个元素，但不删也无害——它只在底部占一行小字。
+ */
+function updateSelfCheck(extra) {
+  const el = document.getElementById('selfcheck');
+  if (!el) return;
+  const parts = [
+    '模式 ' + (CONFIG.isLocalFile ? 'file://' : 'http://'),
+    '选项绑定 ' + boundRadios + '/' + boundChecks,
+    '已点选 ' + clickCount + ' 次',
+    '已答 ' + Object.keys(answers).length + ' 题',
+  ];
+  if (extra) parts.push(extra);
+  el.textContent = '自检：' + parts.join(' · ');
+  const bad = boundRadios === 0 && QB && QB.questions.some((q) => q.type === 'single' || q.type === 'likert');
+  el.className = bad ? 'selfcheck bad' : 'selfcheck';
+  if (bad) el.textContent += '  ← 选项事件没绑上，请把这一行截图反馈';
+}
+
+/**
+ * 表单元素查找。
+ *
+ * 默认实现走 DOM 查询。抽成一个可替换的函数有两个原因：
+ *   1. 自动保存/草稿恢复这两条路径依赖「按 code 找到表单元素」，
+ *      把查找集中到一处，页面里就不会散落一堆 querySelector 字符串；
+ *   2. 无浏览器环境下可以用桩替换它，从而真正测到草稿恢复这条逻辑
+ *      （见 scripts/verify-survey-page.mjs）。
+ */
+function setFormLookup(fn) {
+  getFormEl = fn || ((sel) => app.querySelector(sel));
+}
+setFormLookup(null);
+
+function formEl(q) {
+  if (!getFormEl) return null;
+  return q.type === 'text' ? getFormEl('textarea[name="' + q.code + '"]') : getFormEl('input[name="' + q.code + '"]');
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------------------------------------------------------------------------
+// 加载问卷定义
+// ---------------------------------------------------------------------------
+async function loadQuestionnaire() {
+  // ⚠️ 必须带超时。没有超时时，如果请求被浏览器静默挂起（例如 file:// 页面发起的
+  // 跨域请求被安全策略拦掉），fetch 既不 resolve 也不 reject，页面就永远停在
+  // 「正在加载问卷…」——用户看到的是一片空白，且没有任何报错。这个坑真实发生过。
+  //
+  // 超时定 6 秒：本地服务正常时响应在毫秒级，等 6 秒基本只可能是「被拦了」。
+  // 与其让用户盯着空白页，不如早点告诉他去用 http 地址打开。
+  const timeoutMs = CONFIG.requestTimeoutMs || 6000;
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(CONFIG.apiBase + '/api/questionnaire', ctrl ? { signal: ctrl.signal } : undefined);
+    if (!res.ok) throw new Error('服务端返回 HTTP ' + res.status);
+    const body = await res.json();
+    if (!body.ok) throw new Error(body.error?.message || '接口返回失败');
+    return body.data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      const secs = timeoutMs >= 1000 ? Math.round(timeoutMs / 1000) + ' 秒' : timeoutMs + ' 毫秒';
+      throw new Error('请求超时（' + secs + '无响应）');
+    }
+    throw new Error(err && err.message ? err.message : String(err));
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// 服务端计时的起始凭据：打开页面时取一次，提交时放进 x-survey-start 头。
+// 拿不到也照样让人提交 —— 服务端那边会跳过时长校验并注明，不会误判。
+let startToken = '';
+// 设备本地 id：只存在这个浏览器里，用来挡住「同一台机器反复填」。
+// 清掉 localStorage 就换一个新身份 —— 这是成本最低的防重复，不追求绝对。
+function deviceId() {
+  try {
+    var id = localStorage.getItem('neko-device-id');
+    if (!id) {
+      id = 'd-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem('neko-device-id', id);
+    }
+    return id;
+  } catch (err) { return ''; }
+}
+
+// 从结果页点「重新填写」回来时带 ?refill=1，服务端才允许同一设备再交一份
+function isRefill() {
+  return /[?&]refill=1/.test(location.search);
+}
+
+async function ensureStartToken() {
+  try {
+    const res = await fetch(CONFIG.apiBase + '/api/survey/start?survey=romance', { cache: 'no-store' });
+    const body = await res.json();
+    if (body && body.ok) startToken = body.data.startToken || '';
+  } catch (err) {
+    // 静默失败：提交时服务端会给出「未取得计时凭据」的说明
+  }
+}
+/** 页面级错误展示。任何异常都应该走到这里，绝不留下「永远加载中」的界面。 */
+function fatal(title, detail) {
+  const where = CONFIG.apiBase || '同源';
+  const served = CONFIG.servedBase + '/survey';
+  app.innerHTML =
+    '<div class="err-box">' +
+    '<b>' + esc(title) + '</b><br>' +
+    (detail ? esc(detail) + '<br><br>' : '') +
+    '<b>怎么修</b><br>' +
+    '① 确认本地服务在跑（问卷要读写数据库，必须有服务）：<br>' +
+    '<code>node apps/server/src/index.mjs</code><br><br>' +
+    '② 改用服务端地址打开本页，这一条能解决绝大多数情况：<br>' +
+    '<a href="' + served + '">' + served + '</a><br><br>' +
+    '<b>当前状态</b>（反馈问题时请附上这一行）<br>' +
+    '打开方式 ' + (CONFIG.isLocalFile ? 'file://（本地文件）' : 'http://（服务端）') +
+    ' · 接口地址 <code>' + esc(where) + '</code>' +
+    '</div>';
+  // 页头那句「正在加载问卷…」必须一并改掉，否则界面自相矛盾
+  const h1 = document.getElementById('title');
+  if (h1) h1.textContent = '问卷没能加载';
+  const desc = document.getElementById('desc');
+  if (desc) desc.textContent = '下面写清了原因和修法，照做即可。';
+  btnSubmit.disabled = true;
+  btnClear.disabled = true;
+  const sc = document.getElementById('selfcheck');
+  if (sc) { sc.textContent = '自检：加载失败 —— ' + title; sc.className = 'selfcheck bad'; }
+}
+
+/** 兼容旧调用名 */
+function fail(message, hint) { fatal('问卷加载失败：' + message, hint); }
+
+// ---------------------------------------------------------------------------
+// 渲染
+// ---------------------------------------------------------------------------
+/** 页头品牌名由接口提供，页面里不硬编码站名（改站名只改根目录 site.config.json） */
+function applyBrand(fullName) {
+  const el = document.querySelector('[data-brand]');
+  if (el && fullName) el.textContent = fullName;
+}
+
+function render() {
+  applyBrand(QB.site?.fullName);
+  document.getElementById('ver').textContent = QB.meta.version;
+  document.getElementById('title').textContent = QB.meta.title;
+  document.getElementById('desc').textContent = QB.meta.description;
+  document.getElementById('barinfo').innerHTML = [
+    '共 ' + QB.questions.length + ' 题',
+    QB.sections.length + ' 个板块',
+    '匿名 · 不留学号与姓名',
+    '可随时退出',
+  ].map((t) => '<span>' + esc(t) + '</span>').join('');
+
+  const bySec = QB.sections.map((s) => ({
+    section: s,
+    questions: QB.questions.filter((q) => q.sectionId === s.id),
+  })).filter((x) => x.questions.length);
+
+  let html = '';
+
+  // 同意项放在最前面：先说明白收什么、怎么用，再开始问问题。
+  // （原来放在最后一节，作答者填完 41 题才第一次看到隐私提示，顺序是反的。）
+  html += '<section class="sec" id="consent-sec">' +
+    '<h2><span class="n">✓</span>先看隐私与同意</h2>' +
+    consentHtml() +
+    '</section>';
+
+  for (const { section, questions } of bySec) {
+    html += '<section class="sec" id="sec-' + section.id + '">' +
+      '<h2><span class="n">' + esc(section.code) + '</span>' + esc(section.title) + '</h2>' +
+      '<p class="desc">' + esc(section.description) + '</p>';
+    for (const q of questions) html += questionHtml(q);
+    html += '</section>';
+  }
+
+  app.innerHTML = html;
+  try {
+    bindEvents();
+  } catch (err) {
+    // 绑定失败会让页面「看得见但点不动」，是最难排查的状态之一，
+    // 所以这里必须显式报出来，而不是让它静默失败。
+    fatal('页面已渲染，但选项事件绑定失败', (err && err.message ? err.message : String(err)) +
+      '　（这属于代码问题，请把这一行反馈）');
+    return;
+  }
+  updateProgress();
+}
+
+function questionHtml(q) {
+  const parts = ['<div class="q" data-code="' + q.code + '">'];
+  parts.push('<div class="stem">' + esc(q.stem) + (q.required ? ' <span class="req">必答</span>' : '') + '</div>');
+  if (q.hint) parts.push('<div class="hint">' + esc(q.hint) + '</div>');
+
+  if (q.type === 'single') {
+    parts.push('<div class="opts">');
+    for (const o of q.options) {
+      parts.push('<label class="opt q-option-' + esc(o.code) + '">' +
+        '<input type="radio" name="' + q.code + '" value="' + esc(o.code) + '">' +
+        '<span>' + esc(o.label) + '</span></label>');
+    }
+    parts.push('</div>');
+  } else if (q.type === 'multi') {
+    parts.push('<div class="opts">');
+    for (const o of q.options) {
+      parts.push('<label class="opt q-option-' + esc(o.code) + '">' +
+        '<input type="checkbox" name="' + q.code + '" value="' + esc(o.code) + '"' +
+        (o.exclusive ? ' data-exclusive="1"' : '') + '>' +
+        '<span>' + esc(o.label) + (o.exclusive ? '<span class="hint">（与其他选项互斥）</span>' : '') + '</span></label>');
+    }
+    parts.push('</div>');
+  } else if (q.type === 'likert') {
+    parts.push('<div class="scale">');
+    parts.push('<div class="scale-track">');
+    for (let v = q.scaleMin; v <= q.scaleMax; v++) {
+      parts.push('<label data-v="' + v + '"><input type="radio" name="' + q.code + '" value="' + v + '">' + v + '</label>');
+    }
+    parts.push('</div>');
+    parts.push('<div class="scale-ends"><span>' + esc(q.scaleMinLabel || q.scaleMin + ' 分') + '</span><span>' +
+      esc(q.scaleMaxLabel || q.scaleMax + ' 分') + '</span></div>');
+    parts.push('</div>');
+    if (q.allowPreferNotToSay) {
+      parts.push('<div class="pnts"><label><input type="radio" name="' + q.code + '" value="prefer_not_to_say"> 这题我不想回答</label></div>');
+    }
+  } else if (q.type === 'text') {
+    const min = q.textMinLength ?? 0;
+    const max = q.textMaxLength ?? 500;
+    parts.push('<textarea name="' + q.code + '" maxlength="' + max + '" placeholder="' +
+      min + '–' + max + ' 字' + (q.required ? '' : '，可跳过') + '"></textarea>');
+    parts.push('<div class="counter" data-for="' + q.code + '">0 / ' + max + '</div>');
+    parts.push('<div class="pnts"><label><input type="checkbox" name="' + q.code + '__skip"> 跳过这题</label></div>');
+  }
+
+  parts.push('<div class="err"></div></div>');
+  return parts.join('');
+}
+
+function consentHtml() {
+  return '' +
+    '<div class="card">' +
+    '<p style="margin:0 0 12px;color:var(--ink-2);font-size:14px">' +
+    '这次问卷有 ' + QB.questions.length + ' 道题，全部匿名。开始之前，请先确认下面三件事。' +
+    '完整说明见 <a href="./privacy.html" target="_blank" rel="noopener">隐私说明</a>（新窗口打开）。</p>' +
+
+    '<div class="consent"><input type="checkbox" id="c-privacy">' +
+    '<label for="c-privacy">我已阅读 <a href="./privacy.html" target="_blank" rel="noopener">隐私说明</a>，' +
+    '了解数据用途与匿名边界（<b>必选</b>）</label></div>' +
+    '<div class="note">不收学号、姓名、手机号、邮箱、精确生日、精确院系；<b>不记录 IP 原文</b>（只存不可逆哈希，仅用于限流，且不出现在任何公开页面）。</div>' +
+
+    '<div class="consent"><input type="checkbox" id="c-agg">' +
+    '<label for="c-agg">我同意我的作答被用于聚合统计分析并公开展示（<b>必选</b>）</label></div>' +
+    '<div class="note">只以聚合形式出现（例如「女性填写者平均 3.85 分」），不会单独展示你的作答；样本量不足的分组不展示。</div>' +
+
+    '<div class="consent"><input type="checkbox" id="c-open">' +
+    '<label for="c-open">我同意我填写的开放题在脱敏、人工审核后公开展示（<b>可选</b>）</label></div>' +
+    '<div class="note">不勾选也能提交，此时开放题内容不会被公开。<br>' +
+    '另外：敏感题都有「不愿回答」选项，选它<b>不算漏答</b>，也不会降低你的样本有效性。</div>' +
+    '</div>';
+}
+
+// ---------------------------------------------------------------------------
+// 交互
+// ---------------------------------------------------------------------------
+function bindEvents() {
+  const radios = app.querySelectorAll('input[type=radio]');
+  const checks = app.querySelectorAll('input[type=checkbox]');
+  boundRadios = 0;
+  boundChecks = 0;
+
+  radios.forEach((el) => {
+    boundRadios += 1;
+    el.addEventListener('change', () => {
+      const name = el.name;
+      if (name.endsWith('__skip')) return;
+      clickCount += 1;
+      answers[name] = isNumericValue(el.value) ? Number(el.value) : el.value;
+      durations[name] = (durations[name] || 0) + (Date.now() - (mountedAt || Date.now()));
+      markScale(el);
+      clearInvalid(name);
+      saveDraft();
+      updateProgress();
+    });
+  });
+
+  checks.forEach((el) => {
+    boundChecks += 1;
+    el.addEventListener('change', () => {
+      const name = el.name;
+      if (name.endsWith('__skip')) {
+        // 勾选跳过 → 清掉该题作答；取消勾选不做事，等用户重新输入
+        if (el.checked) {
+          const code = name.replace('__skip', '');
+          delete answers[code];
+          const ta = app.querySelector('textarea[name="' + code + '"]');
+          if (ta) ta.value = '';
+        }
+        saveDraft(); updateProgress();
+        return;
+      }
+      if (name === 'c-privacy' || name === 'c-agg' || name === 'c-open') { saveDraft(); updateProgress(); return; }
+
+      // 互斥选项：选中它则清空同题其他选项，反之亦然
+      if (el.dataset.exclusive === '1' && el.checked) {
+        app.querySelectorAll('input[name="' + name + '"]').forEach((o) => { if (o !== el) o.checked = false; });
+      } else if (el.checked) {
+        app.querySelectorAll('input[name="' + name + '"][data-exclusive="1"]').forEach((o) => { o.checked = false; });
+      }
+      const picked = Array.from(app.querySelectorAll('input[name="' + name + '"]:checked')).map((o) => o.value);
+      if (picked.length) answers[name] = picked; else delete answers[name];
+      clearInvalid(name);
+      saveDraft();
+      updateProgress();
+    });
+  });
+
+  app.querySelectorAll('textarea').forEach((el) => {
+    const counter = app.querySelector('.counter[data-for="' + el.name + '"]');
+    const upd = () => {
+      if (counter) counter.textContent = el.value.length + ' / ' + el.maxLength;
+      if (el.value.trim()) answers[el.name] = el.value; else delete answers[el.name];
+      clearInvalid(el.name);
+      saveDraft();
+      updateProgress();
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('focus', () => { mountedAt = Date.now(); });
+  });
+  updateSelfCheck();
+}
+
+function isNumericValue(v) { return /^\d+$/.test(v); }
+
+function markScale(input) {
+  const wrap = input.closest('.scale-track');
+  if (!wrap) return;
+  wrap.querySelectorAll('label').forEach((l) => l.classList.toggle('on', l.dataset.v === input.value));
+}
+
+function clearInvalid(code) {
+  const box = app.querySelector('.q[data-code="' + code + '"]');
+  if (box) box.classList.remove('invalid');
+}
+
+function showInvalid(code, message) {
+  const box = app.querySelector('.q[data-code="' + code + '"]');
+  if (!box) return;
+  box.classList.add('invalid');
+  const err = box.querySelector('.err');
+  if (err) err.textContent = message;
+  if (currentCode === null) { currentCode = code; box.scrollIntoView({ block: 'center' }); }
+}
+
+function updateProgress() {
+  const required = QB.questions.filter((q) => q.required);
+  const done = required.filter((q) => answers[q.code] !== undefined && answers[q.code] !== '').length;
+  const optional = QB.questions.filter((q) => !q.required);
+  const optionalDone = optional.filter((q) => answers[q.code] !== undefined && answers[q.code] !== '').length;
+  const total = QB.questions.length;
+  const filled = done + optionalDone;
+  const pct = Math.round((filled / total) * 100);
+  progressBar.style.width = pct + '%';
+
+  let text = '已填 ' + filled + ' / ' + total + '（必答 ' + done + ' / ' + required.length + '）· ' + pct + '%';
+  // 有可恢复的草稿、且用户还没开始填时，在状态栏里提示一句，
+  // 而不是只靠一个容易被忽略的按钮
+  if (draftAvailable && filled === 0) text = '检测到上次未提交的作答，点右侧「恢复」继续 · ' + text;
+  stat.textContent = text;
+  updateSelfCheck();
+}
+
+// ---------------------------------------------------------------------------
+// 草稿
+// ---------------------------------------------------------------------------
+function saveDraft() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: QB?.meta?.version, answers, at: Date.now(),
+    }));
+  } catch { /* 隐私模式下写入会失败，忽略 */ }
+  // 注意：这里【不能】把恢复按钮藏起来。
+  // 每次填一题都会自动保存，如果在这里隐藏按钮，用户就再也看不到它了
+  // （之前就是这么写的：按钮只在首次渲染时出现，一答题就被自己藏掉）。
+}
+
+function readDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || d.version !== QB?.meta?.version) return null;
+    if (!d.answers || Object.keys(d.answers).length === 0) return null;
+    return d;
+  } catch { return null; }
+}
+
+function applyDraft(d) {
+  answers = { ...d.answers };
+  for (const q of QB.questions) {
+    const val = answers[q.code];
+    if (val === undefined) continue;
+    const el = formEl(q);
+    if (!el) continue;
+    if (Array.isArray(val)) {
+      if (el.checked !== undefined && q.type !== 'multi') el.checked = val.includes(el.value);
+      else app.querySelectorAll('input[name="' + q.code + '"]').forEach((o) => { o.checked = val.includes(o.value); });
+    } else if (q.type === 'text') {
+      el.value = String(val);
+      const c = app.querySelector('.counter[data-for="' + q.code + '"]');
+      if (c) c.textContent = el.value.length + ' / ' + el.maxLength;
+    } else {
+      // 单选/量表：同一 name 下按 value 找具体那一个
+      const inputs = app.querySelectorAll('input[name="' + q.code + '"]');
+      const target = inputs.find ? inputs.find((o) => String(o.value) === String(val)) : null;
+      if (target) { target.checked = true; markScale(target); }
+    }
+  }
+  updateProgress();
+}
+
+// ---------------------------------------------------------------------------
+// 提交
+// ---------------------------------------------------------------------------
+function collect() {
+  currentCode = null;
+  app.querySelectorAll('.q').forEach((el) => el.classList.remove('invalid'));
+  const issues = [];
+
+  for (const q of QB.questions) {
+    const v = answers[q.code];
+    const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
+    if (q.required && empty) { showInvalid(q.code, '这题必答'); issues.push(q.code); continue; }
+    if (empty) continue;
+    if (q.type === 'text') {
+      const s = String(v);
+      if (q.textMinLength && s.trim().length < q.textMinLength) { showInvalid(q.code, '至少 ' + q.textMinLength + ' 字'); issues.push(q.code); }
+      else if (q.textMaxLength && s.length > q.textMaxLength) { showInvalid(q.code, '最多 ' + q.textMaxLength + ' 字'); issues.push(q.code); }
+    }
+  }
+
+  const consent = {
+    privacy_notice_read: document.getElementById('c-privacy')?.checked === true,
+    aggregate_analysis: document.getElementById('c-agg')?.checked === true,
+    open_text_public_review: document.getElementById('c-open')?.checked === true,
+  };
+  if (!consent.privacy_notice_read) issues.push('consent-privacy');
+  if (!consent.aggregate_analysis) issues.push('consent-agg');
+
+  const payload = {
+    questionnaireVersion: QB.meta.version,
+    source: new URLSearchParams(location.search).get('s') || 'link',
+    totalDurationMs: Date.now() - (window.__openedAt || Date.now()),
+    tzOffsetMinutes: new Date().getTimezoneOffset(),
+    consent,
+    answers: Object.entries(answers).map(([code, value]) => {
+      const q = QB.questions.find((x) => x.code === code);
+      const text = typeof value === 'string' ? value : null;
+      if (q && q.type === 'text' && text && !text.trim()) return null;
+      return { questionCode: code, value, durationMs: durations[code] || undefined };
+    }).filter(Boolean),
+  };
+
+  return { issues, payload };
+}
+
+async function submit() {
+  const { issues, payload } = collect();
+  if (issues.length) {
+    if (issues[0] === 'consent-privacy' || issues[0] === 'consent-agg') {
+      // 同意项现在在页面最前面，出问题时把用户带回去，并明确说要勾哪一项
+      const sec = document.getElementById('consent-sec');
+      if (sec) sec.scrollIntoView({ block: 'start' });
+      else {
+        const box = document.querySelector('.consent');
+        if (box) box.scrollIntoView({ block: 'center' });
+      }
+      const which = issues[0] === 'consent-privacy' ? '「我已阅读隐私说明」' : '「同意用于聚合统计」';
+      stat.textContent = '还需要勾选最上方的' + which;
+    } else {
+      stat.textContent = '还有 ' + issues.filter((x) => !String(x).startsWith('consent')).length + ' 题需要修正';
+    }
+    return;
+  }
+
+  btnSubmit.disabled = true;
+  btnSubmit.textContent = '提交中…';
+  try {
+    const res = await fetch(CONFIG.apiBase + '/api/survey/submissions', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-survey-start': startToken,
+        'x-device-id': deviceId(),
+        ...(isRefill() ? { 'x-refill': '1' } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    const body = await res.json();
+    if (!res.ok || !body.ok) {
+      const err = body.error || {};
+      const issues = err.issues || [];
+      for (const it of issues) showInvalid(it.questionCode, it.message);
+      throw new Error((err.message || 'HTTP ' + res.status) + (issues.length ? '（' + issues.length + ' 处）' : ''));
+    }
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    showResult(body.data);
+  } catch (err) {
+    btnSubmit.disabled = false;
+    btnSubmit.textContent = '提交';
+    stat.textContent = '提交失败：' + err.message;
+  }
+}
+
+function showResult(r) {
+  // 提交成功后底部操作栏就没用了，收起来
+  const actions = document.querySelector('.actions');
+  if (actions) actions.style.display = 'none';
+  progressBar.style.width = '100%';
+  app.innerHTML =
+    '<section class="sec"><h2><span class="n">✓</span>提交成功</h2>' +
+    '<div class="card">' +
+    '<div class="okv">' + esc(r.message || '已收到') + '</div>' +
+    '<dl class="kv">' +
+    '<dt>提交编号</dt><dd>' + esc(r.submissionId) + '</dd>' +
+    '<dt>提交时间</dt><dd>' + esc(r.submittedAt) + '</dd>' +
+    '<dt>质量评分</dt><dd>' + r.qualityScore + (r.isValid ? '（计入统计）' : '（低于阈值，不计入统计）') + '</dd>' +
+    '<dt>开放题</dt><dd>' + (r.openTextQueuedForReview ? '已进入人工审核队列' : '不会公开展示') + '</dd>' +
+    '</dl>' +
+    (r.qualityReasons?.length
+      ? '<div class="note">被扣分的原因：' + r.qualityReasons.map(esc).join('；') +
+        '。数据仍然保留，只是默认不进统计，便于后续复核。</div>'
+      : '') +
+    '</div>' +
+    '<div class="card"><b>接下来</b><ul class="plain">' +
+    '<li><a href="' + CONFIG.servedBase + '/stats">看真实数据看板</a>（当前样本量还很小，图表会随提交增长而变化）</li>' +
+    '<li><a href="' + CONFIG.servedBase + '/survey">再填一份</a>（同一设备一小时内最多几份，防止灌水）</li>' +
+    '</ul></div>' +
+    '<div class="note">' + esc(r.sampleNote || '') + '</div>' +
+    '</section>';
+}
+
+// ---------------------------------------------------------------------------
+// 启动
+// ---------------------------------------------------------------------------
+window.__openedAt = Date.now();
+btnSubmit.addEventListener('click', submit);
+btnClear.addEventListener('click', () => {
+  if (!confirm('清空所有已填内容？此操作不可撤销。')) return;
+  answers = {}; durations = {};
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+  draftAvailable = false;
+  btnRestore.style.display = 'none';
+  render();
+});
+btnRestore.addEventListener('click', () => {
+  const d = readDraft();
+  if (!d) return;
+  applyDraft(d);
+  draftAvailable = false;
+  btnRestore.style.display = 'none';
+  updateProgress();
+});
+
+// 启动。传统脚本不支持顶层 await，所以用 Promise 链而不是 try/await。
+// 页面本身仍是 async 函数（loadQuestionnaire 是 async），只是顶层不用 await。
+loadQuestionnaire()
+  .then((data) => {
+    QB = data;
+    ensureStartToken();
+    render();
+    // 草稿是否存在只在这里判断一次；saveDraft() 不会再去动这个按钮
+    const draft = readDraft();
+    draftAvailable = !!draft;
+    if (draftAvailable) {
+      btnRestore.style.display = '';
+      updateProgress();
+    }
+  })
+  .catch((err) => {
+    fatal('无法加载问卷：' + (err && err.message ? err.message : String(err)),
+      CONFIG.isLocalFile
+        ? '你正在用 file:// 打开本页。浏览器对本地文件的限制有两条：' +
+          '① 不允许加载 ES 模块；② 对跨域接口请求限制很严。' +
+          '本页已经按第一条改成了传统脚本，但如果接口请求仍被拦，最稳的做法是用下面的 http 地址打开。'
+        : '页面与服务端同源，但接口没有响应。请确认服务进程还在运行（不是被关掉了）。');
+  });
+
+// 兜底：任何未捕获的异常都显示到页面上。
+// 这个站点是纯前端 + 本地服务，没有构建、没有监控，出问题时用户看不到控制台，
+// 于是「白屏」成了最难诊断的现象。宁可把错误糊在脸上，也不要留下空白页。
+window.addEventListener('error', (e) => {
+  if (document.getElementById('app') && !document.querySelector('.err-box')) {
+    fatal('页面脚本出错', (e.message || '未知错误') + '（' + (e.filename || '') + ':' + (e.lineno || 0) + '）');
+  }
+});
+window.addEventListener('unhandledrejection', (e) => {
+  if (document.getElementById('app') && !document.querySelector('.err-box')) {
+    fatal('异步操作失败', String(e.reason && e.reason.message ? e.reason.message : e.reason));
+  }
+});
+
+})(); // 结束 IIFE
+</script>
+</body>
+</html>
