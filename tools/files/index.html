@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件站</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #171a21; --line: #262b35;
+    --text: #e7e9ee; --muted: #8b93a3; --accent: #4c8dff; --danger: #e05252;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 760px; padding: 28px 18px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+  .bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 18px;
+  }
+  .bar .who { color: var(--muted); font-size: 13px; flex: 1; min-width: 140px; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line);
+    background: #202532; color: var(--text); padding: 7px 14px;
+  }
+  button:hover { border-color: #3a4152; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+  .list { display: grid; gap: 8px; }
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .name a { color: var(--text); text-decoration: none; }
+  .item .name a:hover { color: var(--accent); }
+  .item .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 14px; padding: 26px 0; text-align: center; }
+  .drop {
+    border: 1px dashed #39404f; border-radius: 12px; padding: 26px 16px;
+    text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 14px;
+  }
+  .drop.on { border-color: var(--accent); color: var(--accent); }
+  .drop strong { color: var(--text); font-weight: 500; }
+  .drop input[type=file] { display: none; }
+  .field { width: 100%; background: #12151c; border: 1px solid var(--line); color: var(--text);
+    border-radius: 9px; padding: 9px 11px; font: inherit; margin-bottom: 9px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-bg.on { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; width: 100%; max-width: 340px; }
+  .modal h2 { font-size: 16px; margin: 0 0 4px; }
+  .modal p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .msg { font-size: 13px; min-height: 20px; color: var(--muted); margin-top: 6px; }
+  .msg.err { color: var(--danger); }
+  .tip { color: var(--muted); font-size: 12px; margin-top: 22px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>文件站</h1>
+  <div class="sub">谁都能打开看；要传文件得先登录。</div>
+
+  <div class="bar">
+    <span class="who" id="who">未登录（只能浏览）</span>
+    <button class="ghost" id="btnLogin">登录</button>
+    <button class="ghost" id="btnLogout" hidden>退出</button>
+  </div>
+
+  <div class="drop" id="drop" hidden>
+    <div id="dropText"><strong>点击这里选择文件</strong>，或者把文件拖进来</div>
+    <input type="file" id="fileInput" multiple>
+  </div>
+
+  <div class="list" id="list"><div class="empty">加载中…</div></div>
+
+  <div class="tip">
+    上传后文件存在 Cloudflare 之外的对象存储里（Supabase），不经过任何人的电脑。<br>
+    单个文件上限 25MB，只允许图片、文档、压缩包、音视频。
+  </div>
+</div>
+
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <h2>登录后才能上传</h2>
+    <p>用你自己的邮箱和密码。</p>
+    <input class="field" id="email" type="email" placeholder="邮箱" autocomplete="username">
+    <input class="field" id="pass" type="password" placeholder="密码" autocomplete="current-password">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="primary" id="btnDoLogin" style="flex:1">登录</button>
+      <button class="ghost" id="btnCancel">取消</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+/* ====== 只改这三行 ====== */
+const SUPABASE_URL = 'https://uoundrhzlqdsgslrfnks.supabase.co'
+const SUPABASE_ANON_KEY = 'sb_publishable__0L9jcfFKmTK-XjI5qZFzA_Lakv9gJY'
+const BUCKET = 'files'
+/* ======================== */
+
+const MAX_BYTES = 25 * 1024 * 1024
+const ALLOWED = /\.(jpg|jpeg|png|gif|webp|svg|pdf|txt|md|zip|rar|7z|mp4|mp3|wav|docx?|xlsx?|pptx?)$/i
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+const $ = (id) => document.getElementById(id)
+const listEl = $('list'), drop = $('drop'), dropText = $('dropText'), fileInput = $('fileInput')
+const whoEl = $('who'), btnLogin = $('btnLogin'), btnLogout = $('btnLogout')
+const loginModal = $('loginModal'), loginMsg = $('loginMsg')
+
+let session = null
+
+function fmtSize(n) {
+  if (!n && n !== 0) return ''
+  const u = ['B', 'KB', 'MB', 'GB']
+  let i = 0, v = n
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++ }
+  return v.toFixed(v >= 10 || i === 0 ? 0 : 1) + ' ' + u[i]
+}
+
+function fmtTime(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const p = (x) => String(x).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+async function refreshAuth() {
+  const { data } = await sb.auth.getSession()
+  session = data.session || null
+  const logged = !!session
+  whoEl.textContent = logged ? ('已登录：' + (session.user.email || '')) : '未登录（只能浏览）'
+  btnLogin.hidden = logged
+  btnLogout.hidden = !logged
+  drop.hidden = !logged
+}
+
+async function loadList() {
+  const { data, error } = await sb.storage.from(BUCKET).list('', {
+    limit: 200, sortBy: { column: 'created_at', order: 'desc' }
+  })
+  if (error) {
+    listEl.innerHTML = '<div class="empty">读不到文件列表：' + error.message + '</div>'
+    return
+  }
+  const files = (data || []).filter((f) => f.name && f.metadata)
+  if (!files.length) {
+    listEl.innerHTML = '<div class="empty">还没有文件</div>'
+    return
+  }
+  listEl.innerHTML = ''
+  for (const f of files) {
+    const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(f.name)
+    const row = document.createElement('div')
+    row.className = 'item'
+    const size = fmtSize(f.metadata?.size)
+    const time = fmtTime(f.created_at || f.updated_at)
+    row.innerHTML = `
+      <span class="name"><a href="${pub.publicUrl}" target="_blank" rel="noopener">${f.name}</a></span>
+      <span class="meta">${size}${time ? ' · ' + time : ''}</span>
+    `
+    if (session) {
+      const del = document.createElement('button')
+      del.className = 'ghost'
+      del.textContent = '删除'
+      del.onclick = async () => {
+        if (!confirm('删掉 ' + f.name + '？')) return
+        const { error: e2 } = await sb.storage.from(BUCKET).remove([f.name])
+        if (e2) alert('删除失败：' + e2.message)
+        else loadList()
+      }
+      row.appendChild(del)
+    }
+    listEl.appendChild(row)
+  }
+}
+
+async function uploadFiles(files) {
+  if (!session) return
+  for (const f of files) {
+    if (f.size > MAX_BYTES) { alert(f.name + ' 超过 25MB，跳过'); continue }
+    if (!ALLOWED.test(f.name)) { alert(f.name + ' 类型不允许，跳过'); continue }
+    const safe = f.name.replace(/[\\/:*?"<>|]/g, '_')
+    const path = Date.now() + '-' + safe
+    dropText.innerHTML = '正在上传 <strong>' + safe + '</strong> …'
+    const { error } = await sb.storage.from(BUCKET).upload(path, f, { upsert: false })
+    if (error) alert(safe + ' 上传失败：' + error.message)
+  }
+  dropText.innerHTML = '<strong>点击这里选择文件</strong>，或者把文件拖进来'
+  loadList()
+}
+
+/* 事件 */
+btnLogin.onclick = () => { loginMsg.textContent = ''; loginModal.classList.add('on'); $('email').focus() }
+btnLogout.onclick = async () => { await sb.auth.signOut(); location.reload() }
+$('btnCancel').onclick = () => loginModal.classList.remove('on')
+$('btnDoLogin').onclick = async () => {
+  const email = $('email').value.trim(), pass = $('pass').value
+  if (!email || !pass) { loginMsg.textContent = '邮箱和密码都要填'; loginMsg.className = 'msg err'; return }
+  loginMsg.textContent = '正在登录…'; loginMsg.className = 'msg'
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass })
+  if (error) { loginMsg.textContent = '登录失败：' + error.message; loginMsg.className = 'msg err'; return }
+  loginModal.classList.remove('on')
+  $('pass').value = ''
+  await refreshAuth()
+  loadList()
+}
+$('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnDoLogin').click() })
+
+drop.onclick = () => fileInput.click()
+fileInput.onchange = () => { uploadFiles(fileInput.files); fileInput.value = '' }
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('on') })
+drop.addEventListener('dragleave', () => drop.classList.remove('on'))
+drop.addEventListener('drop', (e) => {
+  e.preventDefault(); drop.classList.remove('on')
+  if (e.dataTransfer?.files?.length) uploadFiles(e.dataTransfer.files)
+})
+
+sb.auth.onAuthStateChange(() => { refreshAuth() })
+
+await refreshAuth()
+loadList()
+</script>
+</body>
+</html>

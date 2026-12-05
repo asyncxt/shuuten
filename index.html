@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shuuten</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>shuuten</h1>
+  <div class="sub">自己的小站合集，点一张卡片进去看。</div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot"><span id="total">0</span> 个合集 · <span id="total2">0</span> 个网站</div>
+</div>
+
+<script src="sites.js"></script>
+<script>
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const list = (window.SITES || []).slice()
+const grid = document.getElementById('grid')
+let siteCount = 0
+
+if (!list.length) {
+  grid.innerHTML = '<div class="empty">还没有合集，去 sites.js 里加一个。</div>'
+}
+
+for (const c of list) {
+  const entries = c.entries || []
+  siteCount += entries.length
+
+  const card = document.createElement('a')
+  card.className = 'card'
+  card.href = 'collection.html?id=' + encodeURIComponent(c.id)
+  card.innerHTML =
+    '<h2><span class="dot" style="background:' + esc(c.color || '#4c8dff') + '"></span>' +
+    esc(c.name) + '<span class="count">' + entries.length + '</span></h2>' +
+    '<p class="desc">' + esc(c.desc || '') + '</p>' +
+    '<div class="peek">' + entries.slice(0, 4).map((e) =>
+      '<span class="chip">' + esc(e.title) + '</span>').join('') + '</div>'
+  grid.appendChild(card)
+}
+
+document.getElementById('total').textContent = list.length
+document.getElementById('total2').textContent = siteCount
+</script>
+</body>
+</html>

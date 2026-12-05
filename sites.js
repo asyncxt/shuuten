@@ -1,0 +1,35 @@
+/* 站点数据：加网站只改这里，不用动页面。
+   id       合集地址用，英文小写，改完旧链接就失效
+   name     显示名
+   desc     一句话说明
+   entries  这个合集里的网站：title / desc / href（相对 dist 根目录）/ soon（还没上线就写 true） */
+
+window.SITES = [
+  {
+    id: 'archasync',
+    name: 'archasync',
+    color: '#4c8dff',
+    desc: '归档与整理相关的东西',
+    entries: [
+      { title: '问卷', desc: '填一下问卷', href: '', soon: true }
+    ]
+  },
+  {
+    id: 'games',
+    name: '游戏',
+    color: '#f0a13c',
+    desc: '手写的小游戏',
+    entries: [
+      { title: '2048', desc: '方向键 / WASD / 手指滑动，合到 2048', href: 'games/2048/index.html' }
+    ]
+  },
+  {
+    id: 'tools',
+    name: '工具',
+    color: '#3fbf8f',
+    desc: '自用的小工具',
+    entries: [
+      { title: '文件站', desc: '谁都能打开看，登录后才能上传', href: 'tools/files/index.html' }
+    ]
+  }
+]

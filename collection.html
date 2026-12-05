@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合集</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="index.html">← 全部合集</a></div>
+  <h1 id="title">合集</h1>
+  <div class="sub" id="desc"></div>
+
+  <div class="list" id="list"></div>
+
+  <div class="foot">加网站改 dist/sites.js 就行。</div>
+</div>
+
+<script src="sites.js"></script>
+<script>
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const id = new URLSearchParams(location.search).get('id')
+const c = (window.SITES || []).find((x) => x.id === id)
+const listEl = document.getElementById('list')
+
+if (!c) {
+  document.getElementById('title').textContent = '找不到这个合集'
+  document.getElementById('desc').textContent = ''
+  listEl.innerHTML = '<div class="empty"><a href="index.html" style="color:#4c8dff">回首页</a></div>'
+} else {
+  document.title = c.name + ' · shuuten'
+  document.getElementById('title').textContent = c.name
+  document.getElementById('desc').textContent = c.desc || ''
+  const entries = c.entries || []
+
+  if (!entries.length) listEl.innerHTML = '<div class="empty">这个合集还是空的。</div>'
+
+  for (const e of entries) {
+    const el = document.createElement(e.soon ? 'div' : 'a')
+    el.className = 'row' + (e.soon ? ' soon' : '')
+    if (!e.soon) el.href = e.href
+    el.innerHTML =
+      '<div><div class="name">' + esc(e.title) + '</div>' +
+      '<div class="meta">' + esc(e.desc || '') + '</div></div>' +
+      '<div class="go">' + (e.soon ? '还没上线' : '打开 →') + '</div>'
+    listEl.appendChild(el)
+  }
+}
+</script>
+</body>
+</html>

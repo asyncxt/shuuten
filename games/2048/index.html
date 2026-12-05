@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2048</title>
+<style>
+  :root{
+    --bg:#faf8ef; --board:#bbada0; --cell:#cdc1b4;
+    --t2:#eee4da; --t4:#ede0c8; --t8:#f2b179; --t16:#f59563;
+    --t32:#f67c5f; --t64:#f65e3b; --t128:#edcf72; --t256:#edcc61;
+    --t512:#edc850; --t1024:#edc53f; --t2048:#edc22e;
+    --dark:#776e65; --light:#f9f6f2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--dark);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:16px;overflow:hidden;touch-action:none;
+  }
+  .top{width:min(92vw,460px)}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+  h1{margin:0;font-size:42px;letter-spacing:-1px}
+  .scores{display:flex;gap:8px}
+  .box{background:var(--board);color:#fff;border-radius:8px;padding:7px 14px;text-align:center;min-width:78px}
+  .box .k{font-size:11px;opacity:.85;letter-spacing:1px}
+  .box .v{font-size:19px;font-weight:700;line-height:1.2}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .hint{font-size:13px;opacity:.72;line-height:1.5;flex:1}
+  button{
+    font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;
+    background:#8f7a66;color:#f9f6f2;padding:10px 18px;white-space:nowrap;
+  }
+  button:active{transform:translateY(1px)}
+  .board{
+    position:relative;width:min(92vw,460px);aspect-ratio:1/1;
+    background:var(--board);border-radius:10px;padding:10px;
+    display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;
+  }
+  .cell{background:var(--cell);border-radius:6px}
+  .tile{
+    position:absolute;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;font-weight:800;transition:left .09s ease,top .09s ease;
+    font-size:34px;
+  }
+  .pop{animation:pop .14s ease}
+  @keyframes pop{from{transform:scale(.86)}to{transform:scale(1)}}
+  .over{
+    position:absolute;inset:0;border-radius:10px;background:rgba(250,248,239,.82);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    font-size:26px;font-weight:800;color:#776e65;z-index:9;
+  }
+  .over.on{display:flex}
+  .over span{font-size:15px;font-weight:400;opacity:.75}
+  .foot{margin-top:12px;font-size:12px;opacity:.55;text-align:center}
+  @media (max-width:420px){
+    h1{font-size:34px}
+    .tile{font-size:26px}
+    .board{gap:8px;padding:8px}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="head">
+    <h1>2048</h1>
+    <div class="scores">
+      <div class="box"><div class="k">SCORE</div><div class="v" id="score">0</div></div>
+      <div class="box"><div class="k">BEST</div><div class="v" id="best">0</div></div>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="hint">方向键 / WASD 移动，手机上下左右滑。<br>相同的数字碰在一起就合并，目标 2048。</div>
+    <button id="new">新游戏</button>
+  </div>
+</div>
+
+<div class="board" id="board">
+  <div class="over" id="over">游戏结束<span>点「新游戏」再来一局</span></div>
+</div>
+<div class="foot">目标：拼出 2048</div>
+
+<script>
+const N = 4, PAD = 10, GAP = 10
+const boardEl = document.getElementById('board')
+const scoreEl = document.getElementById('score')
+const bestEl  = document.getElementById('best')
+const overEl  = document.getElementById('over')
+
+let grid, score, best, tiles = [], over = false
+
+const COLORS = {
+  2:['#eee4da','#776e65'], 4:['#ede0c8','#776e65'], 8:['#f2b179','#f9f6f2'],
+  16:['#f59563','#f9f6f2'], 32:['#f67c5f','#f9f6f2'], 64:['#f65e3b','#f9f6f2'],
+  128:['#edcf72','#f9f6f2'], 256:['#edcc61','#f9f6f2'], 512:['#edc850','#f9f6f2'],
+  1024:['#edc53f','#f9f6f2'], 2048:['#edc22e','#f9f6f2']
+}
+
+best = Number(localStorage.getItem('best2048') || 0)
+bestEl.textContent = best
+
+// 格子基准位（相对 board 内边距算）
+function cellSize(){
+  const w = boardEl.clientWidth
+  return (w - PAD*2 - GAP*(N-1)) / N
+}
+function posAt(r, c){
+  const s = cellSize()
+  return { x: PAD + c*(s+GAP), y: PAD + r*(s+GAP), s }
+}
+
+function newGame(){
+  grid = Array.from({length:N}, () => Array(N).fill(0))
+  score = 0; over = false
+  overEl.classList.remove('on')
+  tiles.forEach(t => t.el.remove()); tiles = []
+  addTile(); addTile()
+  render()
+}
+
+function emptyCells(){
+  const out = []
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!grid[r][c]) out.push([r,c])
+  return out
+}
+
+function addTile(){
+  const cells = emptyCells()
+  if (!cells.length) return
+  const [r, c] = cells[Math.floor(Math.random()*cells.length)]
+  grid[r][c] = Math.random() < 0.9 ? 2 : 4
+  spawnEl(r, c, grid[r][c], true)
+}
+
+function spawnEl(r, c, v, pop){
+  const {x, y, s} = posAt(r, c)
+  const el = document.createElement('div')
+  el.className = 'tile' + (pop ? ' pop' : '')
+  el.textContent = v
+  el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;`
+  styleTile(el, v)
+  boardEl.appendChild(el)
+  const rec = { el, r, c, v }
+  tiles.push(rec)
+  return rec
+}
+
+function styleTile(el, v){
+  const [bg, fg] = COLORS[v] || ['#3c3a32','#f9f6f2']
+  el.style.background = bg
+  el.style.color = fg
+  el.style.fontSize = (v >= 1024 ? 26 : v >= 128 ? 30 : 34) + 'px'
+  if (window.innerWidth <= 420) el.style.fontSize = (v >= 1024 ? 20 : v >= 128 ? 24 : 26) + 'px'
+}
+
+function render(){
+  // 把 tile 元素按 grid 重新定位
+  const byCell = new Map()
+  for (const t of tiles){
+    const key = t.r + ',' + t.c
+    if (!byCell.has(key)) byCell.set(key, [])
+    byCell.get(key).push(t)
+  }
+  for (const t of tiles){
+    const {x, y, s} = posAt(t.r, t.c)
+    t.el.style.left = x + 'px'
+    t.el.style.top = y + 'px'
+    t.el.style.width = s + 'px'
+    t.el.style.height = s + 'px'
+  }
+  scoreEl.textContent = score
+  if (score > best){ best = score; bestEl.textContent = best; localStorage.setItem('best2048', best) }
+}
+
+function slideLine(line){
+  // line: 数字数组，长度 4；返回 {line, gained}
+  const nums = line.filter(v => v)
+  const out = []
+  let gained = 0
+  for (let i=0;i<nums.length;i++){
+    if (i+1 < nums.length && nums[i] === nums[i+1]){
+      const v = nums[i]*2
+      out.push(v); gained += v; i++
+    } else out.push(nums[i])
+  }
+  while (out.length < N) out.push(0)
+  return { line: out, gained }
+}
+
+function move(dir){ // 'up','down','left','right'
+  if (over) return
+  let changed = false, gained = 0
+  const before = JSON.stringify(grid)
+
+  for (let i=0;i<N;i++){
+    let line
+    if (dir === 'left')  line = grid[i].slice()
+    if (dir === 'right') line = grid[i].slice().reverse()
+    if (dir === 'up')    line = grid.map(row => row[i])
+    if (dir === 'down')  line = grid.map(row => row[i]).reverse()
+
+    const res = slideLine(line)
+    gained += res.gained
+    let out = res.line
+    if (dir === 'right' || dir === 'down') out = out.slice().reverse()
+
+    for (let j=0;j<N;j++){
+      if (dir === 'left' || dir === 'right') grid[i][j] = out[j]
+      else grid[j][i] = out[j]
+    }
+  }
+
+  if (JSON.stringify(grid) !== before){
+    changed = true
+    score += gained
+    // 重建 tile 元素：位置变化用过渡，合并后重绘
+    rebuildTiles()
+    if (gained) {}
+    addTile()
+    if (!canMove()){ over = true; overEl.classList.add('on') }
+    render()
+  }
+}
+
+// 依据 grid 重建 tile 元素（保证不会残留旧元素）
+function rebuildTiles(){
+  for (const t of tiles) t.el.remove()
+  tiles = []
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    const v = grid[r][c]
+    if (v){
+      const rec = spawnEl(r, c, v, false)
+      const {x, y, s} = posAt(r, c)
+      rec.el.style.left = x + 'px'
+      rec.el.style.top = y + 'px'
+      rec.el.style.width = s + 'px'
+      rec.el.style.height = s + 'px'
+    }
+  }
+}
+
+function canMove(){
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    if (!grid[r][c]) return true
+    if (c+1<N && grid[r][c] === grid[r][c+1]) return true
+    if (r+1<N && grid[r][c] === grid[r+1][c]) return true
+  }
+  return false
+}
+
+// 键盘
+const KEYS = {
+  ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
+  w:'up', s:'down', a:'left', d:'right', W:'up', S:'down', A:'left', D:'right'
+}
+window.addEventListener('keydown', e => {
+  const dir = KEYS[e.key]
+  if (dir){ e.preventDefault(); move(dir) }
+}, {passive:false})
+
+// 触屏滑动
+let sx = 0, sy = 0, tracking = false
+boardEl.addEventListener('touchstart', e => {
+  const t = e.touches[0]; sx = t.clientX; sy = t.clientY; tracking = true
+}, {passive:true})
+boardEl.addEventListener('touchmove', e => { if (tracking) e.preventDefault() }, {passive:false})
+boardEl.addEventListener('touchend', e => {
+  if (!tracking) return
+  tracking = false
+  const t = e.changedTouches[0]
+  const dx = t.clientX - sx, dy = t.clientY - sy
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return
+  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'))
+}, {passive:true})
+
+// 背景格
+for (let i=0;i<N*N;i++){
+  const d = document.createElement('div')
+  d.className = 'cell'
+  boardEl.insertBefore(d, overEl)
+}
+
+document.getElementById('new').addEventListener('click', newGame)
+window.addEventListener('resize', () => { tiles.forEach(t => { const p = posAt(t.r,t.c); t.el.style.width = p.s+'px'; t.el.style.height = p.s+'px' }); render() })
+
+newGame()
+</script>
+</body>
+</html>
