@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音游抽卡 · ReAmplus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">← 全部合集</a><span>·</span><a href="../collection.html?id=reamplus">ReAmplus</a></div>
+
+  <header class="head">
+    <div class="title">
+      <h1>音游抽卡</h1>
+      <div class="tagline">开卡包，集曲目，凑满图鉴</div>
+    </div>
+    <div class="hud">
+      <div class="hud-item"><span class="hud-k">收藏等级</span><b id="hudLevel">1</b></div>
+      <div class="hud-item"><span class="hud-k">星屑</span><b class="dust" id="hudDust">0</b></div>
+      <div class="hud-item"><span class="hud-k">图鉴</span><b id="hudCollect">0/0</b></div>
+    </div>
+  </header>
+
+  <div class="xp"><span id="xpText"></span><i id="xpFill"></i></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-act="tab" data-tab="pull">抽卡</button>
+    <button class="tab" data-act="tab" data-tab="book">图鉴</button>
+    <button class="tab" data-act="tab" data-tab="ach">成就</button>
+    <button class="tab" data-act="tab" data-tab="save">存档</button>
+  </nav>
+
+  <main>
+    <section class="pane on" id="pane-pull"></section>
+    <section class="pane" id="pane-book"></section>
+    <section class="pane" id="pane-ach"></section>
+    <section class="pane" id="pane-save"></section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-inner">
+    <div class="overlay-head">
+      <h2 id="ovTitle">开包结果</h2>
+      <span class="sp"></span>
+      <button class="btn ghost" data-act="skip" id="ovSkip">全部翻开</button>
+    </div>
+    <div class="reveal" id="reveal"></div>
+    <div class="overlay-foot">
+      <span class="hint" id="ovHint"></span>
+      <button class="btn primary" data-act="done">收下</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" data-act="modal-close"></div>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

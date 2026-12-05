@@ -38,7 +38,8 @@ window.SITES = [
     color: '#a06cff',
     desc: '零碎的页面，随手放在这里',
     entries: [
-      { title: 'Zalgo 文字', desc: '把一段话揉成爬满符号的样子', href: 'ReAmplus/index.html' }
+      { title: 'Zalgo 文字', desc: '把一段话揉成爬满符号的样子', href: 'ReAmplus/index.html' },
+      { title: '音游抽卡', desc: '开卡包集音游曲目，升级解锁更高稀有度', href: 'ReAmplus/gacha/index.html' }
     ]
   }
 ]
