@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gametest01 · ReAmplus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">← ReAmplus</a><span>·</span><a href="../../collection.html?id=reamplus">全部合集</a></div>
+
+  <header class="hud">
+    <div class="who">
+      <div class="avatar" id="avatar">☀️</div>
+      <div>
+        <div class="pname" id="pname">玩家</div>
+        <div class="plv" id="plv">Lv.1</div>
+      </div>
+    </div>
+    <div class="wallet">
+      <span id="coins">🪙 0</span>
+      <span id="tickets">🎟️ 0</span>
+    </div>
+  </header>
+
+  <div class="xpbar"><i id="xpFill"></i><span id="xpText"></span></div>
+
+  <nav class="tabs" id="tabs">
+    <button data-act="tab" data-tab="home" class="on">主页</button>
+    <button data-act="tab" data-tab="train">强化</button>
+    <button data-act="tab" data-tab="shop">商店</button>
+    <button data-act="tab" data-tab="gacha">抽卡</button>
+    <button data-act="tab" data-tab="battle">挑战</button>
+  </nav>
+
+  <main>
+    <section class="pane on" id="pane-home"></section>
+    <section class="pane" id="pane-train"></section>
+    <section class="pane" id="pane-shop"></section>
+    <section class="pane" id="pane-gacha"></section>
+    <section class="pane" id="pane-battle"></section>
+  </main>
+
+  <div class="foot">
+    进度自动保存在这台设备的浏览器里 · <a href="#" data-act="reset">重新开始</a>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="battle">
+    <h3 id="battleTitle">战斗</h3>
+    <div class="hpbar enemy"><i id="enemyBar"></i></div>
+    <div class="hpline"><span id="enemyName">敌人</span><span id="enemyHp">0 / 0</span></div>
+    <div class="hpbar"><i id="playerBar"></i></div>
+    <div class="hpline"><span id="playerName">我方</span><span id="playerHp">0 / 0</span></div>
+    <div class="blog" id="blog"></div>
+    <div class="battle-foot">
+      <span class="hint" id="battleHint"></span>
+      <button class="btn ghost" data-act="skip" id="skipBtn">跳过</button>
+      <button class="btn primary" data-act="close-battle" id="closeBattle" hidden>返回主页</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
