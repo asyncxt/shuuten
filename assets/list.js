@@ -38,8 +38,14 @@
     const root = listEl.dataset.root || ''
     const c = sites.find((x) => x.id === id)
 
+    // 除主页外，第一栏固定是返回上级
+    addRow('../', '../')
+
     if (!c) {
-      listEl.innerHTML = '<div class="empty">找不到这个合集。</div>'
+      const empty = document.createElement('div')
+      empty.className = 'empty'
+      empty.textContent = '找不到这个合集。'
+      listEl.appendChild(empty)
       return
     }
 

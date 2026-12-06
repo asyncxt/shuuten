@@ -156,20 +156,36 @@ async function refreshAuth() {
   drop.hidden = !logged
 }
 
+function upRow() {
+  const a = document.createElement('a')
+  a.className = 'row'
+  a.href = '../'
+  a.innerHTML = '<span class="ico"></span><span class="dir">../</span>'
+  return a
+}
+
 async function loadList() {
   const { data, error } = await sb.storage.from(BUCKET).list('', {
     limit: 200, sortBy: { column: 'created_at', order: 'desc' }
   })
+  listEl.innerHTML = ''
+  listEl.appendChild(upRow())
+
   if (error) {
-    listEl.innerHTML = '<div class="empty">读不到文件列表：' + error.message + '</div>'
+    const e1 = document.createElement('div')
+    e1.className = 'empty'
+    e1.textContent = '读不到文件列表：' + error.message
+    listEl.appendChild(e1)
     return
   }
   const files = (data || []).filter((f) => f.name && f.metadata)
   if (!files.length) {
-    listEl.innerHTML = '<div class="empty">还没有文件</div>'
+    const e2 = document.createElement('div')
+    e2.className = 'empty'
+    e2.textContent = '还没有文件'
+    listEl.appendChild(e2)
     return
   }
-  listEl.innerHTML = ''
   for (const f of files) {
     const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(f.name)
     const row = document.createElement('div')

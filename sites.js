@@ -24,6 +24,15 @@ window.SITES = [
     ]
   },
   {
+    id: 'tools',
+    name: 'tools',
+    color: '#8a94a6',
+    desc: '空目录',
+    entries: [
+      { title: 'tools', desc: '空目录', href: 'tools/index.html' }
+    ]
+  },
+  {
     id: 'files',
     name: 'files',
     color: '#3fbf8f',
