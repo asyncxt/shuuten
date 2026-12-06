@@ -4,91 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>終点-ex9v3 Speed</title>
-<style>
-  :root {
-    --ink: #111318;
-    --muted: #9aa0ab;
-    --line: #ededf1;
-    --hover: #f6f6f8;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: #fff;
-    color: var(--ink);
-    font: 15px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; text-decoration: none; }
-
-  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 72px; }
-
-  h1 { font-size: 30px; margin: 0 0 26px; font-weight: 700; letter-spacing: .3px; }
-
-  /* 文件列表：一条目录一行 */
-  .list { border-top: 1px solid var(--line); }
-  .row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 13px 6px; border-bottom: 1px solid var(--line);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14.5px;
-    transition: background .12s;
-  }
-  .row:hover { background: var(--hover); }
-  .ico {
-    width: 16px; height: 13px; flex: none; position: relative;
-    border: 1.5px solid #b7bcc6; border-radius: 2px;
-    margin-top: 2px;
-  }
-  .ico::before {
-    content: ""; position: absolute; left: -1.5px; top: -4px;
-    width: 7px; height: 3px; background: #fff;
-    border: 1.5px solid #b7bcc6; border-bottom: 0;
-    border-radius: 2px 2px 0 0;
-  }
-  .dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row:hover .dir { color: #000; }
-
-  .empty { color: var(--muted); padding: 24px 6px; font-size: 13px; }
-</style>
+<link rel="stylesheet" href="assets/list.css">
 </head>
 <body>
 <div class="wrap">
   <h1>終点-ex9v3 Speed</h1>
 
-  <div class="list" id="list"></div>
+  <div class="list" id="list" data-mode="home"></div>
 </div>
 
 <script src="sites.js"></script>
-<script>
-// 只列出目录名字：从 sites.js 的 href 取第一段路径，不用显示名。
-const listEl = document.getElementById('list')
-const sites = window.SITES || []
-const rows = []
-const seen = {}
-
-for (const c of sites) {
-  for (const e of c.entries || []) {
-    const href = e.href || ''
-    const dir = href.split('/')[0]
-    if (!dir || dir === href) continue // 根目录下的文件不算
-    if (seen[dir]) continue
-    seen[dir] = true
-    rows.push({ dir, id: c.id })
-  }
-}
-
-if (!rows.length) {
-  listEl.innerHTML = '<div class="empty">没有目录。</div>'
-}
-
-for (const r of rows) {
-  const a = document.createElement('a')
-  a.className = 'row'
-  a.href = 'collection.html?id=' + encodeURIComponent(r.id)
-  a.innerHTML = '<span class="ico"></span><span class="dir">' + r.dir + '/</span>'
-  listEl.appendChild(a)
-}
-</script>
+<script src="assets/list.js"></script>
 </body>
 </html>
