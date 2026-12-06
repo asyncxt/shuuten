@@ -24,12 +24,12 @@ window.SITES = [
     ]
   },
   {
-    id: 'tools',
-    name: '工具',
+    id: 'files',
+    name: 'files',
     color: '#3fbf8f',
-    desc: '自用的小工具',
+    desc: '自用的文件站',
     entries: [
-      { title: '文件站', desc: '谁都能打开看，登录后才能上传', href: 'tools/files/index.html' }
+      { title: '文件站', desc: '谁都能打开看，登录后才能上传', href: 'files/index.html' }
     ]
   },
   {
