@@ -40,8 +40,6 @@
   .row .meta { flex: none; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
   .row .link { margin-left: 10px; }
 
-  .tip { color: var(--muted); font-size: 11.5px; line-height: 1.9; margin-top: 26px; }
-
   .modal-bg {
     position: fixed; inset: 0; background: rgba(17,19,24,.35);
     display: none; align-items: center; justify-content: center; padding: 18px;
@@ -89,11 +87,6 @@
   </div>
 
   <div class="list" id="list"><div class="empty">加载中…</div></div>
-
-  <div class="tip">
-    文件存在 Supabase 的对象存储里，不经过任何人的电脑。<br>
-    单个文件上限 25MB，只允许图片、文档、压缩包、音视频。
-  </div>
 </div>
 
 <div class="modal-bg" id="loginModal">
@@ -119,9 +112,6 @@ const SUPABASE_URL = 'https://uoundrhzlqdsgslrfnks.supabase.co'
 const SUPABASE_ANON_KEY = 'sb_publishable__0L9jcfFKmTK-XjI5qZFzA_Lakv9gJY'
 const BUCKET = 'files'
 /* ======================== */
-
-const MAX_BYTES = 25 * 1024 * 1024
-const ALLOWED = /\.(jpg|jpeg|png|gif|webp|svg|pdf|txt|md|zip|rar|7z|mp4|mp3|wav|docx?|xlsx?|pptx?)$/i
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
@@ -215,8 +205,6 @@ async function loadList() {
 async function uploadFiles(files) {
   if (!session) return
   for (const f of files) {
-    if (f.size > MAX_BYTES) { alert(f.name + ' 超过 25MB，跳过'); continue }
-    if (!ALLOWED.test(f.name)) { alert(f.name + ' 类型不允许，跳过'); continue }
     const safe = f.name.replace(/[\\/:*?"<>|]/g, '_')
     const path = Date.now() + '-' + safe
     dropText.innerHTML = '正在上传 <strong>' + safe + '</strong> …'
