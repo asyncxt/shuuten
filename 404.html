@@ -43,12 +43,14 @@
 
   /* 每个字符单独铺满 5 条等宽色条 */
   .fill .ch {
+    /* 字形实际占的高度不到 1em，上下留白会吃掉色条，
+       所以蓝条在两端各多给一截，看过去五条才是等宽的 */
     background-image: linear-gradient(to bottom,
-      #5acdf6 0%, #5acdf6 20%,
-      #f6a9b9 20%, #f6a9b9 40%,
-      #ffffff 40%, #ffffff 60%,
-      #f6a9b9 60%, #f6a9b9 80%,
-      #5acdf6 80%, #5acdf6 100%);
+      #5acdf6 0%, #5acdf6 24%,
+      #f6a9b9 24%, #f6a9b9 39%,
+      #ffffff 39%, #ffffff 53%,
+      #f6a9b9 53%, #f6a9b9 68%,
+      #5acdf6 68%, #5acdf6 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
