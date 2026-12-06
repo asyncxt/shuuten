@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>shuuten</title>
+<title>終点-ex9v3 Speed</title>
 <style>
   :root {
     --ink: #111318;
-    --muted: #7a808c;
-    --line: #ececf0;
+    --muted: #9aa0ab;
+    --line: #ededf1;
     --hover: #f6f6f8;
   }
   * { box-sizing: border-box; }
@@ -21,76 +21,74 @@
   }
   a { color: inherit; text-decoration: none; }
 
-  /* 整页就是一块白底，内容居中成一列 */
-  .wrap { max-width: 760px; margin: 0 auto; padding: 44px 20px 72px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 72px; }
 
-  h1 { font-size: 28px; margin: 0 0 6px; font-weight: 700; letter-spacing: .5px; }
-  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 30px; }
+  h1 { font-size: 30px; margin: 0 0 26px; font-weight: 700; letter-spacing: .3px; }
 
-  .board { border-top: 1px solid var(--line); }
-
+  /* 文件列表：一条目录一行 */
+  .list { border-top: 1px solid var(--line); }
   .row {
-    display: flex; align-items: center; gap: 14px;
-    padding: 18px 4px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 6px; border-bottom: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14.5px;
     transition: background .12s;
   }
   .row:hover { background: var(--hover); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .main { flex: 1; min-width: 0; }
-  .name { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .count {
-    font-size: 11.5px; font-weight: 500; color: var(--muted);
-    border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+  .ico {
+    width: 16px; height: 13px; flex: none; position: relative;
+    border: 1.5px solid #b7bcc6; border-radius: 2px;
+    margin-top: 2px;
   }
-  .desc { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-  .go { flex: none; color: #b4b8c2; font-size: 18px; transition: color .12s, transform .12s; }
-  .row:hover .go { color: var(--ink); transform: translateX(2px); }
+  .ico::before {
+    content: ""; position: absolute; left: -1.5px; top: -4px;
+    width: 7px; height: 3px; background: #fff;
+    border: 1.5px solid #b7bcc6; border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+  }
+  .dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row:hover .dir { color: #000; }
 
-  .empty { color: var(--muted); padding: 28px 4px; }
-
-  .foot { color: var(--muted); font-size: 12px; margin-top: 28px; }
+  .empty { color: var(--muted); padding: 24px 6px; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>shuuten</h1>
-  <div class="sub">自己的小站合集，点一行进去看。</div>
+  <h1>終点-ex9v3 Speed</h1>
 
-  <div class="board" id="board"></div>
-
-  <div class="foot"><span id="total">0</span> 个合集 · <span id="total2">0</span> 个网站</div>
+  <div class="list" id="list"></div>
 </div>
 
 <script src="sites.js"></script>
 <script>
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-const list = (window.SITES || []).slice()
-const board = document.getElementById('board')
-let siteCount = 0
+// 只列出目录名字：从 sites.js 的 href 取第一段路径，不用显示名。
+const listEl = document.getElementById('list')
+const sites = window.SITES || []
+const rows = []
+const seen = {}
 
-if (!list.length) {
-  board.innerHTML = '<div class="empty">还没有合集，去 sites.js 里加一个。</div>'
+for (const c of sites) {
+  for (const e of c.entries || []) {
+    const href = e.href || ''
+    const dir = href.split('/')[0]
+    if (!dir || dir === href) continue // 根目录下的文件不算
+    if (seen[dir]) continue
+    seen[dir] = true
+    rows.push({ dir, id: c.id })
+  }
 }
 
-for (const c of list) {
-  const entries = c.entries || []
-  siteCount += entries.length
-
-  const row = document.createElement('a')
-  row.className = 'row'
-  row.href = 'collection.html?id=' + encodeURIComponent(c.id)
-  row.innerHTML =
-    '<span class="dot" style="background:' + esc(c.color || '#4c8dff') + '"></span>' +
-    '<div class="main">' +
-      '<div class="name">' + esc(c.name) + '<span class="count">' + entries.length + '</span></div>' +
-      '<div class="desc">' + esc(c.desc || '') + '</div>' +
-    '</div>' +
-    '<span class="go">→</span>'
-  board.appendChild(row)
+if (!rows.length) {
+  listEl.innerHTML = '<div class="empty">没有目录。</div>'
 }
 
-document.getElementById('total').textContent = list.length
-document.getElementById('total2').textContent = siteCount
+for (const r of rows) {
+  const a = document.createElement('a')
+  a.className = 'row'
+  a.href = 'collection.html?id=' + encodeURIComponent(r.id)
+  a.innerHTML = '<span class="ico"></span><span class="dir">' + r.dir + '/</span>'
+  listEl.appendChild(a)
+}
 </script>
 </body>
 </html>
