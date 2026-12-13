@@ -42,6 +42,15 @@ window.SITES = [
     ]
   },
   {
+    id: 'math',
+    name: 'math',
+    color: '#d1603d',
+    desc: '数分笔记与自测，按讲义编号',
+    entries: [
+      { title: '§7.1 数项级数 · 判别法地图', desc: '按讲义编号整理判别法，附 15 道自测', href: 'math/series-7-1/index.html' }
+    ]
+  },
+  {
     id: 'reamplus',
     name: 'ReAmplus',
     color: '#a06cff',

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7.1 数项级数 · 判别法地图（按讲义）</title>
+<style>
+body{margin:0;padding:26px 16px 90px;background:#fbfaf7;color:#232323;font:16px/1.7 -apple-system,"Microsoft YaHei",sans-serif}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:#8a8378;font-size:14px;margin:0 0 26px}
+h2{font-size:16px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid #e6e0d4;color:#5c5548}
+.flow{background:#fff;border:1px solid #e6e0d4;border-radius:12px;padding:16px 18px}
+.flow li{margin:7px 0}
+details{background:#fff;border:1px solid #e6e0d4;border-radius:12px;padding:12px 16px;margin:9px 0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary .th{color:#a99b80;font-size:13px;min-width:66px}
+summary .when{color:#8a8378;font-size:13px;margin-left:auto}
+.body{margin-top:10px;padding-top:10px;border-top:1px dashed #e6e0d4;font-size:15px}
+.body .row{margin:6px 0}
+.body b{color:#5c5548}
+.bar{position:sticky;top:0;background:#fbfaf7;z-index:9;padding:8px 0;margin-bottom:6px;font-size:14px;color:#555;display:flex;gap:18px;border-bottom:1px solid #e6e0d4}
+.q{background:#fff;border:1px solid #e6e0d4;border-radius:12px;padding:13px 16px;margin:10px 0}
+.q .stem{font-size:17px;margin-bottom:9px}
+.q .stem .idx{color:#c3bcae;font-size:13px;margin-right:8px}
+.btns{display:flex;gap:9px}
+.btns button{font:inherit;padding:6px 18px;border-radius:8px;border:1px solid #d6cfc3;background:#fff;cursor:pointer}
+.btns button:disabled{opacity:.55;cursor:default}
+.btns button.r{background:#e8f5ee;border-color:#1f7a4d;color:#1f7a4d;opacity:1}
+.btns button.w{background:#fbeaea;border-color:#b23b3b;color:#b23b3b;opacity:1}
+.why{display:none;margin-top:9px;font-size:14.5px;color:#4a4a4a;border-left:3px solid #e6e0d4;padding-left:12px}
+.why.show{display:block}
+.why .k{font-weight:600;margin-right:6px}
+.k.ok{color:#1f7a4d}.k.no{color:#b23b3b}
+.grp{font-size:13.5px;color:#9c9484;margin:24px 0 6px}
+.reset{margin-top:30px;font:inherit;padding:8px 22px;border-radius:9px;border:1px solid #d6cfc3;background:#fff;cursor:pointer}
+</style></head>
+<body>
+<div class="wrap">
+<h1>7.1 数项级数 · 判别法地图</h1>
+<p class="sub">按你这份讲义的顺序和定理号排的：7.1.2 正项级数 → 7.1.3 一般级数。点开每条看条件和一个用法提示。</p>
+
+<h2>一、做题时的判断顺序</h2>
+<div class="flow"><ol>
+<li>先看 a<sub>n</sub>→0 吗？不趋 0 直接<strong>发散</strong>。这一条能砍掉一大半错题。</li>
+<li>是正项级数（a<sub>n</sub>≥0）吗？是 → 走下面的 7.1.2。</li>
+<li>通项里有阶乘、n<sup>n</sup>、连乘 → 先试 <strong>D'Alembert（比值，定理 7.10）</strong>。</li>
+<li>通项整体是 n 次方 → 先试 <strong>Cauchy（根值，定理 7.9）</strong>。</li>
+<li>通项是幂函数、含 ln n → <strong>比较判别法（定理 7.7 / 推论 7.8）</strong>，跟 1/n<sup>p</sup> 比。</li>
+<li>比值、根值都算出 q=1 → 往 <strong>Raabe（定理 7.12）</strong>走；还不够就查讲义提过的 Gauss。</li>
+<li>带符号 → 先看绝对值；绝对收敛就结束。再看交错 → <strong>Leibniz</strong>，它其实是 Dirichlet 的特例（例 7.1.14）。</li>
+<li>一般形式 ∑a<sub>n</sub>b<sub>n</sub>：一部分部分和有界、另一部分单调趋 0 → <strong>Dirichlet（7.20）</strong>；一部分收敛、另一部分单调有界 → <strong>Abel（7.21）</strong>。</li>
+</ol></div>
+
+<h2>二、7.1.2 正项级数</h2>
+
+<details><summary><span class="th">定理 7.6</span><span>正项级数的基本性质</span><span class="when">部分和有界 ⇔ 收敛</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>∑a<sub>n</sub>，a<sub>n</sub> ≥ 0，S<sub>n</sub> 为部分和。</div>
+<div class="row"><b>结论：</b>收敛 ⇔ {S<sub>n</sub>} 有界；收敛时和等于 {S<sub>n</sub>} 的上确界；发散必发散到 +∞。</div>
+<div class="row"><b>还有：</b>收敛的正项级数任意调换求和顺序，仍收敛且和不变。</div>
+<div class="row"><b>用途：</b>所有正项判别法的根，别的判别法都是在替它找好用的充分条件。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.7</span><span>比较判别法</span><span class="when">通项能跟熟级数比大小</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>两个正项级数，从某项起 a<sub>n</sub> ≤ b<sub>n</sub>。</div>
+<div class="row"><b>结论：</b>∑b<sub>n</sub> 收敛 ⇒ ∑a<sub>n</sub> 收敛；∑a<sub>n</sub> 发散 ⇒ ∑b<sub>n</sub> 发散。</div>
+<div class="row"><b>常用标尺：</b>几何级数、p 级数 ∑1/n<sup>p</sup>（p&gt;1 收敛）。</div>
+<div class="row"><b>讲义用法：</b>例 7.1.4 证 ∑1/ln n 发散，靠 ln n &lt; n 推出 1/ln n &gt; 1/n。</div>
+</div></details>
+
+<details><summary><span class="th">推论 7.8</span><span>比较判别法的极限形式</span><span class="when">不好比大小，但能算极限</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>正项级数，lim a<sub>n</sub>/b<sub>n</sub> = A。</div>
+<div class="row"><b>结论：</b>0 &lt; A &lt; +∞ ⇒ 两级数<strong>同敛散</strong>；A = 0 ⇒ ∑b<sub>n</sub> 收敛则 ∑a<sub>n</sub> 收敛；A = +∞ ⇒ ∑b<sub>n</sub> 发散则 ∑a<sub>n</sub> 发散。</div>
+<div class="row"><b>本质：</b>比的是趋于 0 的速度，慢的都收敛了，快的自然收敛。</div>
+<div class="row"><b>最常用：</b>跟等价无穷小配合，比如 sin(1/n) ~ 1/n。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.9</span><span>Cauchy 判别法（根值）</span><span class="when">通项整体是 n 次方</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>正项级数，q = lim ⁿ√a<sub>n</sub>。</div>
+<div class="row"><b>结论：</b>q&lt;1 收敛；q&gt;1 发散（或 ⁿ√a<sub>n</sub> ≥ 1 无穷多次）；q=1 判不了。</div>
+<div class="row"><b>证明思路：</b>跟几何级数比，a<sub>n</sub> ≤ q<sup>n</sup>。</div>
+<div class="row"><b>讲义原话：</b>凡是 D'Alembert 能判的，Cauchy 一定能判，反之不然。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.10</span><span>D'Alembert 判别法（比值）</span><span class="when">有阶乘、连乘、n 的 n 次方</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>正项级数，q = lim a<sub>n+1</sub>/a<sub>n</sub>。</div>
+<div class="row"><b>结论：</b>q&lt;1 收敛；q&gt;1 发散；q=1 判不了。</div>
+<div class="row"><b>注意：</b>严格版是「从某项起 a<sub>n+1</sub>/a<sub>n</sub> ≤ q &lt; 1」，有极限时才用 q 说事。</div>
+<div class="row"><b>经典例：</b>例 7.1.8 的 ∑n!(x/n)<sup>n</sup>，比值算出 x/e，于是 x&lt;e 收敛、x&gt;e 发散，x=e 卡住——这正是 Raabe 的用武之地。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.12</span><span>Raabe 判别法</span><span class="when">比值、根值卡在 q=1</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>正项级数，lim n(a<sub>n</sub>/a<sub>n+1</sub> − 1) = α。</div>
+<div class="row"><b>结论：</b>α&gt;1 收敛；0&lt;α&lt;1 发散。</div>
+<div class="row"><b>怎么来的：</b>拿 ∑1/n<sup>α</sup> 当标尺去比，就是比较判别法的极限形式用在比值上。</div>
+<div class="row"><b>再往下：</b>讲义在例 7.1.10 末尾提到，把标尺换成收敛更慢的 ∑1/(n(ln n)<sup>β</sup>)，就得到 Gauss 判别法，这里不再展开。</div>
+</div></details>
+
+<h2>三、7.1.3 一般级数</h2>
+
+<details><summary><span class="th">定理 7.15</span><span>绝对收敛可任意重排</span><span class="when">先证绝对值收敛</span></summary>
+<div class="body">
+<div class="row"><b>结论：</b>∑a<sub>n</sub> 绝对收敛 ⇒ 任意改变求和顺序仍收敛，且和不变。</div>
+<div class="row"><b>证明关键：</b>拆成 a<sub>n</sub><sup>+</sup> 与 a<sub>n</sub><sup>−</sup> 两个正项级数，回到正项那一套。</div>
+<div class="row"><b>推论 7.16：</b>绝对收敛 ⇔ ∑a<sub>n</sub><sup>+</sup> 与 ∑a<sub>n</sub><sup>−</sup> 都收敛；条件收敛时这两个都发散到 +∞。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.17</span><span>Riemann 重排定理</span><span class="when">条件收敛的反面教材</span></summary>
+<div class="body">
+<div class="row"><b>结论：</b>条件收敛的级数，适当改变求和顺序，可以让新级数收敛到任意给定实数，也可以让它发散到 +∞ 或 −∞。</div>
+<div class="row"><b>记一句：</b>加法交换律对无穷和不成立，只有绝对收敛才安全。</div>
+</div></details>
+
+<details><summary><span class="th">引理 7.18 / 7.19</span><span>Abel 分部求和与 Abel 引理</span><span class="when">Dirichlet、Abel 的前提</span></summary>
+<div class="body">
+<div class="row"><b>分部求和：</b>∑<sub>k=1..n</sub> a<sub>k</sub>b<sub>k</sub> = A<sub>n</sub>b<sub>n</sub> + ∑<sub>k=1..n−1</sub> A<sub>k</sub>(b<sub>k</sub> − b<sub>k+1</sub>)。</div>
+<div class="row"><b>Abel 引理：</b>若 b<sub>n</sub> 单调、|A<sub>k</sub>| ≤ M，则 |∑a<sub>k</sub>b<sub>k</sub>| ≤ M(|b<sub>1</sub>| + 2|b<sub>n</sub>|)。</div>
+<div class="row"><b>意义：</b>它是分部积分在求和里的版本，Dirichlet 和 Abel 判别法都直接由它推出。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.20</span><span>Dirichlet 判别法</span><span class="when">一部分有界，一部分单调趋 0</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>{b<sub>n</sub>} 单调递减趋于 0，且 ∑a<sub>n</sub> 的部分和有界：|A<sub>n</sub>| ≤ M。</div>
+<div class="row"><b>结论：</b>∑a<sub>n</sub>b<sub>n</sub> 收敛。</div>
+<div class="row"><b>Leibniz 是它的特例：</b>取 a<sub>n</sub> = (−1)<sup>n+1</sup>，部分和只有 0 和 1，于是 b<sub>n</sub> 单调减且趋 0 时交错级数收敛（例 7.1.14）。</div>
+<div class="row"><b>常考：</b>∑sin(nx)/n、∑cos(nx)/n（x ≠ 2kπ）。</div>
+</div></details>
+
+<details><summary><span class="th">定理 7.21</span><span>Abel 判别法</span><span class="when">一部分收敛，一部分单调有界</span></summary>
+<div class="body">
+<div class="row"><b>条件：</b>∑a<sub>n</sub> 收敛，{b<sub>n</sub>} 单调有界。</div>
+<div class="row"><b>结论：</b>∑a<sub>n</sub>b<sub>n</sub> 收敛。</div>
+<div class="row"><b>和 Dirichlet 的分工：</b>Dirichlet 要 b<sub>n</sub>→0、a<sub>n</sub> 的部分和只需有界；Abel 要 ∑a<sub>n</sub> 真收敛，但 b<sub>n</sub> 只要单调有界，不必趋 0。</div>
+</div></details>
+
+<h2>四、自测 15 题（讲义口径）</h2>
+<div class="bar"><span>已答 <b id="done">0</b>/<b id="total">15</b></span><span>正确 <b id="right">0</b></span><span>正确率 <b id="rate">—</b></span></div>
+<div id="app"></div>
+<button class="reset" onclick="location.reload()">重来一遍</button>
+</div>
+<script>
+var QS = [
+{g:"A 组 · 基本判据与比较", s:"Σ 1/n<sup>1.2</sup>", a:"c", w:"p 级数，p = 1.2 &gt; 1，直接收敛。"},
+{g:"", s:"Σ sin(1/n)", a:"d", w:"推论 7.8 极限形式：sin(1/n) ~ 1/n，与调和级数同阶，发散。"},
+{g:"", s:"Σ (1 − cos(1/n))", a:"c", w:"1 − cos x ~ x²/2，通项 ~ 1/(2n²)，收敛。"},
+{g:"", s:"Σ 1/(n² + n)", a:"c", w:"1/(n²+n) &lt; 1/n²，比较判别法，收敛。"},
+{g:"B 组 · 比值与根值", s:"Σ n!/n<sup>n</sup>", a:"c", w:"定理 7.10：a(n+1)/a(n) = (n/(n+1))<sup>n</sup> → 1/e &lt; 1，收敛。"},
+{g:"", s:"Σ n<sup>n</sup>/n!", a:"d", w:"比值 → e &gt; 1，发散。和上一题只差取倒数。"},
+{g:"", s:"Σ (n/(2n+1))<sup>n</sup>", a:"c", w:"定理 7.9 根值：n 次根 = n/(2n+1) → 1/2 &lt; 1，收敛。"},
+{g:"", s:"Σ (1/2)<sup>n</sup>(1+1/n)<sup>n²</sup>", a:"d", w:"讲义例 7.1.7：n 次根 → (1/2)·e = e/2 &gt; 1，发散。别看到 1/2 就以为收敛。"},
+{g:"C 组 · 卡在 q = 1 之后", s:"Σ 1/n²，比值和根值都给出 q = 1", a:"c", w:"q = 1 时定理 7.9、7.10 都失效，但 p = 2 &gt; 1，用 p 级数结论。所以 q = 1 绝不等于发散。"},
+{g:"", s:"Σ 1/n，比值和根值都给出 q = 1", a:"d", w:"同理 q = 1 判不了，回比较法：调和级数发散。"},
+{g:"", s:"若 lim n(a(n)/a(n+1) − 1) = 0.5，该正项级数", a:"d", w:"定理 7.12 Raabe：0 &lt; α &lt; 1，发散。"},
+{g:"", s:"若 lim n(a(n)/a(n+1) − 1) = 2，该正项级数", a:"c", w:"Raabe：α &gt; 1，收敛。"},
+{g:"D 组 · 一般级数", s:"Σ (−1)<sup>n+1</sup>/n", a:"c", w:"1/n 单调减趋于 0，Leibniz（例 7.1.14）收敛；绝对值是调和级数，所以是条件收敛。"},
+{g:"", s:"Σ (−1)<sup>n</sup> · n/(n+1)", a:"d", w:"通项不趋于 0（在 ±1/2 之间跳），必要条件就否掉了。Leibniz 要求 b(n) → 0，这里不满足。"},
+{g:"", s:"Σ sin(n)/n²", a:"c", w:"|sin n / n²| ≤ 1/n²，绝对收敛，所以收敛。"}
+];
+var app = document.getElementById('app'), done = 0, right = 0;
+QS.forEach(function(q, i){
+  if (q.g) { var h = document.createElement('div'); h.className='grp'; h.textContent=q.g; app.appendChild(h); }
+  var card = document.createElement('div'); card.className='q';
+  var stem = document.createElement('div'); stem.className='stem';
+  stem.innerHTML = '<span class="idx">' + (i+1) + '</span>' + q.s;
+  card.appendChild(stem);
+  var btns = document.createElement('div'); btns.className='btns';
+  var why = document.createElement('div'); why.className='why';
+  function mk(label, val){
+    var b = document.createElement('button');
+    b.textContent = label; b.dataset.v = val;
+    b.onclick = function(){
+      if (card.dataset.answered) return;
+      card.dataset.answered = '1';
+      var ok = (val === q.a);
+      if (ok) { b.classList.add('r'); right++; }
+      else {
+        b.classList.add('w');
+        var o = btns.querySelector('[data-v="' + q.a + '"]');
+        if (o) o.classList.add('r');
+      }
+      btns.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+      why.innerHTML = '<span class="k ' + (ok?'ok':'no') + '">' + (ok?'对':'错') + '</span>' + q.w;
+      why.classList.add('show'); done++; render();
+    };
+    return b;
+  }
+  btns.appendChild(mk('收敛','c'));
+  btns.appendChild(mk('发散','d'));
+  card.appendChild(btns); card.appendChild(why); app.appendChild(card);
+});
+document.getElementById('total').textContent = QS.length;
+function render(){
+  document.getElementById('done').textContent = done;
+  document.getElementById('right').textContent = right;
+  document.getElementById('rate').textContent = done ? Math.round(right/done*100) + '%' : '—';
+}
+</script>
+</body>
+</html>
