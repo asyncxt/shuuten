@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>田忌赛马 · 加强版</title>
+<style>
+:root{
+  --bg:#f7f2e8; --card:#fffdf7; --line:#e5ddca; --ink:#332c22; --muted:#8d8272;
+  --red:#c2492c; --green:#3d7a61; --gold:#bd892c; --bar:#c9bfa9;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  display:flex;justify-content:center;padding:20px 14px 64px;
+}
+.wrap{width:100%;max-width:620px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+.sub{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.score{
+  display:flex;align-items:center;gap:12px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:11px 16px;margin-bottom:13px;
+}
+.score .col{text-align:center;min-width:42px}
+.score b{font-size:23px;font-weight:800;line-height:1.1;display:block}
+.score .who{font-size:11.5px;color:var(--muted)}
+.score .vs{font-size:18px;color:#c9bfa9;margin:0 1px;padding-bottom:8px}
+.score .right{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.6}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px 15px;margin-bottom:13px}
+.panel h2{
+  margin:0 0 11px;font-size:13px;letter-spacing:1.2px;color:var(--muted);font-weight:600;
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+}
+.panel h2 .tip{font-size:11.5px;color:#b8ad99;letter-spacing:0;font-weight:400}
+.stable{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){ .stable{grid-template-columns:1fr} }
+.horse{
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px 10px;background:#fffefb;
+  cursor:pointer;transition:.14s;position:relative;user-select:none;min-height:78px;
+}
+.horse:hover{border-color:#cfc3a9;transform:translateY(-1px)}
+.horse.used{opacity:.34;pointer-events:none}
+.horse .hn{font-weight:700;font-size:15px;padding-right:34px}
+.horse .hv{font-size:12px;color:var(--muted);margin-top:3px}
+.horse .temper{
+  position:absolute;top:9px;right:9px;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid;
+}
+.temper.hot{color:var(--red);border-color:#eccac2;background:#fbf0ec}
+.temper.calm{color:var(--green);border-color:#cddfd5;background:#f0f7f3}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{
+  border:1.5px dashed #ddd3bd;border-radius:12px;min-height:92px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;color:#c6bca8;font-size:12.5px;cursor:pointer;
+  transition:.14s;text-align:center;padding:6px;
+}
+.slot .idx{font-size:11px;color:#cbc1ad;letter-spacing:1px}
+.slot.filled{border-style:solid;border-color:#d9cdb2;background:#fffdf6;color:var(--ink)}
+.slot.filled .hn{font-weight:700;font-size:14px}
+.slot.filled .hv{font-size:11.5px;color:var(--muted)}
+.actions{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+button{
+  font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;
+  background:#3d3428;color:#fdf9f0;padding:11px 20px;transition:.14s;
+}
+button:disabled{opacity:.32;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+button:not(:disabled):active{transform:translateY(1px)}
+.race{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:center;
+  padding:10px 0 8px;border-bottom:1px dashed var(--line);
+  opacity:0;transform:translateY(5px);transition:.28s;
+}
+.race.on{opacity:1;transform:none}
+.race:last-child{border-bottom:0;padding-bottom:2px}
+.side{display:flex;flex-direction:column;gap:4px;min-width:0}
+.side.r{align-items:flex-end;text-align:right}
+.side .nm{font-size:13.5px;font-weight:600}
+.side .bar{height:6px;border-radius:4px;background:#efe7d7;overflow:hidden;width:100%}
+.side .bar i{display:block;height:100%;background:var(--bar);width:0;transition:width .55s ease}
+.side.win .bar i{background:var(--green)}
+.side .vv{font-size:11.5px;color:var(--muted)}
+.side .vv em{color:var(--red);font-style:normal}
+.vs2{font-size:11.5px;color:#c2b8a4;padding-bottom:10px}
+.verdict{grid-column:1/-1;font-size:11.5px;color:#b0a693;margin-top:1px}
+.verdict em{font-style:normal;color:var(--green);font-weight:600}
+.verdict em.l{color:var(--red)}
+.result{border-radius:14px;padding:15px 17px;margin-bottom:13px;border:1px solid;line-height:1.8;font-size:14px}
+.result.win{background:#f1f8f3;border-color:#cddfd5}
+.result.lose{background:#fcf1ec;border-color:#eccac2}
+.result .big{font-size:16px;font-weight:800;display:block;margin-bottom:4px}
+.result .note{color:#6d634f;font-size:13px}
+.intel-line{font-size:13.5px;line-height:1.95}
+.intel-line .k{color:var(--gold);font-weight:700}
+.intel-line .s{color:var(--muted);font-size:12.5px}
+.intel-line .guess{color:var(--red);font-weight:700}
+details{margin-top:2px}
+summary{cursor:pointer;color:var(--muted);font-size:12.5px;outline:none}
+.rules-body{font-size:13px;color:#6d634f;line-height:1.9;padding:9px 0 0}
+.rules-body b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>田忌赛马 · 加强版</h1>
+  <p class="sub">你和齐王各三匹马，五局三胜。人家每档都比你强一点，能赢的路只有一条：别拿同一个档去硬碰。</p>
+
+  <div class="score">
+    <div class="col"><b id="s-me">0</b><div class="who">你</div></div>
+    <div class="vs">:</div>
+    <div class="col"><b id="s-king">0</b><div class="who">齐王</div></div>
+    <div class="right">
+      第 <span id="s-round">1</span> 局 · 先赢两局者胜<br>
+      <span id="s-rec">总战绩 0 胜 0 负</span>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>斥候回报</h2>
+    <div id="intel" class="intel-line"></div>
+  </section>
+
+  <section class="panel">
+    <h2>马厩 <span class="tip">点马，按顺序排进下面三格</span></h2>
+    <div class="stable" id="stable"></div>
+  </section>
+
+  <section class="panel">
+    <h2>出马顺序 <span class="tip">定了就不能改</span></h2>
+    <div class="slots" id="slots"></div>
+    <div class="actions">
+      <button id="btn" disabled>开赛</button>
+      <button id="btn-reset" class="ghost">重新排</button>
+    </div>
+  </section>
+
+  <section class="panel" id="race-panel" hidden>
+    <h2>赛况</h2>
+    <div id="races"></div>
+  </section>
+
+  <div class="result" id="result" hidden></div>
+
+  <details>
+    <summary>规则 · 为什么这版叫「加强版」</summary>
+    <div class="rules-body">
+      <b>同样的档，你一定输。</b>齐王上中下是 100 / 88 / 76，你是 92 / 80 / 68，每一档都差 6～8 点。所以拿上等马去顶人家的上等马，那是白送。<br>
+      <b>所以只能错位。</b>你的上等马打他的中等马，中等马打他的下等马，下等马故意送他——这就是田忌当年那一手。<br>
+      <b>加强在哪：两边都带了探子。</b>开赛前你能收到一条情报，说齐王头一阵派谁，但不保证准；齐王那边也在猜你先出谁，看你前几局怎么排的。你越套路，它猜得越准；你一换，它就抓瞎。<br>
+      <b>还有个脾气。</b>每匹马开赛前会闹脾气，<span style="color:#c2492c;font-weight:700">躁</span> 的马有 28% 会在场上失蹄掉 14 点，<span style="color:#3d7a61;font-weight:700">稳</span> 的只有 7%。你只看得到自己马的脾气，看不到他的。
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+  var MINE = [{k:'up',v:92},{k:'mid',v:80},{k:'low',v:68}];
+  var KING = [{k:'up',v:100},{k:'mid',v:88},{k:'low',v:76}];
+  var NAME = {up:'上等马', mid:'中等马', low:'下等马'};
+  var SLIP = {hot:0.28, calm:0.07};
+  var SLIPV = 14;
+  var LS_ORDER = 'tj.orders.v1', LS_REC = 'tj.record.v1';
+
+  function $(s){ return document.querySelector(s); }
+
+  var st = {
+    round:1, me:0, king:0, order:[], mineT:{}, kingT:{},
+    kingOrder:[], guess:null, intel:null, phase:'pick', busy:false
+  };
+
+  /* ---------- 存档 ---------- */
+  function loadOrders(){
+    try { return JSON.parse(localStorage.getItem(LS_ORDER)) || []; } catch(e){ return []; }
+  }
+  function saveOrder(o){
+    var a = loadOrders(); a.push(o.slice());
+    while (a.length > 10) a.shift();
+    try { localStorage.setItem(LS_ORDER, JSON.stringify(a)); } catch(e){}
+  }
+  function loadRec(){
+    try { return JSON.parse(localStorage.getItem(LS_REC)) || {w:0,l:0}; } catch(e){ return {w:0,l:0}; }
+  }
+  function saveRec(r){ try { localStorage.setItem(LS_REC, JSON.stringify(r)); } catch(e){} }
+
+  /* ---------- 工具 ---------- */
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function temper(){ return Math.random() < 0.45 ? 'hot' : 'calm'; }
+  function findK(list,k){ for (var i=0;i<list.length;i++) if (list[i].k===k) return list[i]; return null; }
+
+  /* ---------- AI 的读心 ---------- */
+  function predict(hist){
+    var cnt = {up:0, mid:0, low:0};
+    hist.forEach(function(o){ if (o && o[0] && cnt.hasOwnProperty(o[0])) cnt[o[0]]++; });
+    var total = hist.length;
+    if (!total) return {key:null, conf:0, total:0, cnt:cnt, hits:0};
+    var best = 'up', bv = -1;
+    for (var k in cnt){ if (cnt[k] > bv){ bv = cnt[k]; best = k; } }
+    return {key:best, conf: bv/total, total:total, cnt:cnt, hits:bv};
+  }
+
+  // 它以为你头阵派 X，就派一匹刚好能压住 X 的（贵的省着用）
+  function counterOrder(guessKey){
+    var rest = ['up','mid','low'].filter(function(k){ return k !== guessKey; });
+    shuffle(rest);
+    return [guessKey].concat(rest);
+  }
+
+  /* ---------- 开局 ---------- */
+  function beginRound(){
+    st.phase = 'pick'; st.busy = false; st.order = [];
+    $('#race-panel').hidden = true;
+    $('#result').hidden = true;
+    $('#races').innerHTML = '';
+
+    st.mineT = {}; st.kingT = {};
+    MINE.forEach(function(h){ st.mineT[h.k] = temper(); });
+    KING.forEach(function(h){ st.kingT[h.k] = temper(); });
+
+    st.guess = predict(loadOrders());
+    st.kingOrder = (st.guess.key && st.guess.conf >= 0.5)
+      ? counterOrder(st.guess.key)
+      : shuffle(['up','mid','low']);
+
+    var truth = st.kingOrder[0];
+    if (Math.random() < 0.65){
+      st.intel = {key:truth, real:true};
+    } else {
+      var others = ['up','mid','low'].filter(function(k){ return k !== truth; });
+      st.intel = {key: others[Math.floor(Math.random()*others.length)], real:false};
+    }
+    renderAll();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderScore(){
+    $('#s-me').textContent = st.me;
+    $('#s-king').textContent = st.king;
+    $('#s-round').textContent = st.round;
+    var r = loadRec();
+    $('#s-rec').textContent = '总战绩 ' + r.w + ' 胜 ' + r.l + ' 负';
+  }
+
+  function renderIntel(){
+    var g = st.guess;
+    var out = '';
+    out += '齐王头一阵派 <span class="k">' + NAME[st.intel.key] + '</span>' +
+           ' <span class="s">（把握六成半，也可能是幌子）</span><br>';
+    if (g.key && g.total > 0){
+      out += '那边也在猜你：它赌你先出 <span class="guess">' + NAME[g.key] + '</span>' +
+             ' <span class="s">（你近 ' + g.total + ' 局里 ' + g.hits + ' 次这么排）</span>';
+    } else {
+      out += '<span class="s">那边还没摸到你出马的规律，它这局是瞎排的。</span>';
+    }
+    $('#intel').innerHTML = out;
+  }
+
+  function renderStable(){
+    var box = $('#stable');
+    box.innerHTML = '';
+    MINE.forEach(function(h){
+      var div = document.createElement('div');
+      div.className = 'horse' + (st.order.indexOf(h.k) >= 0 ? ' used' : '');
+      var hot = st.mineT[h.k] === 'hot';
+      div.innerHTML =
+        '<div class="hn">' + NAME[h.k] + '</div>' +
+        '<div class="hv">' + h.v + ' 点</div>' +
+        '<span class="temper ' + (hot ? 'hot' : 'calm') + '">' + (hot ? '躁' : '稳') + '</span>';
+      div.addEventListener('click', function(){
+        if (st.phase !== 'pick' || st.order.length >= 3 || st.order.indexOf(h.k) >= 0) return;
+        st.order.push(h.k);
+        renderStable(); renderSlots(); syncBtn();
+      });
+      box.appendChild(div);
+    });
+  }
+
+  function renderSlots(){
+    var box = $('#slots');
+    box.innerHTML = '';
+    for (var i=0;i<3;i++){
+      var k = st.order[i];
+      var div = document.createElement('div');
+      div.className = 'slot' + (k ? ' filled' : '');
+      if (k){
+        div.innerHTML = '<div class="idx">第 ' + (i+1) + ' 场</div>' +
+                        '<div class="hn">' + NAME[k] + '</div>' +
+                        '<div class="hv">' + findK(MINE,k).v + ' 点</div>';
+        (function(idx){
+          div.addEventListener('click', function(){
+            if (st.phase !== 'pick') return;
+            st.order.splice(idx,1);
+            renderStable(); renderSlots(); syncBtn();
+          });
+        })(i);
+      } else {
+        div.innerHTML = '<div class="idx">第 ' + (i+1) + ' 场</div><div>点马进来</div>';
+      }
+      box.appendChild(div);
+    }
+  }
+
+  function syncBtn(){
+    var b = $('#btn');
+    if (st.phase === 'pick'){
+      b.textContent = '开赛';
+      b.disabled = st.order.length !== 3;
+    } else if (st.phase === 'racing'){
+      b.textContent = '比赛中…';
+      b.disabled = true;
+    } else {
+      var done = st.me >= 2 || st.king >= 2;
+      b.textContent = done ? '再来一场' : '下一局';
+      b.disabled = false;
+    }
+  }
+
+  function renderAll(){ renderScore(); renderIntel(); renderStable(); renderSlots(); syncBtn(); }
+
+  /* ---------- 比一场 ---------- */
+  function computeRaces(){
+    var rows = [];
+    for (var i=0;i<3;i++){
+      var mk = st.order[i], kk = st.kingOrder[i];
+      var m = findK(MINE, mk), k = findK(KING, kk);
+      var mSlip = Math.random() < SLIP[st.mineT[mk]];
+      var kSlip = Math.random() < SLIP[st.kingT[kk]];
+      var mv = m.v - (mSlip ? SLIPV : 0);
+      var kv = k.v - (kSlip ? SLIPV : 0);
+      rows.push({mk:mk, kk:kk, mv:mv, kv:kv, mSlip:mSlip, kSlip:kSlip, win: mv > kv});
+    }
+    return rows;
+  }
+
+  function paintRaces(rows){
+    var box = $('#races');
+    box.innerHTML = '';
+    rows.forEach(function(r, i){
+      var el = document.createElement('div');
+      el.className = 'race';
+      el.innerHTML =
+        '<div class="side ' + (r.win ? 'win' : '') + '">' +
+          '<div class="nm">' + NAME[r.mk] + '</div>' +
+          '<div class="bar"><i></i></div>' +
+          '<div class="vv">' + r.mv + (r.mSlip ? ' · <em>失蹄</em>' : '') + '</div>' +
+        '</div>' +
+        '<div class="vs2">vs</div>' +
+        '<div class="side r ' + (r.win ? '' : 'win') + '">' +
+          '<div class="nm">' + NAME[r.kk] + '</div>' +
+          '<div class="bar"><i></i></div>' +
+          '<div class="vv">' + r.kv + (r.kSlip ? ' · <em>失蹄</em>' : '') + '</div>' +
+        '</div>' +
+        '<div class="verdict">第 ' + (i+1) + ' 场 · ' + (r.win ? '<em>你胜</em>' : '<em class="l">齐王胜</em>') + '</div>';
+      box.appendChild(el);
+    });
+
+    rows.forEach(function(r, i){
+      setTimeout(function(){
+        var el = box.children[i];
+        if (!el) return;
+        el.classList.add('on');
+        var bars = el.querySelectorAll('.bar i');
+        bars[0].style.width = Math.min(100, r.mv) + '%';
+        bars[1].style.width = Math.min(100, r.kv) + '%';
+      }, 160 + i * 620);
+    });
+   }
+
+  function startRace(){
+    if (st.order.length !== 3 || st.phase !== 'pick') return;
+    st.phase = 'racing'; syncBtn();
+    $('#race-panel').hidden = false;
+    var rows = computeRaces();
+    paintRaces(rows);
+    saveOrder(st.order);
+
+    var minePts = rows.filter(function(r){ return r.win; }).length;
+    var kingPts = 3 - minePts;
+
+    setTimeout(function(){
+      st.me += (minePts > kingPts) ? 1 : 0;
+      st.king += (minePts > kingPts) ? 0 : 1;
+      showResult(rows, minePts, kingPts);
+      st.phase = 'done';
+      renderScore(); syncBtn();
+    }, 160 + 3 * 620 + 260);
+  }
+
+  function showResult(rows, minePts, kingPts){
+    var g = st.guess;
+    var firstMine = st.order[0];
+    var guessedRight = g.key === firstMine;
+    var box = $('#result');
+    var win = minePts > kingPts;
+    box.hidden = false;
+    box.className = 'result ' + (win ? 'win' : 'lose');
+
+    var head = win ? '这一局你拿下' : '这一局让齐王拿了';
+    var html = '<span class="big">' + head + '　' + minePts + ' : ' + kingPts + '</span>';
+
+    if (g.key && g.total > 0){
+      html += '<div class="note">它赌你先出' + NAME[g.key] + '，你出的是' + NAME[firstMine] + ' —— ' +
+        (guessedRight ? '被它摸透了。换个顺序吧。' : '骗过去了。') + '</div>';
+    } else {
+      html += '<div class="note">它还摸不清你，这局是瞎排的。</div>';
+    }
+
+    var intelHit = (rows[0].kk === st.intel.key);
+    html += '<div class="note">情报说它头阵是' + NAME[st.intel.key] + '，实际是' + NAME[rows[0].kk] +
+            (intelHit ? '，准的。' : '，情报是假的。') + '</div>';
+
+    if (st.me >= 2 || st.king >= 2){
+      var meWin = st.me >= 2;
+      html += '<div class="note" style="margin-top:6px"><b>' +
+        (meWin ? '五局三胜，你把这场比完了。' : '五局三胜，齐王赢了这场。') +
+        '</b>　' + st.me + ' : ' + st.king + '</div>';
+      var r = loadRec();
+      if (meWin) r.w++; else r.l++;
+      saveRec(r);
+      renderScore();
+    }
+    box.innerHTML = html;
+  }
+
+  /* ---------- 按钮 ---------- */
+  $('#btn').addEventListener('click', function(){
+    if (st.phase === 'pick') { startRace(); return; }
+    if (st.phase !== 'done') return;
+    if (st.me >= 2 || st.king >= 2){ st.me = 0; st.king = 0; st.round = 1; }
+    else { st.round++; }
+    beginRound();
+  });
+
+  $('#btn-reset').addEventListener('click', function(){
+    if (st.phase !== 'pick') return;
+    st.order = [];
+    renderStable(); renderSlots(); syncBtn();
+  });
+
+  beginRound();
+})();
+</script>
+</body>
+</html>
