@@ -59,7 +59,8 @@ window.SITES = [
     entries: [
       { title: 'Zalgo 文字', desc: '把一段话揉成爬满符号的样子', href: 'ReAmplus/zalgo/index.html' },
       { title: '音游抽卡', desc: '开卡包集音游曲目，升级解锁更高稀有度', href: 'ReAmplus/gacha/index.html' },
-      { title: 'Gametest01', desc: '角色养成：升级、强化、抽卡、挑战', href: 'ReAmplus/Gametest01/index.html' }
+      { title: 'Gametest01', desc: '角色养成：升级、强化、抽卡、挑战', href: 'ReAmplus/Gametest01/index.html' },
+      { title: '余烬旅人', desc: '三幕牌组构筑 Roguelite：观察意图、组合遗物，在长夜里走出自己的战法', href: 'ReAmplus/EmberRoute/index.html' }
     ]
   }
 ]
