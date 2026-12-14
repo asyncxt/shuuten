@@ -20,15 +20,16 @@
     <nav class="top-actions" aria-label="游戏工具">
       <button class="text-button" data-act="help">规则</button>
       <button class="text-button" data-act="codex">图鉴</button>
+      <button class="text-button cloud-button" data-act="cloud" id="cloudButton">云存档</button>
       <button class="text-button" data-act="new-run" id="newRunButton" hidden>新旅途</button>
     </nav>
   </header>
   <div class="runbar" id="runbar" hidden></div>
   <main id="app" tabindex="-1"><p class="loading">正在整理余烬……</p></main>
   <footer class="footer">
-    <span>纯离线 · 进度保存在本机浏览器</span>
+    <span>离线可玩 · 登录后可使用三个云存档槽</span>
     <span>数字键打出卡牌 · E 结束回合 · Esc 关闭窗口</span>
-    <button class="link-button" data-act="reset-meta">清除全部进度</button>
+    <button class="link-button" data-act="reset-meta">重置当前存档</button>
   </footer>
 </div>
 <div class="modal" id="modal" hidden>
@@ -40,6 +41,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/data.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/save-codec.js"></script>
+<script src="../../files/supabase.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

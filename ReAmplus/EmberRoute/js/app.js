@@ -9,7 +9,9 @@
   const modalContent = document.getElementById('modalContent')
   const toastEl = document.getElementById('toast')
   const newRunButton = document.getElementById('newRunButton')
+  const cloudButton = document.getElementById('cloudButton')
 
+  let cloud = null
   let meta = loadMeta()
   let state = loadRun()
   let selectedKit = 'pilgrim'
@@ -51,12 +53,30 @@
     }
   }
 
-  function saveAll() {
+  function currentPayload() {
+    return { run: state, meta }
+  }
+
+  function saveAll(syncCloud) {
     try {
       localStorage.setItem(D.META_KEY, JSON.stringify(meta))
       if (state) localStorage.setItem(D.SAVE_KEY, JSON.stringify(state))
       else localStorage.removeItem(D.SAVE_KEY)
     } catch (error) {}
+    if (syncCloud && cloud) cloud.queueSave(currentPayload())
+  }
+
+  function applyPayload(payload) {
+    if (!window.EmberCodec.validate(payload)) throw new Error('存档内容不符合当前版本')
+    const copy = JSON.parse(JSON.stringify(payload))
+    state = copy.run || null
+    meta = copy.meta
+    selectedKit = 'pilgrim'
+    selectedDifficulty = 0
+    restUpgrade = false
+    lastScreen = ''
+    saveAll(false)
+    render()
   }
 
   function toast(message) {
@@ -73,7 +93,7 @@
       return
     }
     if (state) meta = L.recordMeta(meta, state)
-    saveAll()
+    saveAll(true)
     render()
     toast(result.msg)
   }
@@ -147,7 +167,7 @@
       <section class="panel intro">
         <div class="intro-content"><div class="eyebrow">A SOLITARY DECKBUILDING JOURNEY</div><h1>长夜未尽，<br>余烬仍行。</h1>
           <p class="lead">看清敌人的下一步，在攻击与防守之间作出取舍。穿过灰港、镜廊与长夜，把一副单薄的基础牌，打磨成只属于你的战法。</p>
-          <div class="intro-features"><span>三幕随机路线</span><span>28 张非诅咒牌</span><span>20 件构筑遗物</span><span>本地断点续玩</span></div>
+          <div class="intro-features"><span>三幕随机路线</span><span>28 张非诅咒牌</span><span>20 件构筑遗物</span><span>本地与云端断点续玩</span></div>
         </div>
       </section>
       <div class="meta-strip">
@@ -313,19 +333,82 @@
     }).join('')}</div>`
   }
 
-  function renderModal() {
+  function cloudStatusText(cloudState) {
+    if (cloudState.error) return cloudState.error
+    if (!cloudState.session) return '未登录。当前进度仅保存在本机，离线游玩不受影响。'
+    if (cloudState.status === 'pending') return '有尚未同步的更改。'
+    if (cloudState.status === 'saving') return '正在同步当前槽位……'
+    if (cloudState.status === 'saved' && cloudState.activeSlot) return '槽位 ' + cloudState.activeSlot + ' 已开启自动保存。'
+    if (cloudState.status === 'error') return '云同步失败，本地存档仍然保留。'
+    return '请选择一个槽位；选择后会自动保存每次操作。'
+  }
+
+  function formatSaveTime(value) {
+    if (!value) return ''
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('zh-CN', { hour12: false })
+  }
+
+  function slotSummary(row) {
+    if (!row) return { title: '空白槽位', detail: '选择后把当前进度复制到这里', time: '' }
+    if (!window.EmberCodec.validate(row.data)) return { title: '数据异常', detail: '可切换其他槽位，或重置此槽', time: formatSaveTime(row.updated_at) }
+    if (!row.data.run) return { title: '尚未开始旅途', detail: '图鉴与解锁进度已保存', time: formatSaveTime(row.updated_at) }
+    const run = row.data.run
+    const stateName = run.screen === 'victory' ? '已通关' : run.screen === 'gameover' ? '旅途结束' : D.ACTS[run.act].short + ' · 第 ' + (run.row + 1) + ' 步'
+    return {
+      title: L.kitById(run.kitId).name + ' · ' + stateName,
+      detail: '生命 ' + run.hp + '/' + run.maxHp + ' · 牌组 ' + run.deck.length + ' 张 · 通关 ' + row.data.meta.wins + ' 次',
+      time: formatSaveTime(row.updated_at)
+    }
+  }
+
+  function cloudModalHtml() {
+    const cloudState = cloud.getState()
+    if (!cloudState.session) {
+      return modalHeading('登录与云存档') + `
+        <div class="cloud-intro"><p>登录后可将完整游戏进度保存到三个独立槽位，并在其他设备继续。未登录时仍可正常离线游玩。</p></div>
+        <form id="cloudLoginForm" class="auth-form" aria-busy="${cloudState.busy}">
+          <div class="field"><label for="cloudEmail">邮箱</label><input id="cloudEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com"${cloudState.busy ? ' disabled' : ''}></div>
+          <div class="field"><label for="cloudPassword">密码</label><input id="cloudPassword" name="password" type="password" minlength="6" maxlength="128" autocomplete="current-password" required placeholder="至少 6 位"${cloudState.busy ? ' disabled' : ''}><small>密码只发送给 Supabase 认证服务，不会写入游戏存档。</small></div>
+          <div class="button-row"><button class="primary" type="submit"${cloudState.busy ? ' disabled' : ''}>${cloudState.busy ? '请稍候……' : '登录'}</button><button class="secondary" type="button" data-act="sign-up"${cloudState.busy ? ' disabled' : ''}>注册新账号</button></div>
+        </form>
+        <div class="cloud-status" id="cloudStatus" role="status"><span id="cloudStatusText">${esc(cloudStatusText(cloudState))}</span></div>
+        <p class="cloud-note">若注册后没有立即登录，请先到邮箱完成确认。云存档表需要站点完成一次性初始化。</p>`
+    }
+    const noActive = !cloudState.activeSlot
+    return modalHeading('云存档') + `
+      <div class="account-line"><div><small>当前账号</small><b>${esc(cloudState.email || cloudState.userId)}</b></div><span class="account-badge">三槽位</span></div>
+      <div class="cloud-status ${cloudState.status === 'error' ? 'is-error' : ''}" id="cloudStatus" role="status"><span id="cloudStatusText">${esc(cloudStatusText(cloudState))}</span></div>
+      <div class="slot-grid" aria-label="云存档槽位">${cloudState.slots.map((row, index) => {
+        const slot = index + 1
+        const summary = slotSummary(row)
+        const active = cloudState.activeSlot === slot
+        return `<button class="slot-card ${active ? 'active' : ''} ${row ? '' : 'empty'}" data-act="select-slot" data-slot="${slot}" aria-pressed="${active}"${cloudState.busy ? ' disabled' : ''}>
+          <span class="slot-number">0${slot}</span><span class="slot-body"><span class="slot-title">槽位 ${slot}${active ? '<span class="active-label">当前</span>' : ''}</span><b>${esc(summary.title)}</b><small>${esc(summary.detail)}</small>${summary.time ? `<small>${esc(summary.time)}</small>` : ''}</span><span class="slot-arrow">${active ? '✓' : '→'}</span>
+        </button>`
+      }).join('')}</div>
+      <section class="save-tools"><div class="section-heading"><div><h3>编码存档工具</h3><p>导出当前槽位，或把编码导入当前槽位。编码不是加密；导入与重置都会覆盖当前数据。</p></div></div>
+        <label class="sr-only" for="saveCode">存档编码</label><textarea id="saveCode" maxlength="2000000" spellcheck="false" placeholder="点击“导出当前槽位”生成编码，或粘贴已有编码" ${noActive ? 'disabled' : ''}></textarea>
+        <div class="button-row save-actions"><button class="secondary" data-act="export-save"${noActive ? ' disabled' : ''}>导出当前槽位</button><button class="secondary" data-act="copy-save"${noActive ? ' disabled' : ''}>复制编码</button><button class="primary" data-act="import-save"${noActive || cloudState.busy ? ' disabled' : ''}>导入并覆盖</button></div>
+      </section>
+      <div class="cloud-footer"><button class="danger-button" data-act="reset-slot"${noActive || cloudState.busy ? ' disabled' : ''}>重置当前槽位</button><button class="secondary" data-act="logout"${cloudState.busy ? ' disabled' : ''}>退出登录并保留当前进度</button></div>`
+  }
+
+  function renderModal(keepFocus) {
     if (!overlay) {
       modal.hidden = true
       return
     }
-    if (overlay === 'help') {
+    if (overlay === 'cloud') {
+      modalContent.innerHTML = cloudModalHtml()
+    } else if (overlay === 'help') {
       modalContent.innerHTML = modalHeading('旅途规则') + `<div class="help-grid">
         <div class="help-section"><h3>看清意图</h3><p>敌人头顶会显示下一步行动和实际伤害。攻击前会先计算双方的力量、虚弱与易伤；多段攻击会逐段消耗格挡。</p></div>
         <div class="help-section"><h3>能量与抽牌</h3><p>每回合抽 5 张牌并获得 3 点能量。未打出的手牌进入弃牌堆；抽牌堆空后会自动洗回弃牌。手牌上限为 10 张。</p></div>
         <div class="help-section"><h3>格挡与生命</h3><p>格挡抵挡攻击，双方每回合开始清空旧格挡。生命在整次旅途中保留，休整、事件和少数卡牌可以恢复。</p></div>
         <div class="help-section"><h3>状态</h3><p>力量增加每段攻击；虚弱使攻击降低 25%；易伤使受到的攻击增加 50%；灼烧绕过格挡并逐回合减少；荆棘反弹攻击。</p></div>
         <div class="help-section"><h3>构筑取舍</h3><p>战斗后可以跳过加牌。牌组越大，关键牌越难抽到。休整能升级牌，商店能删牌，精英与首领提供遗物。</p></div>
-        <div class="help-section"><h3>保存与快捷键</h3><p>每次操作后自动存档，刷新或关闭页面不会丢失旅途。数字键 1–9 打出手牌，E 结束回合，Esc 关闭弹窗。</p></div>
+        <div class="help-section"><h3>保存与快捷键</h3><p>每次操作后自动保存到本机；登录并选择槽位后还会同步云端。数字键 1–9 打出手牌，E 结束回合，Esc 关闭弹窗。</p></div>
       </div>`
     } else if (overlay === 'deck') {
       modalContent.innerHTML = modalHeading('当前牌组 · ' + state.deck.length + ' 张') + deckGrid()
@@ -344,7 +427,7 @@
     }
     modal.hidden = false
     const close = modal.querySelector('.close-button')
-    if (close) close.focus()
+    if (close && !keepFocus) close.focus()
   }
 
   function openModal(name) {
@@ -352,6 +435,9 @@
     lastFocused = document.activeElement
     overlay = name
     renderModal()
+    if (name === 'cloud' && cloud && cloud.getState().session) {
+      cloud.refreshSlots().catch((error) => toast(error.message))
+    }
   }
 
   function closeModal() {
@@ -369,16 +455,119 @@
     state = null
     restUpgrade = false
     closeModal()
-    saveAll()
+    saveAll(true)
     render()
   }
 
-  document.addEventListener('click', (event) => {
+  function updateCloudButton() {
+    if (!cloud) return
+    const cloudState = cloud.getState()
+    cloudButton.textContent = cloudState.activeSlot ? '云存档 · 槽位 ' + cloudState.activeSlot : cloudState.session ? '选择存档槽' : '云存档'
+    cloudButton.classList.toggle('connected', !!cloudState.activeSlot)
+    cloudButton.setAttribute('aria-label', cloudState.session ? '云存档，' + (cloudState.activeSlot ? '当前槽位 ' + cloudState.activeSlot : '尚未选择槽位') : '登录与云存档')
+  }
+
+  function cloudChanged(cloudState, reason) {
+    updateCloudButton()
+    if (overlay !== 'cloud') return
+    if (reason === 'status') {
+      const statusText = document.getElementById('cloudStatusText')
+      const statusBox = document.getElementById('cloudStatus')
+      if (statusText) statusText.textContent = cloudStatusText(cloudState)
+      if (statusBox) statusBox.classList.toggle('is-error', cloudState.status === 'error')
+    } else {
+      renderModal(true)
+    }
+  }
+
+  function authValues() {
+    const form = document.getElementById('cloudLoginForm')
+    if (!form) return null
+    if (!form.checkValidity()) {
+      form.reportValidity()
+      return null
+    }
+    return {
+      email: document.getElementById('cloudEmail').value.trim(),
+      password: document.getElementById('cloudPassword').value
+    }
+  }
+
+  async function handleSignUp() {
+    const values = authValues()
+    if (!values) return
+    const result = await cloud.signUp(values.email, values.password)
+    toast(result.needsConfirmation ? '注册成功，请到邮箱完成确认后再登录' : '注册并登录成功，请选择存档槽位')
+  }
+
+  async function handleSelectSlot(slot) {
+    const payload = await cloud.selectSlot(slot, currentPayload())
+    applyPayload(payload)
+    renderModal(true)
+    toast('已切换到槽位 ' + slot + '，自动保存已开启')
+  }
+
+  function exportCurrentSave() {
+    const field = document.getElementById('saveCode')
+    if (!field) return ''
+    field.value = window.EmberCodec.encode(currentPayload())
+    return field.value
+  }
+
+  async function copySaveCode() {
+    const code = document.getElementById('saveCode').value || exportCurrentSave()
+    try {
+      await navigator.clipboard.writeText(code)
+    } catch (error) {
+      const field = document.getElementById('saveCode')
+      field.focus()
+      field.select()
+      if (!document.execCommand('copy')) throw new Error('复制失败，请手动复制已选中的编码')
+    }
+    toast('存档编码已复制')
+  }
+
+  async function handleImport() {
+    const code = document.getElementById('saveCode').value
+    const decoded = window.EmberCodec.decode(code)
+    if (!decoded.ok) {
+      toast(decoded.error)
+      return
+    }
+    const slot = cloud.getState().activeSlot
+    if (!window.confirm('确定用这段编码覆盖槽位 ' + slot + ' 的当前进度吗？')) return
+    applyPayload(decoded.data)
+    saveAll(true)
+    await cloud.flush()
+    await cloud.refreshSlots()
+    renderModal(true)
+    toast('存档已导入槽位 ' + slot)
+  }
+
+  async function resetCurrentSave() {
+    const cloudState = cloud.getState()
+    const slot = cloudState.session && cloudState.activeSlot
+    const message = slot ? '确定重置云端槽位 ' + slot + ' 吗？其中的旅途、图鉴与解锁都会被清除，且无法撤销。' : '确定重置当前本地存档吗？旅途、图鉴与解锁都会被清除，且无法撤销。'
+    if (!window.confirm(message)) return
+    if (slot) await cloud.resetSlot(slot)
+    state = null
+    meta = L.newMeta()
+    selectedKit = 'pilgrim'
+    selectedDifficulty = 0
+    restUpgrade = false
+    saveAll(false)
+    render()
+    if (overlay === 'cloud') renderModal(true)
+    toast(slot ? '云端槽位 ' + slot + ' 已重置' : '当前本地存档已重置')
+  }
+
+  document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-act]')
     if (!button || button.disabled) return
     const action = button.dataset.act
     if (action === 'help') openModal('help')
     else if (action === 'codex') openModal('codex')
+    else if (action === 'cloud') openModal('cloud')
     else if (action === 'deck') openModal('deck')
     else if (action === 'relics') openModal('relics')
     else if (action === 'close-modal') closeModal()
@@ -413,17 +602,36 @@
     else if (action === 'leave-shop') afterAction(L.leaveShop(state))
     else if (action === 'pile-draw' || action === 'pile-discard') openModal(action)
     else if (action === 'codex-tab') { codexTab = button.dataset.tab; renderModal() }
-    else if (action === 'reset-meta') {
-      if (window.confirm('清除全部进度？这会删除当前旅途、图鉴、道标和难度解锁，且无法撤销。')) {
-        state = null
-        meta = L.newMeta()
-        selectedKit = 'pilgrim'
-        selectedDifficulty = 0
-        closeModal()
-        saveAll()
-        render()
-        toast('全部本地进度已清除')
+    else if (['sign-up', 'select-slot', 'export-save', 'copy-save', 'import-save', 'reset-slot', 'reset-meta', 'logout'].indexOf(action) >= 0) {
+      try {
+        if (action === 'sign-up') await handleSignUp()
+        else if (action === 'select-slot') await handleSelectSlot(Number(button.dataset.slot))
+        else if (action === 'export-save') { exportCurrentSave(); toast('已生成当前槽位的存档编码') }
+        else if (action === 'copy-save') await copySaveCode()
+        else if (action === 'import-save') await handleImport()
+        else if (action === 'reset-slot' || action === 'reset-meta') await resetCurrentSave()
+        else if (action === 'logout') {
+          await cloud.signOut()
+          saveAll(false)
+          renderModal(true)
+          toast('已退出登录，当前进度保留在本机')
+        }
+      } catch (error) {
+        toast(error.message || '云存档操作失败')
       }
+    }
+  })
+
+  document.addEventListener('submit', async (event) => {
+    if (event.target.id !== 'cloudLoginForm') return
+    event.preventDefault()
+    const values = authValues()
+    if (!values) return
+    try {
+      await cloud.signIn(values.email, values.password)
+      toast('登录成功，请选择一个存档槽位')
+    } catch (error) {
+      toast(error.message)
     }
   })
 
@@ -452,8 +660,17 @@
     }
   })
 
-  window.addEventListener('beforeunload', saveAll)
+  window.addEventListener('beforeunload', () => saveAll(false))
   if (state) meta = L.recordMeta(meta, state)
-  saveAll()
+  cloud = window.EmberCloud.createManager({
+    onChange: cloudChanged,
+    onLoad: (payload, slot) => {
+      applyPayload(payload)
+      toast('已从云端槽位 ' + slot + ' 恢复进度')
+    }
+  })
+  saveAll(false)
   render()
+  updateCloudButton()
+  cloud.init()
 })()

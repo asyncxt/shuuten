@@ -3,6 +3,7 @@
 const assert = require('assert')
 const D = require('../js/data.js')
 const L = require('../js/logic.js')
+const Codec = require('../js/save-codec.js')
 
 let checks = 0
 function test(name, fn) {
@@ -268,6 +269,45 @@ test('JSON round-trip preserves a mid-combat deterministic state', () => {
   assert.strictEqual(L.endTurn(restored).ok, true)
   assert.strictEqual(L.endTurn(state).ok, true)
   assert.deepStrictEqual(restored, state)
+})
+
+test('save codec round-trips Chinese seeds and all run state', () => {
+  const run = L.newRun('pilgrim', 0, '中文种子')
+  const meta = L.newMeta()
+  const encoded = Codec.encode({ run, meta })
+  assert(encoded.startsWith('EMBER1.'))
+  const decoded = Codec.decode(encoded)
+  assert(decoded.ok)
+  assert.deepStrictEqual(decoded.data.run, run)
+  assert.deepStrictEqual(decoded.data.meta, meta)
+})
+
+test('save codec preserves mid-battle and blank-slot payloads', () => {
+  const run = startEnemy('gnawer')
+  const meta = L.newMeta()
+  const battle = Codec.decode(Codec.encode({ run, meta }))
+  assert(battle.ok)
+  assert.deepStrictEqual(battle.data.run.battle, run.battle)
+  const blank = Codec.decode(Codec.encode({ run: null, meta }))
+  assert(blank.ok)
+  assert.strictEqual(blank.data.run, null)
+})
+
+test('save codec rejects corruption and structurally unsafe imports', () => {
+  const run = L.newRun('pilgrim', 0, 'safe-import')
+  const meta = L.newMeta()
+  const encoded = Codec.encode({ run, meta })
+  const parts = encoded.split('.')
+  assert(!Codec.decode(parts[0] + '.' + parts[1].slice(0, -1) + (parts[1].endsWith('A') ? 'B' : 'A') + '.' + parts[2]).ok)
+  assert(!Codec.decode('EMBER1.invalid.' + parts[2]).ok)
+  assert(!Codec.decode('').ok)
+  const invalid = JSON.parse(JSON.stringify({ run, meta }))
+  invalid.run.deck[0].id = 'unknown-card'
+  assert(!Codec.validate(invalid))
+  assert.throws(() => Codec.encode(invalid))
+  const duplicate = JSON.parse(JSON.stringify({ run, meta }))
+  duplicate.run.deck[1].uid = duplicate.run.deck[0].uid
+  assert(!Codec.validate(duplicate))
 })
 
 console.log('\n' + checks + ' tests passed')
