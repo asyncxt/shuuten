@@ -52,6 +52,18 @@ window.SITES = [
     ]
   },
   {
+    id: 'fermat',
+    name: 'fermat',
+    color: '#b56a3c',
+    desc: '费马方程的分圆域递降 · 协作研究稿',
+    entries: [
+      { title: '合订本 v2', desc: '第 01—46 节，最新合订本', href: 'fermat/Fermat-complete-v2.docx' },
+      { title: '合订本', desc: '第 01—42 节', href: 'fermat/Fermat-complete.docx' },
+      { title: '接力合订本', desc: '第 01—32 节，两版合订本', href: 'fermat/Fermat-handoff.pdf' },
+      { title: '研究稿', desc: '第 01—24 节，协作审阅稿', href: 'fermat/Fermat-research.docx' }
+    ]
+  },
+  {
     id: 'reamplus',
     name: 'ReAmplus',
     color: '#a06cff',
