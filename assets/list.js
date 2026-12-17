@@ -53,7 +53,7 @@
       let href = e.href || ''
       if (root && href.indexOf(root) === 0) href = href.slice(root.length)
       if (href.slice(-'index.html'.length) === 'index.html') href = href.slice(0, -'index.html'.length)
-      addRow(href, href)
+      addRow(href, e.label || href)
     }
   }
 })()
