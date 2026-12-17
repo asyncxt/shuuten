@@ -20,6 +20,7 @@ window.SITES = [
     color: '#f0a13c',
     desc: '手写的小游戏',
     entries: [
+      { title: '小游戏合集 · 田忌赛马 AI 版等五款', label: '小游戏合集 · 田忌赛马 AI 版等五款', desc: '本机对战、AI 观战或发链接邀请好友联机', href: 'games/party.html' },
       { title: '2048', desc: '方向键 / WASD / 手指滑动，合到 2048', href: 'games/2048/index.html' },
       { title: '田忌赛马 · 加强版', desc: '齐王每档都比你强，两边都带探子，看谁先摸透谁的排法', href: 'games/tianji/index.html' }
     ]
