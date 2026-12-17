@@ -266,8 +266,11 @@ function exportBox(n){
 async function copy(){
   const t=$("#data");
   t.focus();t.select();t.setSelectionRange(0,t.value.length);
-  try {await navigator.clipboard.writeText(t.value);notify("已复制存档文本")}
-  catch{notify("文本已选中，请长按或按 Ctrl+C 复制")}
+  try {
+    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(t.value);
+    else if(!document.execCommand("copy"))throw Error();
+    notify("已复制存档文本");
+  }catch{notify("文本已选中，请长按或按 Ctrl+C 复制")}
 }
 function download(n) {
   const a=document.createElement("a");

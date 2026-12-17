@@ -1,6 +1,6 @@
 # 云海邮差 · Sky Post
 
-[进入云海邮局](https://shuuten.top/ReAmplus/SkyPost/) · [返回 ReAmplus](https://shuuten.top/ReAmplus/)
+[进入云海邮局](https://asyncxt.github.io/shuuten/ReAmplus/SkyPost/) · [返回 ReAmplus](https://asyncxt.github.io/shuuten/ReAmplus/)
 
 单人滑行解谜游戏。一只猫接过旧邮袋，驾驶飞艇去点亮八片天空。直接打开 `index.html` 即可游玩，不需要安装依赖、登录或连接服务器。
 
