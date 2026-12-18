@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f35">
+<meta name="description" content="Recall 是一个本地优先的间隔重复学习工作台，用科学的复习节奏记住真正重要的内容。">
+<title>Recall · 记忆工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#view">跳到主要内容</a>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="主导航">
+    <div class="brand-row">
+      <a class="brand" href="./" aria-label="Recall 首页">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span><strong>Recall</strong><small>记忆工作台</small></span>
+      </a>
+      <button class="icon-button sidebar-close" data-action="toggle-sidebar" aria-label="关闭导航" data-icon="x"></button>
+    </div>
+
+    <nav class="primary-nav" aria-label="工作区">
+      <button class="nav-item" data-view="today"><span data-icon="today"></span><span>今日学习</span><span class="nav-count" id="todayNavCount"></span></button>
+      <button class="nav-item" data-view="library"><span data-icon="cards"></span><span>卡片库</span></button>
+      <button class="nav-item" data-view="insights"><span data-icon="chart"></span><span>学习统计</span></button>
+    </nav>
+
+    <div class="sidebar-section">
+      <div class="section-label"><span>我的牌组</span><button class="small-icon-button" data-action="new-deck" aria-label="新建牌组" data-icon="plus"></button></div>
+      <div class="deck-nav" id="deckNav"></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="save-state"><span class="save-dot"></span><span id="saveState">数据已保存在本机</span></div>
+      <button class="backup-button" data-action="backup"><span data-icon="archive"></span><span>备份与恢复</span><span data-icon="chevron"></span></button>
+      <a class="back-link" href="../index.html">← 返回 ReAmplus</a>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" data-action="toggle-sidebar" aria-label="关闭导航" tabindex="-1"></button>
+
+  <div class="workspace">
+    <header class="mobile-header">
+      <button class="icon-button" data-action="toggle-sidebar" aria-label="打开导航" data-icon="menu"></button>
+      <a class="mobile-brand" href="./"><span class="brand-mark">R</span><strong>Recall</strong></a>
+      <button class="icon-button" data-action="new-card" aria-label="添加卡片" data-icon="plus"></button>
+    </header>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-action="close-modal"></div>
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalContent"></div>
+  </section>
+</div>
+<div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="js/scheduler.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

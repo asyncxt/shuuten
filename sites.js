@@ -74,7 +74,8 @@ window.SITES = [
       { title: '音游抽卡', desc: '开卡包集音游曲目，升级解锁更高稀有度', href: 'ReAmplus/gacha/index.html' },
       { title: 'Gametest01', desc: '角色养成：升级、强化、抽卡、挑战', href: 'ReAmplus/Gametest01/index.html' },
       { title: '云海邮差', desc: '驾驶飞艇穿越八片天空，解开 96 条航线的谜题，送信、集邮，还有每日航线与无尽远航', href: 'ReAmplus/SkyPost/index.html' },
-      { title: '余烬旅人', desc: '三幕牌组构筑 Roguelite：观察意图、组合遗物，在长夜里走出自己的战法', href: 'ReAmplus/EmberRoute/index.html' }
+      { title: '余烬旅人', desc: '三幕牌组构筑 Roguelite：观察意图、组合遗物，在长夜里走出自己的战法', href: 'ReAmplus/EmberRoute/index.html' },
+      { title: 'Recall 记忆工作台', desc: '本地优先的间隔重复学习：管理卡片、按记忆评分复习，并用统计追踪长期积累', href: 'ReAmplus/Recall/index.html' }
     ]
   }
 ]
