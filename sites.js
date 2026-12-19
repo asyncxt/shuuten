@@ -68,7 +68,7 @@ window.SITES = [
     id: 'fermat-pdfs',
     name: 'fermat-pdfs',
     color: '#b56a3c',
-    desc: '群内分享的费马方程研究 PDF 合集',
+    desc: '费马方程研究 PDF 合集：群内 8 份 + 续稿 79-84',
     entries: [
       { title: 'fermat-pdfs', desc: '费马接力稿全部 PDF 合集（9 份）', href: 'fermat-pdfs/index.html' }
     ]
