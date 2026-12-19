@@ -1,0 +1,2871 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>暗拍行 · 第二价拍卖 · 終点</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#103935;color:#fff4d6;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:920px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:20px;letter-spacing:2px}button,input{font:inherit;border:0;border-radius:10px;padding:11px 16px}button{cursor:pointer;background:#20524b;color:inherit;font-weight:bold}button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:default}input{width:100%;background:#fff9e9;color:#183634;border:1px solid #cebfa0;margin:6px 0 16px}section{background:#f6ecd4;color:#173c37;padding:clamp(18px,4vw,36px);border-radius:20px;box-shadow:0 16px 40px #001e1e44;margin:14px 0}button{color:white}.on,.go{background:#bd462b}.go{width:100%;margin-top:14px}.row>*{flex:1}h1,h2,h3{margin:0 0 10px;font-family:STKaiti,KaiTi,serif}h1{font-size:clamp(34px,7vw,66px);line-height:1.25}small,summary{opacity:.82}summary{cursor:pointer}details{margin:20px 0}article{background:#20504a;padding:14px;border-radius:14px;overflow-wrap:anywhere}strong{font: bold 32px Georgia;color:#ffd581;display:block}.hero{position:relative;overflow:hidden;background:#f6c77e;color:#143b36;border-radius:20px;height:225px;padding:28px}.hero svg{position:absolute;bottom:0;left:0;width:100%;height:100%}.hero div{position:relative}.seal{display:inline-block;background:#ab3722;color:#fff2d2;padding:1px 10px;letter-spacing:4px;border-radius:4px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:10px;max-height:42vh;overflow:auto;padding:6px}.cards button{font:bold 25px Georgia;background:#fffaf0;color:#174740;border:3px double #b99959;height:88px;box-shadow:0 3px #cfbb91}.cards button.on{background:#bd462b;color:white;transform:translateY(-4px)}p{overflow-wrap:anywhere}#msg{color:#ffca84}a{color:inherit}
+.stage{position:fixed;inset:0;background:#051e1de8;z-index:8;display:grid;place-items:center;text-align:center;overflow:auto;backdrop-filter:blur(6px)}
+.theatre{width:min(96vw,690px);padding:24px 8px;background:radial-gradient(ellipse at top,#29635a,#0d3733);border:1px solid #cba46e;border-radius:22px}
+.theatre h2{font-size:26px;margin:8px 0 20px}.theatre button{margin-top:22px;padding:6px 20px}
+.racePick{display:grid!important;grid-template-columns:repeat(2,1fr)}
+.multiRace .theatre{max-height:94vh;overflow:auto}
+.multiRace .players{flex-wrap:wrap;justify-content:center}
+.multiRace .players>div{flex:0 1 18%;overflow-wrap:anywhere}
+.multiRace .flip{width:min(14vw,88px)}
+.multiRace .flip em{font-size:clamp(20px,5vw,36px)}
+.multiRace .flip em.wide{font-size:clamp(13px,3vw,22px)}
+@media(max-width:620px){.multiRace .players>div{flex-basis:30%;font-size:12px}.multiRace .flip{width:min(18vw,65px);margin:5px auto}.multiRace .math,.multiRace .sum{font-size:12px}}
+.players{display:flex;gap:6px}.players>div{flex:1;min-width:0;perspective:600px}
+.players b{display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;line-height:1.3;height:4em;font-size:clamp(13px,3.6vw,18px)}
+.flip{position:relative;margin:14px auto;width:min(23vw,105px);aspect-ratio:5/7;animation:deal 1s both}
+.flip i,.flip em{position:absolute;inset:0;border-radius:10px;border:4px double #d3af76;background:repeating-linear-gradient(45deg,#963f29 0 5px,#a24930 5px 10px);display:grid;place-items:center;font:bold min(8vw,40px) Georgia;font-variant-numeric:lining-nums}
+.flip em{animation:face .65s step-end both;background:#fff5dc;color:#164941}
+.flip .gold{background:#ffcf71;color:#8f321c;box-shadow:0 0 24px #fec6616b}
+.math,.sum{animation:rise .42s 1s both;font-size:clamp(13px,3.6vw,18px)}.sum{animation-delay:1.65s;color:#ffe2ab}
+.tied .flip{animation:refund 1.65s both}
+@keyframes deal{0%{opacity:0;transform:translateY(-45px) scale(.7)}35%{opacity:1;transform:none}65%{transform:scaleX(0)}100%{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+@keyframes refund{0%,100%{transform:translateY(-35px) scale(.5);opacity:0}25%,70%{opacity:1;transform:none}45%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}}
+@keyframes face{from{visibility:hidden}to{visibility:visible}}
+.flip em.wide{font-size:min(7vw,32px)}
+@media(prefers-reduced-motion:reduce){.flip,.math,.sum,.tied .flip,.flip em{animation:none}}
+.welcome{padding:5vh 0 28px}.welcome small{letter-spacing:3px;color:#edc381}.welcome h1{margin:14px 0}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:16px}.games button{text-align:left;padding:0;overflow:hidden;border-radius:20px}.games button>div:last-child{padding:15px 22px}.games .hero{border-radius:0;height:245px}.games .hero h1{font-size:clamp(32px,5vw,48px)}.games .hero svg{opacity:.66}.ocean{background:radial-gradient(circle at 85% 90%,#beffdd 2%,#7edccd 42%,#90d5ef)}.ocean .percent{position:absolute;right:6%;bottom:-18px;font:bold italic 96px Georgia;color:#10473e}.standing{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #cdb98f;animation:rise .4s both;overflow-wrap:anywhere}.standing:nth-child(4){animation-delay:.17s}.standing:nth-child(5){animation-delay:.34s}article strong small{font:13px sans-serif}#goal{padding:9px;font:inherit;border-radius:8px;margin:10px}
+@media(max-width:650px){.games{grid-template-columns:1fr}.games .hero{height:165px;padding:18px}.ocean .percent{font-size:76px}.welcome{padding-top:4px}article{padding:8px;font-size:13px}}
+.games{grid-template-columns:repeat(2,minmax(0,1fr))}.games .hero{padding:20px;height:210px}.games .hero h1{font-size:clamp(28px,4vw,42px)}.games .percent{font-size:80px}.fortress{background:linear-gradient(150deg,#ffd5bf,#dc8c72)}.fortress .skyline{position:absolute;left:-4px;bottom:-4px;letter-spacing:-4px;font-size:65px;color:#883d36;line-height:1;white-space:nowrap}.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:10px;max-height:42vh;overflow:auto;margin-bottom:18px}.roster select{border:0;padding:10px;border-radius:8px;font:inherit;background:#fffcf4}.roster button{padding:6px 10px;margin-left:8px;font-size:13px}.standings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));max-height:42vh;overflow:auto}#towns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:15px}.town{background:#e5d7b8;text-align:center;border-radius:12px;padding:10px 0}.town strong{color:#a53520;margin:8px 0}.town button{font-size:20px;padding:6px 10px;width:86%}.town b{display:block;margin-bottom:9px}.cityLine{display:flex;justify-content:space-between;padding:10px;background:#ebdfc6;border-radius:7px;margin:5px 0;animation:rise .35s both}.cityLine b{width:25%;color:#a53520}.cityLine b:last-child{text-align:right}#clockCity{text-align:right;color:#a53520}
+@media(max-width:720px){.games{grid-template-columns:1fr}.games .hero{height:145px}.games .hero h1{font-size:31px}.games .fortress .skyline{left:40%;font-size:49px}.games .percent{font-size:63px}.standings{grid-template-columns:repeat(2,1fr)}.town{font-size:14px}}
+.games .fortress .skyline{left:0;right:0;bottom:0;height:44%;position:absolute}.games .fortress svg{opacity:1}.games .percent{bottom:0}
+.rules{float:right;font-size:14px;margin:4px 0 10px 10px}.rules[open]{float:none}.verdict,.roll{clear:both;margin:14px 0}.verdict{background:#173d38;color:#fff7dd;padding:16px;border-radius:16px}.call,.ballot{display:flex;align-items:center;justify-content:space-between;gap:8px}.call{font-size:14px}.call strong{font-size:19px;white-space:nowrap;color:#96f1c4}.failed strong,.call:last-child b:last-child{color:#ffb5a0}.call:last-child b:first-child{color:#96f1c4}.scale,.distance{position:relative;background:#db7862;height:10px;border-radius:9px;margin:16px 0}.scale i,.distance i{display:block;height:100%;background:#50c89a;border-radius:8px;transform-origin:left;animation:fillTrack .7s ease-out both}.scale em,.distance em{position:absolute;top:-4px;height:18px;width:3px;background:#fff4d9}.ballot,.ranking{animation:dealIn .36s ease-out var(--lag) both}.ballot{background:#fffaf0;color:#203932;border-left:4px solid var(--tone);margin:6px 0;padding:10px 14px;border-radius:10px;--tone:#11694e;--wash:#dcf1e4}.against{--tone:#a33627;--wash:#fce0d6}.out{--tone:#586162;--wash:#eee}.ballot div{flex:1;overflow-wrap:anywhere}.ballot small{display:block;color:#626453;margin-top:3px}.ballot span{color:var(--tone);background:var(--wash);padding:5px 10px;border-radius:22px;font-weight:bold}.ballot strong{min-width:70px;text-align:right}.aye,.cityLine .won{background:#176449;color:white}.nay{background:#a53928;color:white}.cityLine .won{border-radius:9px;animation:dealIn .5s both}.ranking{position:relative;flex-wrap:wrap}.ranking.topline{background:#f7df9c;color:#233931;border-radius:10px}.distance{order:3;flex-basis:100%;margin:6px 4px;height:5px;background:#d4cdaf}.distance i,.distance u{position:absolute;background:#b95839}.distance em{height:13px;background:#11694e}.distance u{width:9px;height:9px;border-radius:50%;top:-2px;transform:translateX(-50%)}.scoreUp{animation:dealIn .45s 1.25s both}.standings article{transition:transform .2s}.standings article:hover{transform:translateY(-3px)}button:active{transform:scale(.975)}
+@keyframes dealIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes fillTrack{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:560px){.ballot{padding:9px 7px;font-size:14px}.ballot span{padding:4px 6px}.ballot strong{min-width:48px}.call{font-size:13px}.call strong{font-size:16px}.verdict{padding:12px}}
+@media(prefers-reduced-motion:reduce){.ballot,.ranking,.scale i,.distance i,.scoreUp,.cityLine .won{animation:none}}
+#ratePanel{max-width:660px;margin:16px auto}
+.rateHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rateHead h2{margin:0}
+#rateSetup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;border:0;margin:18px 0 12px;padding:0;min-width:0}
+#rateSetup input,#rateSetup select{display:block;width:100%;height:44px;font:inherit;color:#173c37;background:#fffaf0;border:1px solid #ccbda1;border-radius:10px;margin:4px 0 0;padding:6px}
+#rateStatus{margin-top:16px;font-weight:bold}
+#rateResults article{margin:10px 0;color:#fff4d6}
+.rateTrack{height:6px;background:#ffffff24;border-radius:4px;margin:6px 0 10px;overflow:hidden}
+.rateTrack div{height:100%;background:#ffd581}
+#rateOpen{margin:0 0 12px;width:100%}
+
+header a{text-decoration:none;letter-spacing:0;border-bottom:1px solid #fff4d677}
+#net{border:1px solid #f6c77e60;border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#ffdfa8;background:#16332f;overflow-wrap:anywhere}
+.invite{background:#b64027}
+#regular .row{margin-top:22px;display:grid;grid-template-columns:1fr 1.3fr}
+.hint{font-size:14px;margin:12px 0 0;color:#44615b}
+#inviteBox{display:grid;grid-template-columns:minmax(0,1fr) 175px;align-items:center;gap:24px}
+#inviteBox svg{width:100%;height:auto;border-radius:12px}
+#inviteBox input{font-size:15px;margin-bottom:10px}
+#inviteBox h2{margin-bottom:4px}
+#members{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#members span{padding:4px 10px;border-radius:7px;background:#d9e6d6}
+#members .vacant{background:transparent;border:1px dashed #7e8878}
+#roomTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+#roomTools button{font-size:14px;padding:8px 14px}
+#roomTools small{flex:1}
+@media(max-width:560px){
+ main{padding:14px}header{font-size:14px;letter-spacing:0}
+ #inviteBox{grid-template-columns:1fr;gap:16px}
+ #inviteBox svg{width:164px;justify-self:center}
+ #regular .row button{padding:12px 4px;font-size:15px}
+ .games button{min-width:0}
+ select{max-width:100%}
+ .standings article{min-width:0}
+}
+
+</style>
+<main><header><a href="./">‹ 游戏目录</a><b>♞　暗拍行</b></header>
+<div id=net role=status hidden></div><div id=msg role=alert></div><div id=app>正在连接…</div>
+<details><summary>玩法与计分</summary>
+每场 6 件拍品，每人起手 100 金预算。每件拍品对你的估值（8～60 金）只有你自己看得到，所有人同时暗标一个不超过剩余预算的整数。<br>
+唯一最高出价者拍得，只支付其余出价里最高的那一个（第二价）；净收益 = 估值 − 支付价，剩余预算扣掉支付价。最高价并列则流拍，无人扣钱也不得分；全员出价 0 也流拍。<br>
+第二价拍卖里报出真实估值是弱占优策略，但预算有限、还要给后面的拍品留钱，才是真正要算的地方。<br>
+六件拍完，累计净收益最高者夺冠，同分共享冠军。AI 座位可选：随机 / 贪心（按估值 85% 出价）/ 谨慎（45%）/ 算计（参考历轮最高出价）。本机可多人轮流暗标，也可进联机房间。
+</details></main>
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+
+<script>
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const PIECES=6,START=100,GAME='auction',LEVEL_LABEL={1:'随机',6:'贪心',7:'谨慎',8:'算计'},OPTIONS=[0,1,6,7,8],titleOf={auction:'暗拍行'}
+let choice='',seatsList=[0,1],openHand=false,s,online=null,autoTimer=null,gameID=0
+const installed=location.protocol==='file:'
+const b64=data=>btoa(Array.from(new Uint8Array(data),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+const un64=str=>Uint8Array.from(atob(str.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+const validID=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{87}$/.test(id)
+const elliptic={name:'ECDH',namedCurve:'P-256'}
+function statusLine(text){$('net').hidden=!text;$('net').textContent=text}
+function levelName(l){return LEVEL_LABEL[l]||'AI'}
+
+/* ---------- 大厅 ---------- */
+function roster(){
+ return `<h3>参赛席位 · ${seatsList.length} 人</h3><div class=roster>`+seatsList.map((l,i)=>
+  `<div>座位 ${i+1} <select id="bot${i}" onchange="seatChange(${i},+this.value)">${OPTIONS.filter(t=>t||!i||!seatsList[0]).map(t=>`<option value="${t}" ${t===l?'selected':''}>${t?'AI · '+levelName(t):'真人玩家'}</option>`).join('')}</select>${i&&seatsList.length>2?`<button onclick="seatsList.splice(${i},1);updateSeats()">移除</button>`:''}</div>`).join('')+'</div>'+
+  `<div class=row><button onclick="addSeats(0)">＋ 真人</button><button onclick="addSeats(1)">＋ 随机</button><button onclick="addSeats(6)">＋ 贪心</button><button onclick="addSeats(7)">＋ 谨慎</button><button onclick="addSeats(8)">＋ 算计</button></div><label>每次添加 <input id=batch type=number min=1 step=1 value=1 style="width:90px"> 人</label>
+  <p><small>座位 1 选 AI 即进入全 AI 观战。随机在 0～估值之间均匀出价；贪心按估值的 85% 出价；谨慎只出 45%；算计参考历轮对手最高出价，略高于它但不越过自己的估值。所有 AI 都遵守剩余预算上限。</small></p>`
+}
+function addSeats(l){
+ const k=Number($('batch').value)
+ if(!Number.isSafeInteger(k)||k<1){$('msg').textContent='请输入正整数';return}
+ if(!l)seatsList[0]=0
+ for(let j=0;j<k;j++){
+  if(seatsList.length>=6){$('msg').textContent='最多 6 个座位。';break}
+  seatsList.push(l)
+ }
+ updateSeats()
+}
+function seatChange(i,l){
+ seatsList[i]=l
+ if(seatsList[0])seatsList=seatsList.map(x=>x||1)
+ updateSeats()
+}
+function updateSeats(){
+ $('roster').innerHTML=roster()
+ const ai=!!seatsList[0]
+ $('regular').hidden=ai;$('spectate').hidden=!ai
+}
+function lobby(){
+ return `<div class="welcome"><small>第二价拍卖　 /　 2 – 6 人</small><h1>暗拍行</h1>秘密估值，同时暗标，赢家只付第二高价</div>
+ <section><div id=roster>${roster()}</div>
+ <div id=regular><div class=row><button onclick="startLocal()">本机开始</button><button class="invite" onclick="hostRoom()">创建联机房间</button></div><p class="hint">本机可与 AI 对战，或多人轮流暗标。联机时座位 1 是房主，每位好友占一个真人座位；房主请保持页面打开。</p></div>
+ <button class=go hidden id=spectate onclick="startObserve()">开始 AI 观战</button></section>`
+}
+function joinBox(){return '<details><summary>用房间码或链接加入好友</summary><input id="code" placeholder="粘贴房间码或完整的邀请链接" autocapitalize="off" autocomplete="off"><button onclick="joinCode()">加入房间</button></details>'}
+
+/* ---------- 引擎（房主 / 本机） ---------- */
+function newGame(p,bots,names,local,room){
+ return {game:GAME,room:room||('local-'+(++gameID)),rev:1,local:!!local,host:true,p,
+  names:names?names.slice():Array.from({length:p},(_,i)=>'玩家 '+(i+1)),
+  bots:bots.slice(),score:Array(p).fill(0),budg:Array(p).fill(START),
+  est:Array.from({length:p},()=>Array.from({length:PIECES},()=>8+Math.floor(Math.random()*53))),
+  round:0,phase:'bid',bids:Array(p).fill(null),ready:bots.map(b=>!!b),reveal:null,
+  last:'',result:'',logs:[],history:[],done:false,final:false,turn:0,watch:false}
+}
+function firstHuman(){const i=s.bots.findIndex(b=>!b);return i<0?0:i}
+function startLocal(){startGame(seatsList.slice(),!!seatsList[0])}
+function startObserve(){if(!seatsList[0])return;startGame(seatsList.slice(),true)}
+function startGame(bots,watch){
+ const p=bots.length
+ if(p<2||p>6){$('msg').textContent='需要 2 到 6 个座位。';return}
+ clearTimeout(autoTimer);autoTimer=null
+ s=newGame(p,bots,undefined,true)
+ s.watch=!!watch
+ s.names=bots.map((l,i)=>l?'AI '+(i+1)+' · '+levelName(l):'玩家 '+(i+1))
+ s.turn=firstHuman()
+ if(s.watch){draw();autoTimer=setTimeout(autoStep,1200)}else draw()
+}
+function autoStep(){
+ autoTimer=null
+ if(!s?.watch||!s.game||s.done)return
+ if(s.phase==='bid')settle()
+ else if(s.phase==='result')advance()
+ draw()
+ if(s.watch&&!s.done)autoTimer=setTimeout(autoStep,1500)
+}
+function leaveLocal(){
+ if(online){leaveRoom();return}
+ clearTimeout(autoTimer);autoTimer=null
+ s={home:true,host:true}
+ draw()
+}
+function bidCap(){return s.budg[s.turn]??0}
+function aiBids(){
+ const out=s.bids.slice()
+ for(let j=0;j<s.p;j++){
+  const l=s.bots[j];if(!l)continue
+  const v=s.est[j][s.round],b=s.budg[j]
+  let x
+  if(l===1)x=Math.floor(Math.random()*(Math.min(v,b)+1))
+  else if(l===6)x=Math.round(v*0.85)
+  else if(l===7)x=Math.round(v*0.45)
+  else x=smartBid(j,v,b)
+  out[j]=Math.max(0,Math.min(b,Math.round(x)))
+ }
+ return out
+}
+function smartBid(j,v,b){
+ const hist=s.history
+ let rival=0
+ if(hist.length){
+  const list=hist.map(row=>Math.max(...row.map((x,i)=>i===j?0:x)))
+  rival=list.reduce((a,c)=>a+c,0)/list.length
+ }
+ const mark=hist.length?Math.min(v,Math.round((rival+1)*1.08)):Math.round(v*0.7)
+ return Math.max(0,Math.min(b,mark))
+}
+function settle(){
+ const p=s.p,r=s.round
+ const bids=s.bids.map((x,i)=>x==null?0:x)
+ const ai=aiBids()
+ for(let j=0;j<p;j++)if(s.bots[j])bids[j]=ai[j]
+ s.bids=bids.slice();s.reveal=bids.slice()
+ const mx=Math.max(...bids)
+ const winners=bids.map((x,i)=>x===mx?i:-1).filter(i=>i>=0)
+ let msg
+ if(mx>0&&winners.length===1){
+  const w=winners[0]
+  const second=Math.max(0,...bids.filter((_,i)=>i!==w))
+  s.budg[w]-=second
+  const gain=s.est[w][r]-second
+  s.score[w]+=gain
+  msg='成交：'+s.names[w]+' 出价 '+mx+'，只付第二高的 '+second+'　净收益 '+(gain>0?'+':'')+gain
+ }else{
+  msg=mx===0?'无人出价 · 流拍':'最高价并列（'+mx+'） · 流拍'
+ }
+ s.last=msg;s.result=msg
+ s.logs.unshift('第 '+(r+1)+' 件　'+msg);s.logs=s.logs.slice(0,40)
+ s.history.push(bids.slice())
+ s.phase='result'
+}
+function advance(){
+ openHand=false
+ if(s.round+1>=PIECES){
+  s.done=true;s.final=true;s.phase='end'
+  const top=Math.max(...s.score)
+  s.result='🏆 '+s.names.filter((_,i)=>s.score[i]===top).map(esc).join('、')+' 夺冠'
+ }else{
+  s.round++;s.phase='bid';s.bids=Array(s.p).fill(null);s.ready=s.bots.map(b=>!!b);s.reveal=null;s.last=''
+  s.turn=firstHuman()
+ }
+}
+function localPlay(op,v){
+ if(online)return roomAction(op,v)
+ if(op==='bid'){
+  const i=s.turn
+  if(s.phase!=='bid'||s.ready[i])return
+  if(!Number.isSafeInteger(v)||v<0||v>s.budg[i]){$('msg').textContent='请输入 0 到 '+s.budg[i]+' 的整数';return}
+  s.bids[i]=v;s.ready[i]=true
+  if(s.bots.every((b,j)=>b||s.ready[j]))settle()
+  else{
+   let t=s.turn
+   for(let k=0;k<s.p;k++){t=(t+1)%s.p;if(!s.bots[t]&&!s.ready[t])break}
+   s.turn=t;openHand=false
+  }
+ }else if(op==='next'){
+  if(s.phase!=='result')return
+  advance()
+ }
+ s.rev++;draw()
+}
+function submitBid(){
+ const el=$('bid'),raw=el?el.value:'',v=Number(raw),i=s.turn
+ if(raw.trim()===''||!Number.isSafeInteger(v)||v<0||v>s.budg[i]){$('msg').textContent='请输入 0 到 '+s.budg[i]+' 的整数';return}
+ if(online)roomAction('bid',v);else localPlay('bid',v)
+}
+function nextPiece(){if(online)roomAction('next');else localPlay('next')}
+function showEst(){
+ if(!s.local||s.watch||openHand||s.phase!=='bid'){draw();return}
+ openHand=true;draw()
+}
+
+/* ---------- 渲染 ---------- */
+function draw(){
+ if(online?.building)return
+ const a=$('app')
+ if(!s)s={home:true,host:true}
+ if(s.home||!s.game){a.innerHTML=lobby()+joinBox();updateSeats();return}
+ a.innerHTML=gameView()
+ if(online)roomControls()
+}
+function gameView(){
+ const w=s.turn,arrEst=Array.isArray(s.est?.[0]),v=arrEst?s.est[w][s.round]:s.est[s.round]
+ const cards=s.names.map((name,i)=>`<article>${esc(name)}${online&&s.phase==='bid'&&s.ready[i]&&!s.bots[i]?' · 已出价':''}<strong>${s.score[i]}</strong><small>净收益 · 预算 ${s.budg[i]}</small></article>`).join('')
+ let out=`<div class=row><b>${s.watch?'AI 观战':s.local?'本机':'好友联机'} · 第 ${s.round+1} / ${PIECES} 件</b>${s.host||s.local?'<button onclick="leaveLocal()">结束比赛</button>':''}</div><div class="row standings">${cards}</div><section>`
+ if(s.phase==='bid'){
+  if(s.watch){
+   out+=`<h2>自动暗标中</h2><p>第 ${s.round+1} 件拍品，AI 正在暗标…</p>`
+  }else if(s.local&&!s.watch&&!openHand){
+   out+=`<h2>请交给 ${esc(s.names[w])}</h2><p>估值与出价对其他人保密，点开后再看。</p><button class=go onclick="showEst()">点击查看估值并出价</button>`
+  }else if(online&&!online.host&&s.ready[w]){
+   out+=`<h2>已锁定出价</h2><p>等待其他玩家暗标…</p>`
+  }else if(online&&online.host&&s.ready[w]){
+   out+=`<h2>已锁定出价</h2><p>等待其他玩家暗标…</p>`
+  }else{
+   out+=`<h2>${esc(s.names[w])} · 第 ${s.round+1} 件拍品</h2><p>这件拍品对你的价值是</p><div style="font:bold 58px Georgia;color:#bd462b;text-align:center;margin:10px 0">${v} 金</div>
+   <p>你还有 <b>${s.budg[w]}</b> 金预算。出价越高越可能赢，但只付第二高价；出价高过估值会亏。</p>
+   <label>暗标出价　<input id=bid type=number min=0 max=${s.budg[w]} step=1 inputmode=numeric placeholder="0 – ${s.budg[w]}" onkeydown="if(event.key==='Enter')submitBid()"></label>
+   <button class=go onclick="submitBid()">锁定出价</button>`
+  }
+ }else if(s.phase==='result'){
+  const top=Math.max(0,...s.reveal),cnt=s.reveal.filter(x=>x===top).length
+  const win=i=>top>0&&cnt===1&&s.reveal[i]===top
+  out+=`<h2>第 ${s.round+1} 件 · 结果</h2><p>${esc(s.last)}</p>`
+  out+=s.reveal.map((x,i)=>`<div class=standing><b>${esc(s.names[i])}${win(i)?' · 成交':''}</b><span>出价 ${x}</span></div>`).join('')
+  out+=s.watch?'':(s.local||(online&&online.host))?`<button class=go onclick="nextPiece()">${s.round+1>=PIECES?'查看最终排名':'下一件拍品'}</button>`:'<p>等待房主继续…</p>'
+ }else{
+  const sorted=[...s.score].sort((a,b)=>b-a)
+  out+=`<h2>${s.result}</h2>`
+  out+=s.names.map((n,i)=>({n,i,x:s.score[i]})).sort((a,b)=>b.x-a.x).map(({n,i,x})=>`<div class=standing><b>第 ${sorted.indexOf(x)+1}　${esc(n)}</b><span>净收益 ${x} · 剩余预算 ${s.budg[i]}</span></div>`).join('')
+  out+='<p><small>六件拍完，按净收益排名，同分共享。</small></p>'
+  if(s.local)out+='<button class=go onclick="leaveLocal()">返回大厅</button>'
+ }
+ out+='</section>'
+ if(s.logs.length)out+='<details><summary>拍场记录</summary>'+s.logs.map(l=>'<p>'+esc(l)+'</p>').join('')+'</details>'
+ return out
+}
+
+/* ---------- 联机房间 ---------- */
+async function identity(id){
+ const db='shuuten.seat.'+id
+ let pair
+ if(id)try{
+  const saved=JSON.parse(sessionStorage.getItem(db))
+  if(saved)pair={privateKey:await crypto.subtle.importKey('jwk',saved.key,elliptic,false,['deriveKey']),id:saved.id}
+ }catch{}
+ if(!pair){
+  pair=await crypto.subtle.generateKey(elliptic,true,['deriveKey'])
+  pair.id=b64(await crypto.subtle.exportKey('raw',pair.publicKey))
+  if(id)try{sessionStorage.setItem(db,JSON.stringify({id:pair.id,key:await crypto.subtle.exportKey('jwk',pair.privateKey)}))}catch{}
+ }
+ return pair
+}
+async function shared(r,id){
+ if(r.keys.has(id))return r.keys.get(id)
+ const pub=await crypto.subtle.importKey('raw',un64(id),elliptic,false,[])
+ const key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},r.me.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ if(!r.host||r.peers.has(id))r.keys.set(id,key)
+ return key
+}
+async function post(r,id,data){
+ try{
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const body=new TextEncoder().encode(JSON.stringify({reply:r.host,data}))
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await shared(r,id),body)
+  if((online!==r&&!data.error)||!r.connected)return
+  const payload={to:r.host?id:'host',from:r.host?'host':r.me.id,iv:b64(iv),box:b64(cipher)}
+  await r.channel.send({type:'broadcast',event:'turn',payload})
+ }catch{if(online===r)statusLine('消息暂未发出，正在重试…')}
+}
+async function receive(r,p){
+ if(online!==r||!p||p.to!==(r.host?'host':r.me.id)||typeof p.box!=='string'||p.box.length>300000||typeof p.iv!=='string'||p.iv.length!==16)return
+ const id=r.host?p.from:r.id
+ if(!validID(id)||id===r.me.id)return
+ let message
+ try{
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(p.iv)},await shared(r,id),un64(p.box))
+  message=JSON.parse(new TextDecoder().decode(plain))
+ }catch{return}
+ if(online!==r||message?.reply!==!r.host)return
+ const data=message.data
+ if(r.host)hostReceive(r,id,data)
+ else guestReceive(r,data)
+}
+function loadRelay(){
+ if(window.supabase)return Promise.resolve()
+ return new Promise((ok,fail)=>{
+  const tag=document.createElement('script')
+  tag.src='../files/supabase.js'
+  tag.onload=ok;tag.onerror=fail
+  document.head.appendChild(tag)
+ })
+}
+function joinCode(){
+ const code=$('code').value.trim().split('#room=').pop()
+ if(!validID(code)){$('msg').textContent='请粘贴完整的房间码或邀请链接。';return}
+ connectRoom(code)
+}
+function hostRoom(){
+ const p=seatsList.length
+ if(p<2||p>6){$('msg').textContent='联机房间需要 2 到 6 个座位。';return}
+ if(seatsList[0]){$('msg').textContent='联机时座位 1 必须是真人（选 AI 会进入全 AI 观战）。';return}
+ if(seatsList.filter(l=>!l).length<2){$('msg').textContent='请先把至少一位 AI 换成真人玩家，再创建房间。';return}
+ connectRoom(null,{bots:seatsList.slice(),p,game:GAME})
+}
+async function connectRoom(id,setup){
+ if(online)return
+ const r=online={id,setup,host:!id,peers:new Map(),keys:new Map(),version:0,tick:0,seen:Date.now(),waiting:true}
+ choice=GAME
+ $('msg').textContent=''
+ $('app').innerHTML='<section><h2>正在连接房间…</h2><p>可以使用不同网络，无需运行服务器。</p><button onclick="leaveRoom()">返回大厅</button></section>'
+ r.timeout=setTimeout(()=>{if(online===r&&!r.connected)leaveRoom('连接超时，请检查网络后重试。本机模式仍可使用。')},45000)
+ try{
+  if(!window.crypto?.subtle){leaveRoom('此邀请需要 HTTPS。请用安全连接打开，或直接在本页新建房间。');return}
+  const [me]=await Promise.all([identity(id),loadRelay()])
+  if(online!==r)return
+  r.me=me;r.id=id||me.id
+  if(!r.host)await shared(r,id)
+  const topic=b64(await crypto.subtle.digest('SHA-256',un64(r.id)))
+  if(online!==r)return
+  const SUPABASE_URL = 'https://uoundrhzlqdsgslrfnks.supabase.co'
+  const SUPABASE_KEY = 'sb_publishable__0L9jcfFKmTK-XjI5qZFzA_Lakv9gJY'
+  r.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{timeout:20000},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'shuuten-auction'}})
+  r.channel=r.client.channel('auction-v1-'+topic)
+  r.channel.on('broadcast',{event:'turn'},({payload})=>receive(r,payload)).subscribe(state=>{
+   if(online!==r)return
+   r.connected=state==='SUBSCRIBED'
+   if(!r.connected){statusLine('连接中断，正在重连…');return}
+   clearTimeout(r.timeout)
+   statusLine('')
+   if(r.host){
+    if(!r.names){
+     r.names=setup.bots.map((l,i)=>l?'AI '+(i+1)+' · '+levelName(l):i===0?'房主':'')
+     r.link=installed?r.id:location.href.split('#')[0]+'#room='+r.id
+     if(!installed){
+      const q=qrcode(0,'M');q.addData(r.link);q.make();r.qr=q.createSvgTag(4,16)
+     }
+    }
+    if(r.waiting)waitingRoom(r)
+    for(const key of r.peers.keys())sendView(r,key)
+   }else syncGuest(r)
+  })
+  r.timer=setInterval(()=>pulse(r),2000)
+ }catch{if(online===r)leaveRoom('联机服务加载失败，请检查网络和浏览器，或选择本机开始。')}
+}
+function pulse(r){
+ if(!r.connected||r!==online)return
+ const now=Date.now()
+ if(r.host){
+  const lost=[...r.peers.values()].filter(x=>now-x.last>20000)
+  if(r.waiting&&lost.length){
+   for(const [id,p] of r.peers)if(now-p.last>20000){r.names[p.seat]='';r.peers.delete(id);r.keys.delete(id)}
+   publish(r);return
+  }
+  statusLine(lost.length?lost.map(x=>r.names[x.seat]).join('、')+' 暂时离线，等待重连。':'')
+ }else{
+  if(now-r.seen>14000)statusLine('暂时没有收到房主回应，请确认房主已打开房间。')
+  if(r.pending||!r.version||++r.tick%3===0)syncGuest(r)
+ }
+}
+function syncGuest(r){post(r,r.id,{version:r.version,action:r.pending||null})}
+function hostReceive(r,id,data){
+ if(!data||!Number.isSafeInteger(data.version))return
+ let peer=r.peers.get(id)
+ if(!peer){
+  const seat=r.names.indexOf('')
+  if(!r.waiting||seat<0){post(r,id,{error:'房间已满或比赛已开始。'});return}
+  peer={seat,last:Date.now()}
+  r.peers.set(id,peer)
+  r.names[seat]='玩家 '+(seat+1)
+  publish(r);return
+ }
+ peer.last=Date.now()
+ if(!r.waiting&&data.action){
+  const {op,v,rev}=data.action
+  if(rev===s.rev&&applyMove(r,peer.seat,op,v))return
+ }
+ if(data.action||data.version!==r.version)sendView(r,id)
+ else post(r,id,{alive:true})
+}
+function sendView(r,id){
+ const seat=r.peers.get(id).seat
+ const data={version:r.version,game:GAME,seat,names:r.names,waiting:r.waiting}
+ if(!r.waiting){
+  const view=data.view={game:GAME,room:r.id,rev:s.rev,p:s.p,n:s.p,names:s.names.slice(),local:false,host:false,turn:seat,
+   budg:s.budg.slice(),score:s.score.slice(),est:(s.est[seat]||[]).slice(),
+   round:s.round,phase:s.phase,ready:s.ready.slice(),reveal:s.reveal?s.reveal.slice():null,
+   last:s.last,result:s.result,logs:s.logs.slice(0,20),done:s.done,final:s.final}
+ }
+ post(r,id,data)
+}
+function guestReceive(r,data){
+ if(!data||typeof data!=='object')return
+ if(data.error){leaveRoom(data.error);return}
+ r.seen=Date.now()
+ if(data.alive){if(!r.pending)statusLine('');return}
+ if(!Number.isSafeInteger(data.version)||data.version<=r.version)return
+ if(!Object.hasOwn(titleOf,data.game)||!Array.isArray(data.names)||data.names.length>12||!data.names.every(x=>typeof x==='string'))return
+ if(!Number.isInteger(data.seat)||data.seat<1||data.seat>=data.names.length)return
+ if(!data.waiting&&!validBoard(data.view,data,r.id))return
+ r.version=data.version;r.waiting=data.waiting;r.names=data.names;r.seat=data.seat
+ choice=data.game
+ statusLine('')
+ if(r.waiting){waitingRoom(r);return}
+ const draft=(data.view.phase==='bid'&&!data.view.ready?.[data.seat])?$('bid')?.value:null
+ s=data.view
+ if(r.pending&&(s.rev!==r.pending.rev||s.ready[s.turn]))r.pending=null
+ draw()
+ if(draft!=null&&$('bid'))$('bid').value=draft
+}
+function validBoard(v,data,id){
+ if(!v||v.host!==false||v.local!==false||v.room!==id||v.turn!==data.seat||v.p!==data.names.length)return false
+ if(!Array.isArray(v.names)||!v.names.every(x=>typeof x==='string')||!Array.isArray(v.logs)||!v.logs.every(x=>typeof x==='string'))return false
+ if(!Array.isArray(v.ready)||!v.ready.every(x=>typeof x==='boolean'))return false
+ const nums=a=>Array.isArray(a)&&a.length<=50&&a.every(Number.isFinite)
+ if(!nums(v.score)||!nums(v.budg)||!nums(v.est))return false
+ for(const f of ['rev','p','round'])if(!Number.isSafeInteger(v[f]))return false
+ if(v.reveal!=null&&!nums(v.reveal))return false
+ if(!['bid','result','end'].includes(v.phase)||v.game!==GAME)return false
+ if(v.last!=null&&typeof v.last!=='string')return false
+ if(v.result!=null&&typeof v.result!=='string')return false
+ return typeof v.done==='boolean'&&typeof v.final==='boolean'
+}
+function waitingRoom(r){
+ const empty=r.names.filter(n=>!n).length
+ const roster=r.names.map((name,i)=>'<span class="'+(name?'':'vacant')+'">'+esc(name||'待加入')+(i===(r.host?0:r.seat)?' · 我':'')+'</span>').join('')
+ const controls=r.host?'<div id="inviteBox"><div><h2>邀请好友</h2><p>'+(installed?'好友打开网页版，在大厅粘贴房间码。':'把链接发给好友，或让对方扫码加入。')+' 请保持房主页面打开。</p><input id="link" aria-label="邀请信息" readonly onclick="this.select()"><button onclick="copyRoom()">'+(installed?'复制房间码':'复制邀请链接')+'</button></div>'+(r.qr||'')+'</div>':'<h2>已加入房间</h2>'
+ $('app').innerHTML='<section><h3>'+(titleOf[choice]||'暗拍行')+' · '+(empty?'还差 '+empty+' 人':'全员到齐')+'</h3><div id="members">'+roster+'</div>'+controls+(r.host?'<button class=go onclick="beginRoom()" '+(empty?'disabled':'')+'>开始比赛</button>':'<p>等待房主开始比赛…</p>')+'</section><button onclick="leaveRoom()">'+(r.host?'解散房间':'退出房间')+'</button>'
+ if(r.host)$('link').value=r.link
+}
+async function copyRoom(){
+ try{await navigator.clipboard.writeText(online.link);$('msg').textContent='已复制，发送给好友即可。'}
+ catch{const box=$('link');if(box){box.focus();box.select()}$('msg').textContent='请手动复制邀请信息。'}
+}
+function beginRoom(){
+ const r=online
+ if(!r?.host||!r.waiting||r.names.includes(''))return
+ const {p,bots}=r.setup
+ r.waiting=false;r.building=true;openHand=false
+ s=newGame(p,bots,r.names,false,r.id)
+ s.turn=0
+ r.building=false
+ publish(r)
+}
+function publish(r){
+ r.version++
+ $('msg').textContent=''
+ if(r.waiting)waitingRoom(r)
+ else{
+  s.local=false;s.host=true;s.turn=0
+  draw()
+ }
+ for(const id of r.peers.keys())sendView(r,id)
+}
+function roomControls(){
+ const r=online
+ if(!r)return
+ const tools='<div id="roomTools"><small>'+(r.host?'房主请保持页面打开':'你是'+esc(s.names[s.turn]||'玩家'))+'</small>'+(r.host?'<button onclick="copyRoom()">复制邀请</button>':'')+'<button onclick="leaveRoom()">退出房间</button></div>'
+ $('app').insertAdjacentHTML('beforeend',tools)
+}
+function roomAction(op,v){
+ const r=online
+ if(!r||r.waiting)return
+ if(op==='close'){leaveRoom();return}
+ if(r.host)applyMove(r,0,op,v)
+ else if(!r.pending){
+  r.pending={op,v,rev:s.rev}
+  statusLine('正在提交…')
+  syncGuest(r)
+ }
+}
+function applyMove(r,i,op,v){
+ if(s.bots[i])return false
+ if(op==='bid'){
+  if(s.phase!=='bid'||s.ready[i]||!Number.isSafeInteger(v)||v<0||v>s.budg[i])return false
+  s.bids[i]=v;s.ready[i]=true
+  if(s.bots.every((b,j)=>b||s.ready[j]))settle()
+  s.rev++
+ }else if(op==='next'){
+  if(i!==0||s.phase!=='result')return false
+  advance();s.rev++
+ }else return false
+ publish(r);return true
+}
+function leaveRoom(note=''){
+ const r=online
+ online=null
+ if(r){
+  clearInterval(r.timer);clearTimeout(r.timeout)
+  if(r.host&&r.connected){
+   const pending=[...r.peers.keys()].map(id=>post(r,id,{error:'房主已结束房间。'}))
+   Promise.allSettled(pending).finally(()=>r.client.removeChannel(r.channel))
+  }else if(r.channel)r.client.removeChannel(r.channel)
+  if(location.hash.startsWith('#room='))history.replaceState(null,'',location.pathname+location.search)
+ }
+ statusLine('');choice='';s={home:true,host:true};$('msg').textContent=note;draw()
+}
+window.addEventListener('beforeunload',event=>{
+ if(online?.host&&!online.waiting){event.preventDefault();event.returnValue=''}
+})
+
+/* ---------- 启动 ---------- */
+const invitation=location.hash.slice(6)
+if(location.hash.startsWith('#room=')&&validID(invitation))connectRoom(invitation)
+else{s={home:true,host:true};draw()}
+</script></html>
