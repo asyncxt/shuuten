@@ -39,5 +39,6 @@ h1 { font-size: 30px; margin: 0 0 26px; font-weight: 700; letter-spacing: .3px; 
   border-radius: 2px 2px 0 0;
 }
 .dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.by { flex: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
 
 .empty { color: var(--muted); padding: 24px 6px; font-size: 13px; }

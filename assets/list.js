@@ -10,11 +10,12 @@
   const sites = window.SITES || []
   const mode = listEl.dataset.mode || 'home'
 
-  function addRow(href, name) {
+  function addRow(href, name, author) {
     const a = document.createElement('a')
     a.className = 'row'
     a.href = href
-    a.innerHTML = '<span class="ico"></span><span class="dir">' + esc(name) + '</span>'
+    a.innerHTML = '<span class="ico"></span><span class="dir">' + esc(name) + '</span>' +
+      (author ? '<span class="by">作者：' + esc(author) + '</span>' : '')
     listEl.appendChild(a)
   }
 
@@ -53,7 +54,7 @@
       let href = e.href || ''
       if (root && href.indexOf(root) === 0) href = href.slice(root.length)
       if (href.slice(-'index.html'.length) === 'index.html') href = href.slice(0, -'index.html'.length)
-      addRow(href, e.label || href)
+      addRow(href, e.label || href, e.author)
     }
   }
 })()
