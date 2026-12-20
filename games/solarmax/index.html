@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星海霸权 · Orbital Front — SolarMax 2 战役 MOD</title>
+<style>
+:root{
+  --bg:#0d1017; --panel:#141a24; --line:#222b3a; --ink:#e8ecf3; --muted:#8b96a8;
+  --gold:#e0a84e; --blue:#6fa8ff; --red:#e0685a; --green:#58b894;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:28px 16px 72px;
+}
+.wrap{max-width:760px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+.crumb{color:var(--muted);font-size:13px;margin-bottom:22px}
+.crumb a{border-bottom:1px dotted #3a4457}
+.crumb a:hover{color:var(--ink)}
+.hero{
+  position:relative;overflow:hidden;
+  border:1px solid var(--line);border-radius:18px;
+  background:
+    radial-gradient(120% 140% at 85% 0%, #1c2740 0%, #121826 42%, #10141d 100%);
+  padding:30px 26px 26px;
+}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .in{position:relative}
+.kicker{
+  font:12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:2.4px;color:var(--gold);text-transform:uppercase;
+}
+h1{margin:10px 0 4px;font-size:34px;line-height:1.2;letter-spacing:.5px;font-weight:700}
+h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:1.5px;color:var(--muted);margin-top:6px}
+.tagline{margin:12px 0 0;color:#b9c2d2;max-width:34em}
+.status{
+  display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+  font:12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:#b9c2d2;border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;background:#0f141dcc;
+}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border-radius:11px;padding:11px 18px;font-weight:600;font-size:14.5px;
+  border:1px solid var(--line);background:#171f2c;color:var(--ink);
+  transition:border-color .15s,background .15s;
+}
+.btn:hover{border-color:#36445c;background:#1b2434}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1305}
+.btn.primary:hover{background:#eaB45f;border-color:#eaB45f}
+.btn small{font-weight:400;opacity:.72;font-size:12px}
+section{margin-top:26px}
+h2{
+  font:12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+  margin:0 0 12px;font-weight:600;
+}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px 20px;
+}
+.card + .card{margin-top:10px}
+.levels{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(max-width:560px){.levels{grid-template-columns:1fr}}
+.lvl{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;
+}
+.lvl .n{
+  font:11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:1.8px;color:var(--gold);
+}
+.lvl h3{margin:7px 0 4px;font-size:16px;font-weight:700;letter-spacing:.4px}
+.lvl p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.rule{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.rule:first-child{border-top:0;padding-top:0}
+.rule:last-child{padding-bottom:0}
+.rule b{
+  flex:none;width:64px;
+  font:12px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:1px;color:var(--blue);
+}
+.rule span{color:#c3cbd9;font-size:13.5px}
+.rule span em{font-style:normal;color:var(--ink)}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{position:relative;padding-left:30px;margin:0 0 8px;color:#c3cbd9;font-size:13.5px}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{
+  counter-increment:s;content:counter(s);
+  position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:6px;
+  background:#1b2434;border:1px solid var(--line);
+  font:11px/18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  text-align:center;color:var(--muted);
+}
+.note{border-left:2px solid var(--gold);padding:2px 0 2px 14px;color:var(--muted);font-size:13px;line-height:1.7}
+.note + .note{margin-top:8px}
+code{
+  font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:#0f141d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+  color:#c9d3e4;
+}
+.foot{margin-top:34px;color:#5f6a7c;font-size:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../">games/</a> / solarmax</div>
+
+  <div class="hero">
+    <svg viewBox="0 0 760 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#2c3a55" stroke-width="1">
+        <ellipse cx="590" cy="96" rx="210" ry="70" transform="rotate(-18 590 96)"/>
+        <ellipse cx="590" cy="96" rx="140" ry="46" transform="rotate(-18 590 96)"/>
+        <ellipse cx="590" cy="96" rx="76" ry="25" transform="rotate(-18 590 96)"/>
+      </g>
+      <g fill="none" stroke="#3a4a6a" stroke-width="1" opacity=".8">
+        <path d="M470 190 L560 132 L650 148 L706 84"/>
+        <path d="M560 132 L600 210 L470 190"/>
+        <path d="M600 210 L706 84"/>
+      </g>
+      <g>
+        <circle cx="470" cy="190" r="5" fill="#e0a84e"/>
+        <circle cx="560" cy="132" r="4" fill="#8b96a8"/>
+        <circle cx="650" cy="148" r="4" fill="#8b96a8"/>
+        <circle cx="600" cy="210" r="4" fill="#8b96a8"/>
+        <circle cx="706" cy="84" r="5" fill="#e0a84e"/>
+        <circle cx="590" cy="96" r="9" fill="#1b2434" stroke="#6fa8ff" stroke-width="1.2"/>
+      </g>
+      <g fill="#2c3a55">
+        <circle cx="660" cy="34" r="1.4"/><circle cx="700" cy="160" r="1.2"/>
+        <circle cx="620" cy="250" r="1.3"/><circle cx="726" cy="216" r="1.1"/>
+        <circle cx="520" cy="56" r="1.2"/><circle cx="452" cy="70" r="1.1"/>
+      </g>
+    </svg>
+    <div class="in">
+      <div class="kicker">SolarMax 2 · v1.1.1 · desktop MOD</div>
+      <h1>星海霸权<small>ORBITAL FRONT</small></h1>
+      <p class="tagline">给 SolarMax 2 电脑版换上一条新规则：补给线连着首都才产兵，断开就停产减员。前四关是专门为这条规则重画的地图。</p>
+      <div class="status"><i></i>8 组离线检查通过 · 实际启动尚待确认</div>
+      <div class="cta">
+        <a class="btn primary" href="Starsea-Hegemony-SolarMax2-supply-mod.zip" download>下载补丁包 <small>19 KB · zip</small></a>
+        <a class="btn" href="../">← 回 games</a>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>四场战役</h2>
+    <div class="levels">
+      <div class="lvl">
+        <div class="n">01</div>
+        <h3>CUT THE RELAY · 断链行动</h3>
+        <p>敌方前线有 100 艘。先夺下方中立星，再打右下中继星——守军会与右侧首都失联。</p>
+      </div>
+      <div class="lvl">
+        <div class="n">02</div>
+        <h3>HOLD CENTER · 潮汐之门</h3>
+        <p>两个传送门绕着中央星公转，补给航线每 12 秒切换。控制中央星并连续补给 30 游戏秒即可胜利。</p>
+      </div>
+      <div class="lvl">
+        <div class="n">03</div>
+        <h3>DEFEND WEST · 最后防线</h3>
+        <p>守住最左侧首都 90 游戏秒。敌方首都每 18 秒增援 18 艘，中间的激光塔可以牵制。</p>
+      </div>
+      <div class="lvl">
+        <div class="n">04</div>
+        <h3>DOUBLE LOCK · 双星封锁</h3>
+        <p>敌方空间站有上下两条补给路径，只断一侧不够。两条都断掉，再夺首都。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>规则</h2>
+    <div class="card">
+      <div class="rule"><b>补给</b><span>必须经过<em>己方控制的连续据点</em>回到首都，才算连通。</span></div>
+      <div class="rule"><b>失联</b><span>断开的据点显示琥珀色圆环，<em>停止产兵，5 秒后每秒减约 10%</em>，至少留一艘；已启航的船不损耗。</span></div>
+      <div class="rule"><b>界面</b><span><em>FLEET</em> 总兵力与人口上限；<em>CUT</em> 敌我失联数；拖动目标时 <em>SEND</em> 是拟派兵力，<em>BLUE / RED</em> 是目标处现有船数。</span></div>
+      <div class="rule"><b>胜负</b><span>夺取敌方首都，或按原规则消灭对手；自己的首都失守即败。</span></div>
+      <div class="rule"><b>操作</b><span>沿用原版：<em>左键拖动派兵、滚轮调比例</em>；切到传统控制后是左键选择、右键派兵。</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>怎么开始</h2>
+    <div class="card">
+      <ol class="steps">
+        <li>下载上面的补丁包，完整解压到一个普通可写文件夹。</li>
+        <li>确认本机有原版 <code>Solarmax2</code> 电脑版 1.1.1（默认路径 <code>D:\Solarmax2电脑版\太阳系争夺战2</code>）。</li>
+        <li>电脑上需要 Python 3.10 或更新版本（脚本只用标准库）。</li>
+        <li>双击 <code>Play.cmd</code>。它会读取原版文件，在解压目录里生成 <code>Play</code> 文件夹并启动。</li>
+        <li>以后可以直接进 <code>Play</code> 双击 <code>Solarmax2.exe</code>；想对比断补机制就双击 <code>Compare.cmd</code>。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>说明</h2>
+    <div class="card">
+      <p class="note">这是一个 <em>Windows 桌面游戏</em> 的战役补丁，不是浏览器游戏。原游戏本体、贴图、音频和运行库都不在这个包里，需要你本机已有的原版安装。</p>
+      <p class="note">包内不含原声音乐；保留原版视觉和非音乐操作音效。存档走独立应用目录，不导入、不覆盖原版存档。</p>
+      <p class="note">离线检查是解析生成后的 SWF 并在模拟对象上跑新增指令，<em>不验证显卡兼容性、实际界面或实战平衡</em>。所以状态写的是「离线检查通过，实际启动尚待确认」。</p>
+      <p class="note">改版前四关可以选，第 05–36 关沿用原版地图数据。原版安装目录只读，不会被修改。</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    星海霸权 / Orbital Front · SolarMax 2 本机战役 MOD 1.1.1<br>
+    原版作者署名保留在选关菜单中。
+  </div>
+</div>
+</body>
+</html>
