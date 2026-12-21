@@ -25,7 +25,8 @@ window.SITES = [
       { title: '暗拍行 · 第二价拍卖', label: '暗拍行 · 第二价拍卖', desc: '秘密估值、同时暗标、赢家只付第二高价，可加 AI 座位与好友联机', href: 'games/auction.html' },
       { title: '深海墨战 · INK TIDE', label: '深海墨战 · INK TIDE', desc: '3 分钟海底混战：WASD 游动、鼠标瞄准，单人训练或联机对战', href: 'games/inktide/index.html', author: 'ReAmplus' },
       { title: '田忌赛马 · 加强版', desc: '齐王每档都比你强，两边都带探子，看谁先摸透谁的排法', href: 'games/tianji/index.html' },
-      { title: '星海霸权 · SolarMax 2 战役 MOD', label: '星海霸权 · SolarMax 2 战役 MOD', desc: 'SolarMax 2 电脑版补给线战役补丁：断补停产减员，前四关重画地图，原版文件不改', href: 'games/solarmax/index.html' }
+      { title: '星海霸权 · SolarMax 2 战役 MOD', label: '星海霸权 · SolarMax 2 战役 MOD', desc: 'SolarMax 2 电脑版补给线战役补丁：断补停产减员，前四关重画地图，原版文件不改', href: 'games/solarmax/index.html' },
+      { title: '午夜梦游街机厅 · Dream Arcade', label: '午夜梦游街机厅 · Dream Arcade', desc: '15 款多人小游戏合集，梦境抢床位/白米饭保卫战/星图争霸已支持跨设备实时联机', href: 'games/dream-arcade/index.html' }
     ]
   },
   {
