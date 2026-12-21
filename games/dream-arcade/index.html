@@ -1884,7 +1884,7 @@
     if (sbLoadPromise) return sbLoadPromise;
     sbLoadPromise = new Promise((resolve, reject) => {
       const tag = document.createElement('script');
-      tag.src = '../files/supabase.js';
+      tag.src = '../../files/supabase.js';
       tag.onload = resolve;
       tag.onerror = () => reject(new Error('supabase.js load failed'));
       document.head.appendChild(tag);
